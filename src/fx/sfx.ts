@@ -1,0 +1,81 @@
+// Tiny chiptune synth + haptics. No assets.
+let ctx: AudioContext | null = null
+let muted = localStorage.getItem('fast.muted') === '1'
+
+function ac(): AudioContext | null {
+  if (muted) return null
+  try {
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') void ctx.resume()
+    return ctx
+  } catch { return null }
+}
+
+function tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.05, slide = 0, delay = 0) {
+  const a = ac()
+  if (!a) return
+  const t = a.currentTime + delay
+  const o = a.createOscillator()
+  const g = a.createGain()
+  o.type = type
+  o.frequency.setValueAtTime(freq, t)
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur)
+  g.gain.setValueAtTime(vol, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  o.connect(g).connect(a.destination)
+  o.start(t)
+  o.stop(t + dur + 0.02)
+}
+
+function noise(dur: number, vol = 0.05, delay = 0) {
+  const a = ac()
+  if (!a) return
+  const n = Math.floor(a.sampleRate * dur)
+  const buf = a.createBuffer(1, n, a.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n)
+  const src = a.createBufferSource()
+  const g = a.createGain()
+  src.buffer = buf
+  g.gain.value = vol
+  src.connect(g).connect(a.destination)
+  src.start(a.currentTime + delay)
+}
+
+export function buzz(pattern: number | number[]) {
+  // Browsers block vibration until the user has interacted with the page.
+  if (!navigator.userActivation?.hasBeenActive) return
+  try { navigator.vibrate?.(pattern) } catch { /* unsupported */ }
+}
+
+const semi = (n: number) => 2 ** (n / 12)
+
+export const sfx = {
+  hover: () => tone(1100, 0.025, 'triangle', 0.025),
+  click: () => { tone(420, 0.05, 'square', 0.05, -120); buzz(8) },
+  select: () => { tone(620, 0.05, 'square', 0.04, 200); buzz(6) },
+  error: () => { tone(140, 0.16, 'sawtooth', 0.06, -40); buzz([20, 40, 20]) },
+  buy: () => { [0, 4, 7, 12].forEach((n, i) => tone(523 * semi(n), 0.08, 'square', 0.05, 0, i * 0.05)); buzz(18) },
+  sell: () => { [12, 7, 0].forEach((n, i) => tone(392 * semi(n), 0.07, 'triangle', 0.06, 0, i * 0.05)); buzz(10) },
+  reroll: () => { noise(0.12, 0.04); tone(300, 0.1, 'square', 0.03, 400); buzz(12) },
+  chips: (i: number) => { tone(262 * semi(Math.min(i, 28)), 0.07, 'square', 0.045); buzz(5) },
+  mult: (i: number) => { tone(330 * semi(Math.min(i, 28)), 0.1, 'sawtooth', 0.045, 120); buzz(9) },
+  xmult: () => { tone(220, 0.22, 'sawtooth', 0.06, 660); noise(0.15, 0.04); buzz([15, 20, 30]) },
+  bad: () => { tone(180, 0.14, 'sawtooth', 0.05, -80); buzz(25) },
+  info: () => tone(700, 0.05, 'triangle', 0.04),
+  discover: () => { [0, 7, 12, 19].forEach((n, i) => tone(660 * semi(n), 0.09, 'triangle', 0.06, 0, i * 0.045)); buzz([10, 30, 10]) },
+  total: (big: boolean) => {
+    const notes = big ? [0, 4, 7, 12, 16] : [0, 7, 12]
+    notes.forEach((n, i) => tone(392 * semi(n), 0.14, 'square', 0.05, 0, i * 0.06))
+    if (big) noise(0.3, 0.05)
+    buzz(big ? [30, 30, 60] : 20)
+  },
+  go: () => { noise(0.35, 0.06); tone(90, 0.4, 'sawtooth', 0.07, 500); buzz(40) },
+  overtake: () => tone(880, 0.08, 'square', 0.04, 300),
+  overtaken: () => tone(300, 0.1, 'square', 0.04, -150),
+  coin: (i: number) => { tone(988 * semi(i % 5), 0.05, 'square', 0.04); tone(1319 * semi(i % 5), 0.09, 'square', 0.04, 0, 0.05); buzz(6) },
+  win: () => { [0, 4, 7, 12, 7, 12, 16, 19].forEach((n, i) => tone(523 * semi(n), 0.16, 'square', 0.05, 0, i * 0.11)); buzz([40, 40, 40, 40, 120]) },
+  lose: () => { [7, 5, 3, 0, -5].forEach((n, i) => tone(294 * semi(n), 0.25, 'sawtooth', 0.05, 0, i * 0.18)); buzz(300) },
+  isMuted: () => muted,
+  toggleMute: () => { muted = !muted; localStorage.setItem('fast.muted', muted ? '1' : '0'); return muted },
+}
