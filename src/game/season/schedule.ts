@@ -10,6 +10,15 @@ const rollWeather = (track: TrackDef, laps: number, rng: Rng): Weather[] => {
   return Array.from({ length: laps }, () => (rng() < RULES.shop.dryChance ? 'dry' : pick(track.weather, rng)))
 }
 
+/** One weekend per legend, on tracks this season has not raced, in a random order. */
+export const ladderSchedule = (used: string[], rng: Rng): Weekend[] => {
+  const fresh = TRACKS.filter((t) => !used.includes(t.id)).sort(() => rng() - 0.5)
+  return Array.from({ length: RULES.legends.rounds }, (_, i) => {
+    const track = fresh[i % fresh.length]
+    return { trackId: track.id, weather: { Q1: rollWeather(track, QUALI_LAPS, rng), Q2: rollWeather(track, QUALI_LAPS, rng), RACE: rollWeather(track, track.laps, rng) } }
+  })
+}
+
 export const buildSchedule = (rng: Rng = Math.random): Weekend[] => {
   const out: Weekend[] = []
   let bag: string[] = []

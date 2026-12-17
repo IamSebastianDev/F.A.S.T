@@ -1,13 +1,15 @@
 import { html } from '@grainular/nord'
 import { type Profile } from '../game/career/profile'
+import { RULES } from '../game/constants'
 import { TRAIT_TOTAL, bestText } from './career-text'
 import './career-record.css'
 
 export type CareerRecordProps = { profile: Profile }
 
-/** The three lines that sum up a career. */
+/** The lines that sum up a career; legends beaten once there are any. */
 export const CareerRecord = ({ profile }: CareerRecordProps) => html`
   <div class="rec"><span>Best finish</span><b>${bestText(profile)}</b></div>
   <div class="rec"><span>Traits discovered</span><b>${Math.min(profile.traits.length, TRAIT_TOTAL)}/${TRAIT_TOTAL}</b></div>
   <div class="rec"><span>Seasons raced</span><b>${profile.seasons}</b></div>
+  ${profile.legends > 0 ? html`<div class="rec"><span>Legends beaten</span><b>${profile.legends}/${RULES.legends.rounds}</b></div>` : ''}
 `

@@ -3,7 +3,7 @@ import { sfx } from '../fx/sfx'
 import { Dialog } from '../ui/dialog.nord'
 import { region } from '../ui/region'
 import { sprite } from '../ui/sprite'
-import { COACH, acknowledge, coachLine, type CoachLine } from './coach'
+import { COACH, acknowledge, coachLine, lineOf, type CoachLine } from './coach'
 import { GUS_PORTRAIT } from './gus-portrait'
 import { pointAt } from './point-at'
 import { typeOut } from './type-out'
@@ -32,9 +32,11 @@ const Radio = ({ line }: RadioProps) => {
   return html`
     <Dialog anchor=${line.anchor ?? SCREEN} place=${line.place ?? BOTTOM_LEFT} layer=${layer}>
       <div class="radio coach">
-        <div class="gus">${$unsafeHtml(GUS_PORTRAIT)}</div>
+        ${line.from
+          ? html`<div class="gus legend" style="--c:${line.from.color}">${sprite('helmet', 80, line.from.color)}</div>`
+          : html`<div class="gus">${$unsafeHtml(GUS_PORTRAIT)}</div>`}
         <div class="radio-body">
-          <div class="radio-head"><b>${COACH.name}</b><span>${COACH.role}</span></div>
+          <div class="radio-head"><b style=${line.from ? `color:${line.from.color}` : ''}>${line.from?.name ?? COACH.name}</b><span>${line.from?.role ?? COACH.role}</span></div>
           <div class="radio-text" ${typeOut(line.text)}></div>
         </div>
         <button class="radio-ok" ${on('click', ok)}>OK</button>
@@ -46,6 +48,6 @@ const Radio = ({ line }: RadioProps) => {
 /** Gus on the team radio, whenever he has something to say. */
 export const Coach = () =>
   region(coachLine, (id) => {
-    const line = id ? COACH.lines[id] : null
+    const line = id ? lineOf(id) : null
     return line ? html`<Radio line=${line} />` : html``
   })

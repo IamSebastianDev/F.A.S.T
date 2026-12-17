@@ -1,0 +1,21 @@
+import { html } from '@grainular/nord'
+import { type LegendDef } from '../game/defs/legends'
+import { sprite } from '../ui/sprite'
+import './archive-legend.css'
+
+export type ArchiveLegendProps = { legend: LegendDef; met: boolean }
+
+/** A legend in the archive: helmet, name and style once you have raced them, face down before. */
+export const ArchiveLegend = ({ legend, met }: ArchiveLegendProps) =>
+  met
+    ? html`
+        <div class="arch-legend" style="--c:${legend.color}">
+          <i>${sprite('helmet', 56, legend.color)}</i>
+          <div>
+            <b>${legend.name}</b>
+            <em>${legend.style.name}</em>
+            <small>${legend.style.text}</small>
+          </div>
+        </div>
+      `
+    : html`<div class="arch-legend unmet"><i><b>?</b></i><div><b>Unknown legend</b><small>Win a season to meet the legends.</small></div></div>`

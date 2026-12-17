@@ -1,9 +1,12 @@
 import { html, mounted } from '@grainular/nord'
-import { say } from '../coach/coach'
+import { say, sayLine } from '../coach/coach'
+import { K } from '../game/career/profile'
+import { legendOf, roundOf } from '../game/season/legends'
 import { PLAYER_ID } from '../game/constants'
 import { kindOf, type Run } from '../game/season/run'
 import { Classification } from '../results/classification.nord'
 import { Button } from '../ui/button.nord'
+import { Challenger } from './challenger.nord'
 import { NextSession } from './next-session.nord'
 import { SeasonHeader } from './season-header.nord'
 import './overview.css'
@@ -16,18 +19,36 @@ export type OverviewProps = { run: Run; onContinue: () => void }
 /** The screen before the garage: the session that comes next, and the grid it starts from. */
 export const Overview = ({ run, onContinue }: OverviewProps) => {
   const grid = run.lastOrder.filter((id) => id === PLAYER_ID || run.alive.includes(id))
+  const legend = legendOf(run)
   const greet = mounted(() => {
-    const timer = setTimeout(() => say(kindOf(run) === 'RACE' ? 'race-day' : 'welcome'), GREETING_MS)
+    const timer = setTimeout(() => {
+      if (legend && run.sessionIdx === 0) return meet()
+      say(kindOf(run) === 'RACE' ? 'race-day' : 'welcome')
+    }, GREETING_MS)
     return () => clearTimeout(timer)
   })
+
+  /** A new round: Gus explains the ladder once, the legend has a word, and Gus says what to watch for. */
+  const meet = () => {
+    if (!legend) return
+    K.see(`legend:${legend.id}`)
+    say('legends')
+    const from = { name: legend.name, role: `Legend ${roundOf(run)}`, color: legend.color }
+    sayLine(`legend:${legend.id}:intro`, { text: legend.lines.intro, anchor: '.challenger', place: 'end center', from })
+    sayLine(`legend:${legend.id}:style`, { text: `Heads up, that's the ${legend.style.name.toLowerCase()} one. ${legend.style.text}`, anchor: '.challenger', place: 'end center' })
+  }
 
   return html`
     <div class="screen overview" ${greet}>
       <SeasonHeader run=${run} />
-      <section class="panel ov-last">
-        <div class="sheet-head"><span class="sheet-title">GRID</span></div>
-        <Classification order=${grid} />
-      </section>
+      ${legend
+        ? html`<Challenger legend=${legend} round=${roundOf(run)} />`
+        : html`
+            <section class="panel ov-last">
+              <div class="sheet-head"><span class="sheet-title">GRID</span></div>
+              <Classification order=${grid} />
+            </section>
+          `}
       <NextSession run=${run} />
       <footer class="ov-foot"><Button variant="go" size="xl" onClick=${onContinue}>GARAGE</Button></footer>
     </div>

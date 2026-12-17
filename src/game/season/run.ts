@@ -10,7 +10,8 @@ import { rollShop, type Shop } from './shop'
 import { newSeed } from '../session/rng'
 
 /** overview → shop → session → results → overview. */
-export type Stage = 'overview' | 'shop' | 'session' | 'results' | 'over' | 'champion'
+/** `legend` is the end of the ladder: all seven legends beaten. */
+export type Stage = 'overview' | 'shop' | 'session' | 'results' | 'over' | 'champion' | 'legend'
 
 export type Summary = {
   kind: SessionKind
@@ -25,7 +26,7 @@ export type Summary = {
   eliminated: string | null
   quit: string[]
   unlocked: string[]
-  outcome: 'continue' | 'over' | 'champion'
+  outcome: 'continue' | 'over' | 'champion' | 'legend'
 }
 
 export type Run = {
@@ -45,6 +46,8 @@ export type Run = {
   summary: Summary | null
   /** Seeds every session's card draws, rival picks and pace, so restarting a session replays the same luck. */
   seed: number
+  /** The seven legends of the ladder, in round order; set once the player takes them on after the title. */
+  legends?: string[]
 }
 
 /**

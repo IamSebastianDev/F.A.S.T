@@ -1,6 +1,7 @@
 import { type Profile } from '../game/career/profile'
 import { SESSIONS, WEEKENDS } from '../game/constants'
 import { PARTS } from '../game/defs/parts'
+import { stepLabel } from '../game/season/legends'
 import { type Run } from '../game/season/run'
 
 /** Every trait there is to discover. */
@@ -15,4 +16,4 @@ export const bestText = ({ titles, best }: Profile) => {
 }
 
 /** Where a season in progress stands. */
-export const seasonText = ({ weekend, sessionIdx, money }: Run) => `Weekend ${weekend}/${WEEKENDS} · ${SESSIONS[sessionIdx]} · $${money}`
+export const seasonText = (run: Run) => `${stepLabel(run)} · ${SESSIONS[run.sessionIdx]} · $${run.money}`

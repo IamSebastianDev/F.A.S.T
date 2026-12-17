@@ -1,18 +1,51 @@
 import { weatherFactor } from '../car/weather-factor'
-import { AI } from '../constants'
+import { AI, RULES, WEEKENDS } from '../constants'
 import { CARD } from '../defs/cards'
 import { DRIVER } from '../defs/drivers'
+import { LEGEND, type LegendDef } from '../defs/legends'
 import { SECTION, type SectionType } from '../defs/sections'
 import { type Weather } from '../defs/weather'
 import { cardFactor } from '../scoring/card-factor'
 import { type Rng } from './rng'
+import { type SessionKind } from './session'
 
-export const aiPace = (id: string, weekend: number, section: SectionType, card: string, leading: boolean, weather: Weather, rng: Rng): number => {
+/** Where in the session a section is, for the styles that care. */
+export type PaceContext = { kind: SessionKind; lap: number; laps: number; leading: boolean }
+
+/** How much a legend's style lifts (or drags) one section. */
+const styleFactor = ({ style }: LegendDef, section: SectionType, weather: Weather, at: PaceContext) => {
+  switch (style.kind) {
+    case 'weather':
+      return weather === style.weather ? style.factor : 1
+    case 'section':
+      return section === style.section ? style.factor : 1
+    case 'lap':
+      return at.lap === (style.lap === 'first' ? 1 : at.laps) ? style.factor : 1
+    case 'chaser':
+      return at.leading ? 1 : style.factor
+    case 'quali':
+      return at.kind === 'RACE' ? style.race : style.factor
+    default:
+      return 1
+  }
+}
+
+/** How far a driver's pace swings from section to section. */
+const spreadOf = (id: string) => {
+  const style = LEGEND[id]?.style
+  if (style?.kind === 'steady') return 0
+  if (style?.kind === 'gambler') return style.spread
+  return AI.spread
+}
+
+export const aiPace = (id: string, weekend: number, section: SectionType, card: string, weather: Weather, at: PaceContext, rng: Rng): number => {
   const d = DRIVER[id]
   const stat = SECTION[section].stat
   const chips = d.profile[stat] * weatherFactor(stat, weather, !!CARD[card].weatherproof)
-  // Rivals get stronger every weekend along a fixed curve, steep at the end of the season.
-  const curve = AI.curve[Math.min(weekend, AI.curve.length) - 1]
-  const mult = d.strength * curve
-  return Math.round(chips * mult * cardFactor(card, section, { leading, weather }) * (1 - AI.spread / 2 + rng() * AI.spread))
+  // Rivals get stronger every weekend along a fixed curve, steep at the end of the season; legends after it on theirs.
+  const legend = LEGEND[id]
+  const curve = legend ? RULES.legends.curve[Math.min(weekend - WEEKENDS, RULES.legends.curve.length) - 1] : AI.curve[Math.min(weekend, AI.curve.length) - 1]
+  const mult = d.strength * curve * (legend ? styleFactor(legend, section, weather, at) : 1)
+  const spread = spreadOf(id)
+  return Math.round(chips * mult * cardFactor(card, section, { leading: at.leading, weather }) * (1 - spread / 2 + rng() * spread))
 }

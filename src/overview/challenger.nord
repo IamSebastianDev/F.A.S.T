@@ -1,0 +1,17 @@
+import { html } from '@grainular/nord'
+import { RULES } from '../game/constants'
+import { type LegendDef } from '../game/defs/legends'
+import { sprite } from '../ui/sprite'
+import './challenger.css'
+
+export type ChallengerProps = { legend: LegendDef; round: number }
+
+/** The legend this round is against, where the season's grid would be. */
+export const Challenger = ({ legend, round }: ChallengerProps) => html`
+  <section class="panel challenger" style="--c:${legend.color}">
+    <div class="sheet-head"><span class="sheet-title">LEGEND ${round}/${RULES.legends.rounds}</span></div>
+    <div class="ch-face">${sprite('helmet', 120, legend.color)}</div>
+    <div class="ch-name"><b>${legend.name}</b><span>${legend.code}</span></div>
+    <div class="ch-style"><em>${legend.style.name}</em><p>${legend.style.text}</p></div>
+  </section>
+`

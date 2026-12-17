@@ -7,6 +7,7 @@ import { CARDS } from '../game/defs/cards'
 import { CREWS } from '../game/defs/crew'
 import { PARTS, type PartDef } from '../game/defs/parts'
 import { ACHIEVEMENTS } from '../game/defs/achievements'
+import { LEGENDS } from '../game/defs/legends'
 import { TRACKS } from '../game/defs/tracks'
 import { achievements } from '../state/achievements'
 import { archiveOpen } from '../state/overlays'
@@ -21,6 +22,7 @@ import { Dialog } from '../ui/dialog.nord'
 import { region } from '../ui/region'
 import { Tabs } from '../ui/tabs.nord'
 import { ArchiveAward } from './archive-award.nord'
+import { ArchiveLegend } from './archive-legend.nord'
 import { ArchiveTrack } from './archive-track.nord'
 import { TRAIT_TOTAL } from './career-text'
 import './archive.css'
@@ -36,6 +38,7 @@ const partSeen = (part: PartDef) => part.rarity === 'common' || K.hasSeen(part.i
 const cardSeen = (id: string) => STARTER_DECK.includes(id) || K.hasSeen(`card:${id}`)
 const crewSeen = (id: string) => K.hasSeen(`crew:${id}`)
 const trackSeen = (id: string) => K.hasSeen(`track:${id}`)
+const legendMet = (id: string) => K.hasSeen(`legend:${id}`)
 
 /** What the career knows about a part's traits. Archive tiles stand for the part itself, not one in a car. */
 const known = (ref: TraitRef) => ref.trait !== 'defect' && K.knows(ref.uid.slice(UID.length), ref.trait)
@@ -78,6 +81,7 @@ export const Archive = () => {
   const cardsFound = CARDS.filter((c) => cardSeen(c.id)).length
   const crewFound = CREWS.filter((c) => crewSeen(c.id)).length
   const tracksFound = TRACKS.filter((t) => trackSeen(t.id)).length
+  const legendsMet = LEGENDS.filter((l) => legendMet(l.id)).length
   const { earned } = achievements()
   const awardsEarned = ACHIEVEMENTS.filter((a) => a.id in earned).length
 
@@ -86,6 +90,7 @@ export const Archive = () => {
     { id: 'cards', label: `CARDS ${cardsFound}/${CARDS.length}` },
     { id: 'crew', label: `CREW ${crewFound}/${CREWS.length}` },
     { id: 'tracks', label: `TRACKS ${tracksFound}/${TRACKS.length}` },
+    { id: 'legends', label: `LEGENDS ${legendsMet}/${LEGENDS.length}` },
     { id: 'awards', label: `AWARDS ${awardsEarned}/${ACHIEVEMENTS.length}` },
   ]
   const GRID: Record<string, () => Content> = {
@@ -93,6 +98,7 @@ export const Archive = () => {
     cards: () => CARDS.map((c) => cardTile(c.id)),
     crew: () => CREWS.map((c) => crewTile(c.id)),
     tracks: () => TRACKS.map((t) => html`<ArchiveTrack track=${t} found=${trackSeen(t.id)} />`),
+    legends: () => LEGENDS.map((l) => html`<ArchiveLegend legend=${l} met=${legendMet(l.id)} />`),
     // Achievements are the player's, across every career.
     awards: () => ACHIEVEMENTS.map((a) => html`<ArchiveAward award=${a} earned=${earned[a.id]} />`),
   }

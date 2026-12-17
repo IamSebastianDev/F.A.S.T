@@ -5,6 +5,7 @@ import { K } from '../game/career/profile'
 import { PLAYER_ID } from '../game/constants'
 import { PART, PARTS } from '../game/defs/parts'
 import { TRACKS } from '../game/defs/tracks'
+import { legendOf, roundOf } from '../game/season/legends'
 import { kindOf, trackOf, type Run, type SessionResult } from '../game/season/run'
 import { sfx } from '../fx/sfx'
 import { settings } from '../settings'
@@ -91,7 +92,8 @@ export const noteSession = (before: Run, r: SessionResult) => {
     place,
     flawless,
     ledAll: r.ledAll,
-    fromLast: grid.indexOf(PLAYER_ID) === grid.length - 1,
+    // Starting last only counts on a full grid, not in a two-car duel.
+    fromLast: grid.length > 2 && grid.indexOf(PLAYER_ID) === grid.length - 1,
     margin: place === 1 && mine > 0 ? (mine - second) / mine : Infinity,
     weather: r.weather,
     condition: r.condition,
@@ -99,6 +101,13 @@ export const noteSession = (before: Run, r: SessionResult) => {
   })
   report({ on: 'weekend-flawless', sessions: record.flawlessWeekends[weekendKey] })
   report({ on: 'tracks', raced: record.tracks.length, total: TRACKS.length })
+
+  // A legend beaten in their race.
+  const legend = legendOf(before)
+  if (legend && kindOf(before) === 'RACE' && place === 1) {
+    const style = legend.style
+    report({ on: 'legend', beaten: roundOf(before), ownWeather: style.kind === 'weather' && r.weather.includes(style.weather) })
+  }
 }
 
 /** A season has ended, as champion or knocked out. */

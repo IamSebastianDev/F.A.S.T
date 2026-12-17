@@ -28,5 +28,9 @@
 
   { "id": "rust-bucket", "name": "Rust Bucket", "text": "Break down in a race.", "hidden": true, "when": { "on": "session", "session": "RACE", "conditionBelow": 1 } },
   { "id": "hoarder", "name": "Hoarder", "text": "End a season with $50 or more in the bank.", "hidden": true, "when": { "on": "season", "moneyAtLeast": 50 } },
-  { "id": "speed-demon", "name": "Speed Demon", "text": "Win a season played entirely at 4× lap speed.", "hidden": true, "when": { "on": "season", "outcome": "champion", "allAtSpeed": 4 } }
+  { "id": "speed-demon", "name": "Speed Demon", "text": "Win a season played entirely at 4× lap speed.", "hidden": true, "when": { "on": "season", "outcome": "champion", "allAtSpeed": 4 } },
+
+  { "id": "first-legend", "name": "Giant Killer", "text": "Beat a legend.", "when": { "on": "legend", "beatenAtLeast": 1 } },
+  { "id": "legend-killer", "name": "Hall of Fame", "text": "Beat all seven legends in one run.", "when": { "on": "legend", "beatenAtLeast": 7 } },
+  { "id": "own-weather", "name": "Their Weather", "text": "Beat a legend in the weather they love most.", "hidden": true, "when": { "on": "legend", "ownWeather": true } }
 ]

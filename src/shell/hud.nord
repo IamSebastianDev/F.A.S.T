@@ -1,6 +1,6 @@
 import { type Grain } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { WEEKENDS } from '../game/constants'
+import { stepLabel } from '../game/season/legends'
 import { kindOf, trackOf, weatherOf, type Run } from '../game/season/run'
 import { menuOpen } from '../state/overlays'
 import { run as liveRun } from '../state/run'
@@ -31,7 +31,7 @@ export const Hud = ({ run, at, middle = '', tools = '' }: HudProps) => {
     <header class="hud">
       <div class="wordmark">F.A.S.T.</div>
       <span class="hud-kind">${kindOf(run)}</span>
-      <div class="hud-track"><b>${track.name}</b><small>WEEKEND ${run.weekend}/${WEEKENDS}</small></div>
+      <div class="hud-track"><b>${track.name}</b><small>${stepLabel(run).toUpperCase()}</small></div>
       ${at ? '' : html`<div class="hud-secs">${track.sections.map((sec) => html`<SecBadge sec=${sec} />`)}</div>`}
       <div class="hud-laps">${weatherOf(run).map((weather, i) => html`<WxChip weather=${weather} state=${lapState(i + 1)} lap=${i + 1} />`)}</div>
       <div class="hud-mid">${middle}</div>

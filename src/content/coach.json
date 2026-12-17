@@ -161,6 +161,11 @@
       ],
       "anchor": ".ov-next",
       "place": "start center"
+    },
+    "legends": {
+      "text": "Seven legends, one at a time. Full weekend each: Q1, Q2, then the race. Beat them in the race and the next one turns up. Lose once and we're done.",
+      "anchor": ".ov-next",
+      "place": "end center"
     }
   }
 }

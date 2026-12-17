@@ -18,8 +18,16 @@ export type CoachLine = {
   hand?: boolean
   /** The line that follows once this one is answered. */
   then?: string
+  /** Someone other than Gus on the radio: a legend, in their colour. */
+  from?: { name: string; role: string; color: string }
 }
 export const COACH = coach as { name: string; role: string; lines: Record<string, CoachLine> }
+
+/** Lines made up as the game goes, such as a legend's: said every time, hints on or off. */
+const spoken: Record<string, CoachLine> = {}
+
+/** A line by id, from coach.json or made up during play. */
+export const lineOf = (id: string): CoachLine | undefined => COACH.lines[id] ?? spoken[id]
 
 /** The line on the radio right now. */
 export const coachLine = grain<string | null>(null)
@@ -33,11 +41,19 @@ let queue: string[] = []
 const show = (id: string | undefined) => {
   coachLine.set(id ?? null)
   if (!id) return
-  K.hear(id)
+  if (COACH.lines[id]) K.hear(id)
   sfx.radio()
 }
 
 const fresh = (id: string) => !!COACH.lines[id] && settings().hints && !K.heard(id) && coachLine() !== id && !queue.includes(id)
+
+/** Put a line on the radio that is not in coach.json; it waits its turn like any other. */
+export const sayLine = (id: string, line: CoachLine) => {
+  spoken[id] = line
+  if (coachLine() === id || queue.includes(id)) return
+  if (coachLine()) return void queue.push(id)
+  show(id)
+}
 
 /** Say a line, unless this career has heard it, it is already waiting, or hints are off. */
 export const say = (id: string) => {
@@ -55,7 +71,7 @@ export const interrupt = (id: string) => {
 
 /** The current line is answered: on to the line it leads to, or the next one waiting. */
 const answer = () => {
-  const next = COACH.lines[coachLine() ?? '']?.then
+  const next = lineOf(coachLine() ?? '')?.then
   if (next && fresh(next)) queue.unshift(next)
   show(queue.shift())
 }

@@ -22,6 +22,7 @@ export type AchievementWhen =
       oneCategory?: number
     }
   | { on: 'section'; boostAtLeast?: number; paceAtLeast?: number }
+  | { on: 'legend'; beatenAtLeast?: number; ownWeather?: boolean }
   | { on: 'weekend'; reach: number }
   | { on: 'weekend-flawless'; sessions: number }
   | { on: 'season'; outcome?: 'champion'; streak?: number; rarityAtMost?: Rarity; moneyAtLeast?: number; allAtSpeed?: number }

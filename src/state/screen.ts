@@ -2,13 +2,14 @@ import { combined } from '@grainular/grains'
 import { type Scene } from '../fx/music'
 import { advance } from '../game/season/advance'
 import { finishSession } from '../game/season/finish-session'
+import { startLadder } from '../game/season/legends'
 import { type Run, type SessionResult } from '../game/season/run'
 import { pick } from '../ui/pick'
 import { noteSession } from './achievements'
 import { slot } from './career'
 import { run } from './run'
 
-export type ScreenName = 'title' | 'hq' | 'overview' | 'shop' | 'session' | 'over' | 'champion'
+export type ScreenName = 'title' | 'hq' | 'overview' | 'shop' | 'session' | 'over' | 'champion' | 'legend'
 
 /** Which screen a stage shows. A session stays mounted while its results are showing. */
 const SCREEN: Record<Run['stage'], ScreenName> = {
@@ -18,6 +19,7 @@ const SCREEN: Record<Run['stage'], ScreenName> = {
   results: 'session',
   over: 'over',
   champion: 'champion',
+  legend: 'legend',
 }
 
 /** One key per mounted screen: the screen, and the session it belongs to. */
@@ -36,6 +38,7 @@ export const SCENE: Record<ScreenName, Scene> = {
   hq: 'menu',
   over: 'menu',
   champion: 'menu',
+  legend: 'menu',
   overview: 'garage',
   shop: 'garage',
   session: 'race',
@@ -48,6 +51,9 @@ export const advanceSeason = () => step(advance)
 
 /** Move the season to another stage, e.g. from the garage to the session. */
 export const goToStage = (stage: Run['stage']) => () => step((r) => ({ ...r, stage }))
+
+/** After the title: take on the legends. */
+export const takeOnLegends = () => step(startLadder)
 
 /** A session is over: book its result, and see what it earned. */
 export const finishRun = (result: SessionResult) => {

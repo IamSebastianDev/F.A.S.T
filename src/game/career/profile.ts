@@ -1,7 +1,7 @@
 // Career knowledge: discovered part traits and unlocked technology. Lives inside a save slot.
-export type Profile = { traits: string[]; unlocked: string[]; seen: string[]; /** Crew chief lines already heard. */ heard: string[]; best: number; seasons: number; titles: number }
+export type Profile = { traits: string[]; unlocked: string[]; seen: string[]; /** Crew chief lines already heard. */ heard: string[]; best: number; seasons: number; titles: number; /** Most legends beaten in one run. */ legends: number }
 
-export const blankProfile = (): Profile => ({ traits: [], unlocked: [], seen: [], heard: [], best: 0, seasons: 0, titles: 0 })
+export const blankProfile = (): Profile => ({ traits: [], unlocked: [], seen: [], heard: [], best: 0, seasons: 0, titles: 0, legends: 0 })
 
 let store = blankProfile()
 
@@ -25,4 +25,5 @@ export const K = {
   setBest: (n: number) => { if (n > store.best) { store.best = n; changed() } },
   addSeason: () => { store.seasons++; changed() },
   addTitle: () => { store.titles++; changed() },
+  beatLegends: (n: number) => { if (n > store.legends) { store.legends = n; changed() } },
 }

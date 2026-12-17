@@ -1,18 +1,32 @@
 import { html } from '@grainular/nord'
-import { CATEGORY_COLOR, RARITY_COLOR, WEEKENDS } from '../game/constants'
+import { CATEGORY_COLOR, RARITY_COLOR, RULES, WEEKENDS } from '../game/constants'
 import { PART } from '../game/defs/parts'
+import { inLadder, legendOf, roundOf } from '../game/season/legends'
 import { type Run } from '../game/season/run'
 import { sfx } from '../fx/sfx'
 import { quitToHq, startSeason } from '../state/career'
+import { takeOnLegends } from '../state/screen'
 import { Button } from '../ui/button.nord'
 import { sprite } from '../ui/sprite'
 import './end-screen.css'
 
 export type EndScreenProps = { run: Run; won: boolean }
 
-/** The season is over: champion or eliminated, with the car that got there. */
+/** The headline, its colour and the line under it, by how the run ended. */
+const ending = (run: Run, won: boolean) => {
+  const rounds = RULES.legends.rounds
+  if (run.stage === 'legend') return { logo: 'LEGEND', tone: 'gold', tagline: `ALL ${rounds} LEGENDS BEATEN` }
+  if (won) return { logo: 'CHAMPION', tone: 'gold', tagline: `ALL ${WEEKENDS} WEEKENDS` }
+  const legend = legendOf(run)
+  if (inLadder(run) && legend) return { logo: 'DEFEATED', tone: 'grey', tagline: `BEATEN BY ${legend.name.toUpperCase()} · ${roundOf(run) - 1} OF ${rounds} LEGENDS` }
+  return { logo: 'ELIMINATED', tone: 'grey', tagline: `OUT IN WEEKEND ${run.weekend} OF ${WEEKENDS}` }
+}
+
+/** The run is over: champion, eliminated, beaten by a legend or a legend yourself, with the car that got there. */
 export const EndScreen = ({ run, won }: EndScreenProps) => {
-  const tagline = won ? `ALL ${WEEKENDS} WEEKENDS` : `OUT IN WEEKEND ${run.weekend} OF ${WEEKENDS}`
+  const { logo, tone, tagline } = ending(run, won)
+  // A fresh champion can go on to the legends.
+  const ladder = run.stage === 'champion' && !inLadder(run)
   const build = run.parts.map(({ defId }) => {
     const { category, rarity } = PART[defId]
     return html`<span class="end-part" style="--c:${CATEGORY_COLOR[category]};--r:${RARITY_COLOR[rarity]}">${sprite(category, 36)}</span>`
@@ -20,11 +34,12 @@ export const EndScreen = ({ run, won }: EndScreenProps) => {
 
   return html`
     <div class="screen title-screen">
-      <div class="logo ${won ? 'gold' : 'grey'}">${won ? 'CHAMPION' : 'ELIMINATED'}</div>
+      <div class="logo ${tone}">${logo}</div>
       <div class="tagline">${tagline}</div>
       <div class="end-build">${build}</div>
       <div class="title-btns">
-        <Button variant="go" size="xl" sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>
+        ${ladder ? html`<Button variant="go" size="xl" sound=${sfx.go} onClick=${takeOnLegends}>TAKE ON THE LEGENDS</Button>` : ''}
+        <Button variant=${ladder ? undefined : 'go'} size="xl" sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>
         <Button size="xl" onClick=${quitToHq}>TEAM HQ</Button>
       </div>
     </div>

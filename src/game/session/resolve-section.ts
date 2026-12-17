@@ -24,7 +24,7 @@ export const resolveSection = (s: Session, car: Car, weekend: number, playerCard
       return { ...e, total: e.total + score.pace, last: score.pace, played: playerCard, matched: score.match, blocked: false }
     }
     const card = aiCards[e.id] ?? SECTION[section].rivalCard
-    const pace = aiPace(e.id, weekend, section, card, pos === 1, weather, rng)
+    const pace = aiPace(e.id, weekend, section, card, weather, { kind: s.kind, lap: s.lap, laps: s.laps, leading: pos === 1 }, rng)
     return { ...e, total: e.total + pace, last: pace, played: card, matched: cardFits(card, section), blocked: false }
   })
   // Defend: anyone who started the section behind a defender cannot finish it ahead of them.

@@ -37,6 +37,7 @@ const SCREENS: Record<ScreenName, (r: Run) => Fragment> = {
   session: (r) => html`<Session run=${r} onFinish=${finishRun} />`,
   over: (r) => html`<EndScreen run=${r} won=${false} />`,
   champion: (r) => html`<EndScreen run=${r} won=${true} />`,
+  legend: (r) => html`<EndScreen run=${r} won=${true} />`,
 }
 
 /** Mount the screen for a key, putting away whatever belonged to the last one. */

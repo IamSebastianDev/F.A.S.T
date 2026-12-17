@@ -24,6 +24,8 @@ export type Facts =
       categories: string[]
     }
   | { on: 'section'; boost: number; pace: number }
+  /** A legend beaten in a race: how many so far this run, and whether it was in the weather they love. */
+  | { on: 'legend'; beaten: number; ownWeather: boolean }
   | { on: 'weekend'; weekend: number }
   | { on: 'weekend-flawless'; sessions: number }
   | { on: 'season'; outcome: 'champion' | 'over'; streak: number; rarities: Rarity[]; money: number; slowestSpeed: number }
@@ -54,6 +56,10 @@ const holds = (w: AchievementWhen, f: Facts): boolean => {
     case 'section': {
       const s = f as Extract<Facts, { on: 'section' }>
       return (w.boostAtLeast == null || s.boost >= w.boostAtLeast) && (w.paceAtLeast == null || s.pace >= w.paceAtLeast)
+    }
+    case 'legend': {
+      const s = f as Extract<Facts, { on: 'legend' }>
+      return (w.beatenAtLeast == null || s.beaten >= w.beatenAtLeast) && (w.ownWeather == null || s.ownWeather === w.ownWeather)
     }
     case 'weekend':
       return (f as Extract<Facts, { on: 'weekend' }>).weekend >= w.reach

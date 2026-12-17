@@ -1,0 +1,64 @@
+/* Sits where the grid does on the overview. */
+.challenger {
+  grid-area: last;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  min-height: 0;
+  border-color: var(--c);
+}
+
+.challenger .sheet-head {
+  align-self: stretch;
+}
+
+.ch-face {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  background: color-mix(in srgb, var(--c) 16%, var(--inset));
+  border: 2px solid var(--c);
+  box-shadow: var(--recessed);
+}
+
+.ch-name {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.ch-name b {
+  font-size: 28px;
+  color: var(--c);
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.ch-name span {
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: var(--mute);
+}
+
+.ch-style {
+  align-self: stretch;
+  padding: 10px 12px;
+  background: var(--inset);
+  box-shadow: var(--recessed);
+}
+
+.ch-style em {
+  font-style: normal;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--amber);
+}
+
+.ch-style p {
+  margin: 4px 0 0;
+  font-size: 18px;
+  line-height: 1.3;
+}

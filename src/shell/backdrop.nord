@@ -12,6 +12,7 @@ const MOOD: Record<Stage, string> = {
   results: 'track',
   over: 'over',
   champion: 'champion',
+  legend: 'champion',
 }
 
 export const Backdrop = () => {
