@@ -1,4 +1,4 @@
-import { PATH_OFFSET_Y, PATH_STEPS } from './constants'
+import { ART_H, ART_W, LIVE_KERB_WIDTH, PATH_OFFSET_Y, PATH_STEPS } from './constants'
 
 type Point = [number, number]
 
@@ -6,10 +6,33 @@ type Point = [number, number]
 const spline = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
 
+/** Room kept between the road's centre line and the picture's edge: half the widest kerb, and a little. */
+const EDGE = LIVE_KERB_WIDTH / 2 + 2
+
+/**
+ * The curve can swing past sharp corners and off the picture. Where it does, shrink it about its middle
+ * until it fits, and move it back inside. A curve that already fits is left exactly as drawn.
+ */
+const fitInside = (pts: Point[]): Point[] => {
+  const xs = pts.map((p) => p[0])
+  const ys = pts.map((p) => p[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const room = { x0: EDGE, x1: ART_W - EDGE, y0: EDGE, y1: ART_H - EDGE }
+  if (x0 >= room.x0 && x1 <= room.x1 && y0 >= room.y0 && y1 <= room.y1) return pts
+  const scale = Math.min(1, (room.x1 - room.x0) / (x1 - x0), (room.y1 - room.y0) / (y1 - y0))
+  const cx = (x0 + x1) / 2
+  const cy = (y0 + y1) / 2
+  // After shrinking, slide the curve the least distance that puts it inside.
+  const half = { w: ((x1 - x0) * scale) / 2, h: ((y1 - y0) * scale) / 2 }
+  const nx = Math.min(Math.max(cx, room.x0 + half.w), room.x1 - half.w)
+  const ny = Math.min(Math.max(cy, room.y0 + half.h), room.y1 - half.h)
+  return pts.map(([x, y]) => [nx + (x - cx) * scale, ny + (y - cy) * scale])
+}
+
 /** A closed, smooth curve through a track's corner points, and a way to find the point a fraction of a lap along it. */
 export const buildPath = (corners: Point[]) => {
   const n = corners.length
-  const pts: Point[] = corners.flatMap((p1, i) => {
+  const curve: Point[] = corners.flatMap((p1, i) => {
     const p0 = corners[(i - 1 + n) % n]
     const p2 = corners[(i + 1) % n]
     const p3 = corners[(i + 2) % n]
@@ -18,6 +41,7 @@ export const buildPath = (corners: Point[]) => {
       return [spline(p0[0], p1[0], p2[0], p3[0], t), spline(p0[1], p1[1], p2[1], p3[1], t) + PATH_OFFSET_Y]
     })
   })
+  const pts = fitInside(curve)
 
   // Running length at every point, so a lap fraction maps to distance rather than point count.
   const len = [0]
