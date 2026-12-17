@@ -9,7 +9,9 @@
 :root {
   /* ---- Type ---- */
   --f: 'Jersey 10', 'Jersey 15', ui-monospace, monospace;
-  --f2: 'Jersey 15', 'Jersey 10', ui-monospace, monospace;
+  --f15: 'Jersey 15', 'Jersey 10', ui-monospace, monospace;
+  /* The small-text font: Jersey 15, or the plain font when that setting is on. */
+  --f2: var(--f15);
   --f-plain: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* The em at which one font pixel is one CSS pixel. */
   --j10: calc(1400px / 75);
@@ -17,7 +19,7 @@
   /* The scale, smallest to largest. Each is a font, a size on its grid, and line height 1. */
   --type-xs: calc(var(--j15) / 2) / 1 var(--f2);
   --type-s: var(--j10) / 1 var(--f);
-  --type-m: var(--j15) / 1 var(--f2);
+  --type-m: var(--j15) / 1 var(--f15);
   --type-l: calc(var(--j10) * 2) / 1 var(--f);
   --type-xl: calc(var(--j10) * 3) / 1 var(--f);
   --type-2xl: calc(var(--j10) * 5) / 1 var(--f);
@@ -181,8 +183,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* When the stage's scale puts every font pixel on whole screen pixels, the pixel fonts are drawn unsmoothed. */
-.crisp-text body {
+/*
+ * When the stage's scale puts every font pixel on whole screen pixels, the pixel fonts are drawn unsmoothed.
+ * Not with the plain font on: a regular font needs smoothing, and smoothing is set for the whole page.
+ */
+.crisp-text:not(.plain-font) body {
   -webkit-font-smoothing: none;
 }
 
@@ -211,11 +216,15 @@ i {
   transition-duration: .01s !important;
 }
 
-/* A regular font for the small text, for players who find the pixel font hard to read. */
+/*
+ * A regular font for the small text, for players who find the pixel font hard to read. A regular font is much
+ * bigger than a pixel font at the same size, so these sizes are matched to the pixel steps they replace by eye,
+ * and only the two small steps switch: headings stay in the pixel font.
+ */
 .plain-font {
   --f2: var(--f-plain);
-  --type-xs: 14px / 1.1 var(--f-plain);
-  --type-s: 18px / 1.1 var(--f-plain);
+  --type-xs: 10px / 1.15 var(--f-plain);
+  --type-s: 13px / 1.15 var(--f-plain);
 }
 
 .sprite {

@@ -12,6 +12,7 @@ import { type Settings } from '../settings-type'
 import { settings } from '../settings'
 import { settingsOpen } from '../state/settings-open'
 import { Button } from '../ui/button.nord'
+import { Dropdown } from '../ui/dropdown.nord'
 import { type Content } from '../ui/content'
 import { Dialog } from '../ui/dialog.nord'
 import { pick } from '../ui/pick'
@@ -85,7 +86,7 @@ const WindowRows = () => {
       </Row>
       ${region(fullscreen, (on) =>
         on
-          ? html`<Row name="Resolution" note="Lower draws the game smaller, centred">${region(screen, (s) => (s ? html`<Choice setting="resolution" options=${options(s)} />` : html``))}</Row>`
+          ? html`<Row name="Resolution" note="Lower draws the game smaller, centred">${region(screen, (s) => (s ? html`<Dropdown value=${pick(settings, (x) => x.resolution)} options=${options(s)} onChange=${(r: Resolution) => setSetting('resolution', r)} />` : html``))}</Row>`
           : html``,
       )}
     </div>

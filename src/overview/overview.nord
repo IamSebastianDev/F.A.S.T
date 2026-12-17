@@ -1,3 +1,4 @@
+import { grain } from '@grainular/grains'
 import { html, mounted } from '@grainular/nord'
 import { sayLine } from '../coach/say-line'
 import { say } from '../coach/say'
@@ -8,6 +9,7 @@ import { PLAYER_ID } from '../game/player-id'
 import { kindOf } from '../game/season/kind-of'
 import { type Run } from '../game/season/run'
 import { Classification } from '../results/classification.nord'
+import { Tooltip } from '../tiles/tooltip.nord'
 import { Button } from '../ui/button.nord'
 import { Challenger } from './challenger.nord'
 import { NextSession } from './next-session.nord'
@@ -53,6 +55,7 @@ export const Overview = ({ run, onContinue }: OverviewProps) => {
             </section>
           `}
       <NextSession run=${run} />
+      <Tooltip known=${grain(() => false)} />
       <footer class="ov-foot"><Button variant="go" size="xl" onClick=${onContinue}>GARAGE</Button></footer>
     </div>
   `

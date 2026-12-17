@@ -38,7 +38,7 @@ export const SlotCard = ({ save, index }: SlotCardProps) => {
     <div class="panel slot ${save ? '' : 'empty'}" ${on('click', open)}>
       <div class="slot-head">
         <span class="slot-no">CAREER ${index + 1}</span>
-        ${save ? html`<ConfirmButton label="DELETE" sure="REALLY DELETE?" size="sm" variant="ghost" onConfirm=${erase} />` : ''}
+        ${save ? html`<ConfirmButton label="DELETE" sure="SURE?" size="sm" variant="ghost" onConfirm=${erase} />` : ''}
       </div>
       ${body}
     </div>

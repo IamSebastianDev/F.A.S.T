@@ -1,0 +1,95 @@
+import { grain, type Grain } from '@grainular/grains'
+import { html, mounted, on } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { openDropdown } from '../state/open-dropdown'
+import { anchorName } from './anchor-name'
+import { pick } from './pick'
+import { region } from './region'
+import { tag } from './tag'
+import { untag } from './untag'
+import './dropdown.css'
+
+type Option<T> = { value: T; label: string }
+
+type DropdownProps<T> = {
+  /** The value that is chosen now. */
+  value: Grain<T>
+  options: Option<T>[]
+  onChange: (value: T) => void
+}
+
+/**
+ * One choice out of a list: a button showing the current value, and the list as a popover anchored under it.
+ * A click elsewhere closes it, and so do Back and Esc. With a controller the cursor moves through the options.
+ */
+export const Dropdown = <T,>({ value, options, onChange }: DropdownProps<T>) => {
+  const open = grain(false)
+  const name = anchorName('dropdown')
+  let trigger: HTMLElement | null = null
+
+  const close = () => {
+    open.set(false)
+    if (openDropdown() === close) openDropdown.set(null)
+  }
+  const toggle = (e: Event) => {
+    e.stopPropagation()
+    sfx.select()
+    if (open()) return close()
+    openDropdown()?.()
+    open.set(true)
+    openDropdown.set(close)
+  }
+  const choose = (v: T) => (e: Event) => {
+    e.stopPropagation()
+    sfx.select()
+    onChange(v)
+    close()
+  }
+
+  const anchor = mounted<HTMLElement>((el) => {
+    trigger = el
+    tag(el, name)
+    return () => {
+      untag(el, name)
+      close()
+    }
+  })
+  // The list is a popover: it opens over everything, and a click outside it (light dismiss) closes it.
+  const list = mounted<HTMLElement>((el) => {
+    el.showPopover()
+    const dismissed = (e: Event) => {
+      if ((e as ToggleEvent).newState === 'closed') close()
+    }
+    el.addEventListener('toggle', dismissed)
+    // Keep the cursor where the player is choosing: on the chosen option.
+    el.querySelector<HTMLElement>('.dd-option.on')?.scrollIntoView({ block: 'nearest' })
+    return () => {
+      el.removeEventListener('toggle', dismissed)
+      if (el.matches(':popover-open')) el.hidePopover()
+      trigger?.focus?.()
+    }
+  })
+
+  const label = pick(value, (v) => options.find((o) => o.value === v)?.label ?? '')
+
+  return html`
+    <div class="dropdown">
+      <button class="btn sm dd-trigger ${pick(open, (o) => (o ? 'open' : ''))}" ${anchor} ${on('click', toggle)}>
+        <span>${label}</span><i class="dd-arrow"></i>
+      </button>
+      ${region(open, (o) =>
+        o
+          ? html`
+              <div class="dd-list" popover="auto" style="position-anchor:${name}" ${list}>
+                ${options.map(
+                  (o) => html`
+                    <button class="dd-option ${pick(value, (v) => (v === o.value ? 'on' : ''))}" ${on('click', choose(o.value))}>${o.label}</button>
+                  `,
+                )}
+              </div>
+            `
+          : html``,
+      )}
+    </div>
+  `
+}

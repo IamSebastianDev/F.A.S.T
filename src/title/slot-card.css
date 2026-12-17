@@ -24,7 +24,9 @@
   min-height: 30px;
 }
 
+/* The title never wraps, so the header keeps its height whatever the delete button says. */
 .slot-no {
+  white-space: nowrap;
   font: var(--type-l);
   letter-spacing: var(--track-3);
   color: var(--amber);

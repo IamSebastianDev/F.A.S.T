@@ -9,6 +9,9 @@ import { type ModifierDef } from '../game/defs/modifier-def'
 import { PART_MOD } from '../game/defs/part-mod'
 import { PART } from '../game/defs/part'
 import { SECTION } from '../game/defs/section'
+import { type SectionType } from '../game/defs/section-type'
+import { STAT_NAME } from '../game/defs/stat-name'
+import { type PerfKey } from '../game/defs/perf-key'
 import { type Trait } from '../game/defs/trait'
 import { WEATHER } from '../game/defs/weather'
 import { describeTrait } from '../game/describe-trait'
@@ -28,12 +31,25 @@ const traitClass = ({ effect }: Trait): string => {
   return 't-boost'
 }
 
+/** A multiplier as the player reads it: ×2, ×1.5, ×½. */
+const times = (f: number) => `×${f === 0.5 ? '½' : f}`
+
+/** What a weather does, worked out from its numbers: the sections it helps or hurts, wear and Boost. */
 const weather = ({ weather }: Of<'weather'>) => {
   const w = WEATHER[weather]
+  const sections = (stat: string) => (Object.keys(SECTION) as SectionType[]).filter((s) => SECTION[s].stat === stat).map((s) => SECTION[s].name)
+  const stats = Object.entries(w.w).map(
+    ([stat, f]) => html`<div class="in-line ${f > 1 ? 't-boost' : 't-bad'}">${sections(stat).join(', ')} ${times(f)} <small>· ${STAT_NAME[stat as PerfKey]} counts ${times(f)}</small></div>`,
+  )
+  const penalty = Object.values(w.w).some((f) => f < 1)
   return html`
     <div class="in-title" style="color:${w.color}">${w.name}</div>
-    <div class="in-sub">Track condition</div>
-    <div class="in-line">${w.rule}</div>
+    <div class="in-sub">Weather · the same for every car</div>
+    ${stats}
+    ${w.boost ? html`<div class="in-line t-boost">Every +Boost ${times(w.boost)}</div>` : ''}
+    ${w.wear !== 1 ? html`<div class="in-line t-bad">Wear ${times(w.wear)}</div>` : ''}
+    ${!stats.length && !w.boost && w.wear === 1 ? html`<div class="in-line">No effect.</div>` : ''}
+    ${penalty ? html`<div class="in-line"><small>Weatherproof cards and parts ignore the ${times(Math.min(...Object.values(w.w)))}.</small></div>` : ''}
   `
 }
 

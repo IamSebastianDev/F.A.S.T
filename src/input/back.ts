@@ -2,6 +2,7 @@ import { acknowledge } from '../coach/acknowledge'
 import { coachLine } from '../coach/coach-line'
 import { sfx } from '../fx/sfx'
 import { archiveOpen } from '../state/archive-open'
+import { openDropdown } from '../state/open-dropdown'
 import { menuOpen } from '../state/menu-open'
 import { settingsOpen } from '../state/settings-open'
 import { strategyView } from '../state/strategy-view'
@@ -12,6 +13,7 @@ export const back = (): boolean => {
   const closers: [() => unknown, () => void][] = [
     // Gus is answered first, so Back works as OK on the radio.
     [coachLine, acknowledge],
+    [openDropdown, () => openDropdown()?.()],
     [settingsOpen, () => settingsOpen.set(false)],
     [strategyView, () => strategyView.set(null)],
     [archiveOpen, () => archiveOpen.set(false)],
