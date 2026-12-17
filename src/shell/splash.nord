@@ -5,7 +5,7 @@ import { splashShowing } from '../state/splash'
 import './splash.css'
 
 /** The studio's mark, served from public/. */
-const LOGO = `${import.meta.env.BASE_URL}graphics/${encodeURIComponent('Bytewinter Robot Winter Logo.png')}`
+const LOGO = `${import.meta.env.BASE_URL}graphics/bytewinter.png`
 /** How long the mark fades in, stays, and fades out. Reduced motion skips the fades. */
 const FADE_MS = 700
 const HOLD_MS = 1800

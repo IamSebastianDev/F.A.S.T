@@ -81,3 +81,13 @@
 .set-row {
   box-shadow: var(--recessed);
 }
+
+/* Which build this is, for bug reports: quiet, at the foot of the panel. */
+.set-build {
+  margin-top: var(--space-5);
+  font: var(--type-xs);
+  letter-spacing: var(--track-1);
+  color: var(--dim);
+  text-align: right;
+  user-select: text;
+}

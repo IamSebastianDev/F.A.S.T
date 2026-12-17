@@ -1,6 +1,6 @@
 [package]
 name = "fast"
-version = "0.1.0"
+version = "1.0.0-rc.1"
 description = "F.A.S.T., a card-driven racing roguelike"
 edition = "2021"
 

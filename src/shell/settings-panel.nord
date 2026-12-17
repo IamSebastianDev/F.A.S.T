@@ -19,6 +19,7 @@ import { pick } from '../ui/pick'
 import { region } from '../ui/region'
 import { Tabs } from '../ui/tabs.nord'
 import './settings-panel.css'
+import { BUILD } from '../build-info'
 
 const VOLUME_STEPS = 10
 
@@ -133,6 +134,7 @@ export const SettingsPanel = () => {
           <Button size="sm" onClick=${close}>DONE</Button>
         </div>
         <div class="set-page">${region(tab, (id) => html`${PAGES[id]()}`)}</div>
+        <div class="set-build">F.A.S.T. ${BUILD.version} · build ${BUILD.commit}</div>
       </div>
     </Dialog>
   `

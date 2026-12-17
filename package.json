@@ -1,14 +1,15 @@
 {
   "name": "f.a.s.t",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0-rc.1",
+  "description": "A card-driven racing roguelike.",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --runExternalCode -p tsconfig.app.json && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "check": "tsc --runExternalCode -p tsconfig.app.json && tsc --runExternalCode -p tsconfig.scripts.json && oxlint && npm run check:content",
+    "check": "tsc --runExternalCode -p tsconfig.app.json && tsc --runExternalCode -p tsconfig.scripts.json && tsc --runExternalCode -p tsconfig.node.json && oxlint && npm run check:content",
     "tauri": "tauri",
     "desktop": "tauri dev",
     "desktop:build": "tauri build",
