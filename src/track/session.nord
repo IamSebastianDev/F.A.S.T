@@ -1,16 +1,21 @@
 import { combined, derived } from '@grainular/grains'
 import { html, mounted, on } from '@grainular/nord'
-import { say } from '../coach/coach'
-import { cardFits } from '../game/defs/cards'
+import { say } from '../coach/say'
+import { cardFits } from '../game/defs/card-fits'
 import { knownIn } from '../game/season/known-in'
-import { type Run, type SessionResult } from '../game/season/run'
+import { type Run } from '../game/season/run'
+import { type SessionResult } from '../game/season/session-result'
 import { sfx } from '../fx/sfx'
-import { onPad, type Hint, type PadHandler } from '../input/registry'
-import { setSetting, settings } from '../settings'
+import { type Hint } from '../input/hint'
+import { onPad } from '../input/on-pad'
+import { type PadHandler } from '../input/pad-handler-type'
+import { setSetting } from '../set-setting'
+import { settings } from '../settings'
 import { BuildRow } from '../shell/build-row.nord'
 import { Hud } from '../shell/hud.nord'
-import { modalOpen } from '../state/overlays'
-import { endRace, startRace } from '../state/race'
+import { modalOpen } from '../state/modal-open'
+import { endRace } from '../state/end-race'
+import { startRace } from '../state/start-race'
 import { run as liveRun } from '../state/run'
 import { Tooltip } from '../tiles/tooltip.nord'
 import { Button } from '../ui/button.nord'
@@ -19,7 +24,8 @@ import { region } from '../ui/region'
 import { CircuitStage } from './circuit-stage.nord'
 import { ConditionBar } from './condition-bar.nord'
 import { FinishSplash } from './finish-splash.nord'
-import { fireClass, scorePop } from './firing.nord'
+import { fireClass } from './fire-class'
+import { scorePop } from './score-pop.nord'
 import { Hand } from './hand.nord'
 import { ScorePanel } from './score-panel.nord'
 import { Tower } from './tower.nord'
@@ -35,7 +41,7 @@ const HINTS: Hint[] = [
 
 const cycleSpeed = () => setSetting('speed', settings().speed >= MAX_SPEED ? 1 : settings().speed * 2)
 
-export type SessionProps = { run: Run; onFinish: (result: SessionResult) => void }
+type SessionProps = { run: Run; onFinish: (result: SessionResult) => void }
 
 /** A qualifying session or a race: the circuit in the middle, the car down the left, the score and the order on the right, your hand below. */
 export const Session = ({ run, onFinish }: SessionProps) => {

@@ -1,6 +1,8 @@
-import { K } from '../career/profile'
+import { K } from '../career/k'
+import { RULES } from '../rules'
+import { seeded } from '../session/seeded'
 import { type Run } from './run'
-import { rollShop } from './shop'
+import { rollShop } from './roll-shop'
 
 /** Results → the overview of the next session (or the end screen); overview → the garage. */
 export const advance = (run: Run): Run => {
@@ -10,5 +12,8 @@ export const advance = (run: Run): Run => {
   if (s.outcome !== 'continue') return { ...run, stage: s.outcome }
   const nextWeekend = run.sessionIdx === 2
   const weekend = nextWeekend ? run.weekend + 1 : run.weekend
-  return { ...run, weekend, sessionIdx: nextWeekend ? 0 : run.sessionIdx + 1, stage: 'overview', summary: null, shop: rollShop(weekend, run.crew, K.isUnlocked) }
+  const sessionIdx = nextWeekend ? 0 : run.sessionIdx + 1
+  // Seeded, so working this out twice (the autosave, then Continue) gives the same shop.
+  const shop = rollShop(weekend, run.crew, K.isUnlocked, RULES.rerollCost, seeded(run.seed, 'shop', weekend, sessionIdx))
+  return { ...run, weekend, sessionIdx, stage: 'overview', summary: null, shop }
 }

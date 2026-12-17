@@ -1,13 +1,16 @@
 import { type Car } from '../car/car'
-import { PLAYER_ID } from '../constants'
-import { CARD, cardFits } from '../defs/cards'
-import { SECTION } from '../defs/sections'
-import { scoreSection, type Score } from '../scoring/score-section'
+import { PLAYER_ID } from '../player-id'
+import { cardFits } from '../defs/card-fits'
+import { CARD } from '../defs/card'
+import { SECTION } from '../defs/section'
+import { scoreSection } from '../scoring/score-section'
+import { type Score } from '../scoring/score'
 import { aiPace } from './ai-pace'
 import { type Rng } from './rng'
-import { orderOf, type Entrant, type Session } from './session'
-
-export type SectionResult = { session: Session; score: Score; blockedBy: string | null }
+import { type Entrant } from './entrant'
+import { orderOf } from './order-of'
+import { type Session } from './session'
+import { type SectionResult } from './section-result'
 
 export const resolveSection = (s: Session, car: Car, weekend: number, playerCard: string, aiCards: Record<string, string>, rng: Rng = Math.random): SectionResult => {
   const order = orderOf(s)

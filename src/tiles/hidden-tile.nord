@@ -4,7 +4,7 @@ import { bindTile } from './bind-tile'
 import { type TileProps } from './tile-props'
 import './hidden-tile.css'
 
-export type HiddenTileProps = TileProps & {
+type HiddenTileProps = TileProps & {
   /** Locked technology shows a padlock; anything not seen yet shows a question mark. */
   locked?: boolean
   /** Border colour: the rarity, so you know what you are missing. */

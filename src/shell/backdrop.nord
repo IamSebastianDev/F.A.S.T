@@ -1,5 +1,5 @@
 import { html } from '@grainular/nord'
-import { type Stage } from '../game/season/run'
+import { type Stage } from '../game/season/stage'
 import { run } from '../state/run'
 import { pick } from '../ui/pick'
 import './backdrop.css'

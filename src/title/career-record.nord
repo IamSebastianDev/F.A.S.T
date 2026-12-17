@@ -1,10 +1,11 @@
 import { html } from '@grainular/nord'
 import { type Profile } from '../game/career/profile'
-import { RULES } from '../game/constants'
-import { TRAIT_TOTAL, bestText } from './career-text'
+import { RULES } from '../game/rules'
+import { bestText } from './best-text'
+import { TRAIT_TOTAL } from './trait-total'
 import './career-record.css'
 
-export type CareerRecordProps = { profile: Profile }
+type CareerRecordProps = { profile: Profile }
 
 /** The lines that sum up a career; legends beaten once there are any. */
 export const CareerRecord = ({ profile }: CareerRecordProps) => html`

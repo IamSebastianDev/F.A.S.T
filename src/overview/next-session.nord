@@ -1,15 +1,18 @@
 import { html, mounted } from '@grainular/nord'
-import { K } from '../game/career/profile'
-import { SESSIONS } from '../game/constants'
-import { SECTION } from '../game/defs/sections'
-import { STAT_NAME } from '../game/defs/stats'
-import { kindOf, trackOf, weatherOf, type Run } from '../game/season/run'
+import { K } from '../game/career/k'
+import { SESSIONS } from '../game/sessions'
+import { SECTION } from '../game/defs/section'
+import { STAT_NAME } from '../game/defs/stat-name'
+import { kindOf } from '../game/season/kind-of'
+import { type Run } from '../game/season/run'
+import { trackOf } from '../game/season/track-of'
+import { weatherOf } from '../game/season/weather-of'
 import { SecBadge } from '../tiles/sec-badge.nord'
 import { WxChip } from '../tiles/wx-chip.nord'
 import { TrackView } from '../track/circuit/track-view.nord'
 import './next-session.css'
 
-export type NextSessionProps = { run: Run }
+type NextSessionProps = { run: Run }
 
 /** The session that comes next: its circuit, the four sections of a lap, and the weekend's forecast. */
 export const NextSession = ({ run }: NextSessionProps) => {

@@ -1,10 +1,11 @@
 import { html, type Subscribable } from '@grainular/nord'
-import { WEATHER, type Weather } from '../game/defs/weather'
+import { type Weather } from '../game/defs/weather-type'
+import { WEATHER } from '../game/defs/weather'
 import { sprite } from '../ui/sprite'
-import { hoverable } from './bind-tile'
+import { hoverable } from './hoverable'
 import './wx-chip.css'
 
-export type WxChipProps = {
+type WxChipProps = {
   weather: Weather
   /** `now` or `done` while a session is running. */
   state?: Subscribable<string> | string

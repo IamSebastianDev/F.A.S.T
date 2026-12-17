@@ -1,0 +1,59 @@
+import { NAV } from './nav'
+import { type Dir } from './dir'
+import { center } from './center'
+import { cursor } from './cursor'
+import { focus } from './focus'
+import { items } from './items'
+import { scope } from './scope'
+import { syncCursor } from './sync-cursor'
+
+const AXIS: Record<Dir, (dx: number, dy: number) => { along: number; across: number }> = {
+  left: (dx, dy) => ({ along: -dx, across: Math.abs(dy) }),
+  right: (dx, dy) => ({ along: dx, across: Math.abs(dy) }),
+  up: (dx, dy) => ({ along: -dy, across: Math.abs(dx) }),
+  down: (dx, dy) => ({ along: dy, across: Math.abs(dx) }),
+}
+
+export const moveCursor = (dir: Dir) => {
+  syncCursor()
+  const sc = scope()
+  if (!sc) return
+  const list = items(sc)
+  if (!cursor.focusEl) {
+    focus(list[0] ?? null)
+    return
+  }
+  cursor.wantGo = false
+  const from = cursor.focusEl
+  const [x, y] = center(from.getBoundingClientRect())
+
+  // Prefer what lies inside a 45° cone; otherwise take the closest thing on that side.
+  let best: HTMLElement | null = null
+  let score = Infinity
+  let loose: HTMLElement | null = null
+  let looseScore = Infinity
+  for (const el of list) {
+    // A button inside the focused card (DELETE on a save) is only reached by going up.
+    if (el === from || (dir !== 'up' && from.contains(el))) continue
+    const [cx, cy] = center(el.getBoundingClientRect())
+    const { along, across } = AXIS[dir](cx - x, cy - y)
+    if (along < 4) continue
+    if (across <= along && along + across * 2 < score) {
+      score = along + across * 2
+      best = el
+    }
+    if (across > along && across <= along * 3 && along + across * 3 < looseScore) {
+      looseScore = along + across * 3
+      loose = el
+    }
+  }
+
+  const target = best ?? loose
+  if (target) {
+    focus(target)
+    return
+  }
+  // Nothing that way: scroll a list if there is one.
+  const vertical = dir === 'up' || dir === 'down'
+  if (vertical) sc.querySelector<HTMLElement>('.arch-grid')?.scrollBy({ top: dir === 'up' ? -NAV.SCROLL_STEP : NAV.SCROLL_STEP })
+}

@@ -3,7 +3,7 @@ import { sfx } from '../fx/sfx'
 import { type Content } from './content'
 import './button.css'
 
-export type ButtonProps = {
+type ButtonProps = {
   variant?: 'go' | 'amber' | 'ghost' | 'danger'
   size?: 'sm' | 'xl'
   wide?: boolean

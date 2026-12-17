@@ -1,6 +1,8 @@
-import { PART } from '../defs/parts'
-import { type Car, type TraitRef } from './car'
-import { bayActive, countFor } from './trait-conditions'
+import { PART } from '../defs/part'
+import { type Car } from './car'
+import { type TraitRef } from './trait-ref'
+import { bayActive } from './bay-active'
+import { countFor } from './count-for'
 
 /**
  * Does this part's bay matter, and is it currently in a good one?

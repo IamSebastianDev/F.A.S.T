@@ -1,48 +1,28 @@
-import { type Car, type TraitRef } from '../car/car'
-import { perk } from '../car/crew-perks'
-import { isActive, scaled, type LapCtx } from '../car/trait-conditions'
-import { isWeatherproof, weatherFactor } from '../car/weather-factor'
-import { RULES } from '../constants'
-import { CARD, cardFits } from '../defs/cards'
+import { type Car } from '../car/car'
+import { type TraitRef } from '../car/trait-ref'
+import { perk } from '../car/perk'
+import { partTraits } from '../car/part-traits'
+import { withModifier } from '../car/with-modifier'
+import { isActive } from '../car/is-active'
+import { type LapCtx } from '../car/lap-ctx'
+import { scaled } from '../car/scaled'
+import { isWeatherproof } from '../car/is-weatherproof'
+import { weatherFactor } from '../car/weather-factor'
+import { RULES } from '../rules'
+import { cardFits } from '../defs/card-fits'
+import { CARD } from '../defs/card'
 import { CREW } from '../defs/crew'
-import { DEFECT } from '../defs/defects'
-import { PART } from '../defs/parts'
-import { SECTION } from '../defs/sections'
-import { BASE_STATS, STAT_NAME, STAT_SHORT, type StatKey } from '../defs/stats'
-import { type Trait } from '../defs/traits'
+import { SECTION } from '../defs/section'
+import { BASE_STATS } from '../defs/base-stats'
+import { STAT_NAME } from '../defs/stat-name'
+import { STAT_SHORT } from '../defs/stat-short'
 import { WEATHER } from '../defs/weather'
 import { cardFactor } from './card-factor'
 import { fmt } from './format'
-
-export type StepTarget =
-  | { kind: 'stat'; stat: StatKey }
-  | { kind: 'part'; uid: string }
-  | { kind: 'crew'; id: string }
-  | { kind: 'card' }
-  | { kind: 'condition' }
-
-export type Tone = 'chips' | 'mult' | 'xmult' | 'bad' | 'info'
-
-export type Step = {
-  target: StepTarget
-  label: string
-  tone: Tone
-  chips: number
-  mult: number
-  ref?: TraitRef
-}
-
-export type Score = {
-  steps: Step[]
-  chips: number
-  mult: number
-  pace: number
-  wear: number
-  match: boolean
-  conditionBefore: number
-  conditionAfter: number
-  reliability: number
-}
+import { type Score } from './score'
+import { type StepTarget } from './step-target'
+import { type Step } from './step'
+import { type Tone } from './tone'
 
 /** One section: the section's stat is BASE, then bays fire in order, then crew, then the card. */
 export const scoreSection = (car: Car, ctx: LapCtx): Score => {
@@ -76,13 +56,7 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
     const amp = ampNext
     ampNext = 1
     const target: StepTarget = { kind: 'part', uid: p.uid }
-    const own: [Trait, number | 'defect'][] = PART[p.defId].traits.map((t, i) => [t, i])
-    const all: [Trait, number | 'defect'][] = [...own]
-    if (p.defect) all.push([DEFECT[p.defect].trait, 'defect'])
-    // Pristine: the part's own traits fire a second time. Tuned: its gains are 50% bigger.
-    if (p.mod === 'pristine') all.push(...own)
-    const tune = p.mod === 'tuned' ? 1.5 : 1
-    for (const [t, i] of all) {
+    for (const [t, i] of partTraits(p)) {
       const e = t.effect
       const ref: TraitRef = { uid: p.uid, trait: i }
       if (e.kind === 'money') continue
@@ -95,8 +69,7 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
         if (bay < car.parts.length - 1) { ampNext = e.amount; push(target, `NEXT BAY ×${fmt(e.amount)}`, 'info', ref) }
         continue
       }
-      const raw = scaled(t, car, bay, ctx.streak)
-      const v = raw > 0 && (e.kind === 'stat' || e.kind === 'mult') ? raw * tune : raw
+      const v = withModifier(p, t, scaled(t, car, bay, ctx.streak))
       if (v === 0) continue
       if (e.kind === 'stat') {
         if (e.stat === 'reliability') {

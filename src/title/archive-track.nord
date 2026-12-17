@@ -1,13 +1,13 @@
 import { html } from '@grainular/nord'
-import { SECTION } from '../game/defs/sections'
-import { STAT_NAME } from '../game/defs/stats'
-import { type TrackDef } from '../game/defs/tracks'
+import { SECTION } from '../game/defs/section'
+import { STAT_NAME } from '../game/defs/stat-name'
+import { type TrackDef } from '../game/defs/track-def'
 import { SecBadge } from '../tiles/sec-badge.nord'
 import { WxChip } from '../tiles/wx-chip.nord'
 import { TrackView } from '../track/circuit/track-view.nord'
 import './archive-track.css'
 
-export type ArchiveTrackProps = { track: TrackDef; found: boolean }
+type ArchiveTrackProps = { track: TrackDef; found: boolean }
 
 /** A circuit in the archive: its map, the sections of a lap and the usual weather, or face down until raced. */
 export const ArchiveTrack = ({ track, found }: ArchiveTrackProps) => {

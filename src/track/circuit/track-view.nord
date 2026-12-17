@@ -1,15 +1,18 @@
 import { html, mounted } from '@grainular/nord'
-import { type TrackDef } from '../../game/defs/tracks'
-import { type Weather } from '../../game/defs/weather'
+import { type TrackDef } from '../../game/defs/track-def'
+import { type Weather } from '../../game/defs/weather-type'
 import { type Brush } from './brush'
 import { buildPath } from './build-path'
-import { ART_H, ART_W } from './constants'
-import { paintCars, type CarDot, type CarPositions } from './paint-cars'
-import { paintRoad, type SectionColours } from './paint-road'
+import { ART } from './art'
+import { type CarDot } from './car-dot'
+import { type CarPositions } from './car-positions'
+import { paintCars } from './paint-cars'
+import { paintRoad } from './paint-road'
+import { type SectionColours } from './section-colours'
 import { paintWeather } from './paint-weather'
 import './track-view.css'
 
-export type TrackViewProps = {
+type TrackViewProps = {
   track: TrackDef
   /** Read every frame. */
   cars: () => CarDot[]
@@ -35,14 +38,14 @@ export const TrackView = ({ track, cars, weather, sections }: TrackViewProps) =>
 
       // The canvas fills its frame and letterboxes the picture, so size the picture by whichever side limits it.
       const box = canvas.getBoundingClientRect()
-      const width = Math.max(ART_W, Math.round(Math.min(box.width, (box.height * ART_W) / ART_H) * devicePixelRatio))
-      const height = Math.round((width * ART_H) / ART_W)
+      const width = Math.max(ART.W, Math.round(Math.min(box.width, (box.height * ART.W) / ART.H) * devicePixelRatio))
+      const height = Math.round((width * ART.H) / ART.W)
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width
         canvas.height = height
       }
 
-      const scale = width / ART_W
+      const scale = width / ART.W
       const brush: Brush = { g, width, height, scale, unit: Math.max(1, Math.round(scale)), px: (v) => Math.round(v * scale), time: now / 1000 }
       g.imageSmoothingEnabled = false
 
@@ -55,5 +58,5 @@ export const TrackView = ({ track, cars, weather, sections }: TrackViewProps) =>
     return () => cancelAnimationFrame(frame)
   })
 
-  return html`<canvas class="track" width="${ART_W}" height="${ART_H}" ${paint}></canvas>`
+  return html`<canvas class="track" width="${ART.W}" height="${ART.H}" ${paint}></canvas>`
 }

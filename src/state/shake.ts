@@ -1,15 +1,11 @@
 import { settings } from '../settings'
-
-let stageEl: HTMLElement | null = null
-
-export const setStage = (el: HTMLElement) => {
-  stageEl = el
-}
+import { stage } from './stage'
 
 export const shake = (hard = false) => {
-  if (!stageEl || !settings().shake || settings().reduceMotion) return
-  stageEl.classList.remove('shake', 'shake-hard')
+  const el = stage.el
+  if (!el || !settings().shake || settings().reduceMotion) return
+  el.classList.remove('shake', 'shake-hard')
   // Reading a layout property restarts the animation when the class comes back.
-  void stageEl.offsetWidth
-  stageEl.classList.add(hard ? 'shake-hard' : 'shake')
+  void el.offsetWidth
+  el.classList.add(hard ? 'shake-hard' : 'shake')
 }

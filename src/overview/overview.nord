@@ -1,9 +1,12 @@
 import { html, mounted } from '@grainular/nord'
-import { say, sayLine } from '../coach/coach'
-import { K } from '../game/career/profile'
-import { legendOf, roundOf } from '../game/season/legends'
-import { PLAYER_ID } from '../game/constants'
-import { kindOf, type Run } from '../game/season/run'
+import { sayLine } from '../coach/say-line'
+import { say } from '../coach/say'
+import { K } from '../game/career/k'
+import { legendOf } from '../game/season/legend-of'
+import { roundOf } from '../game/season/round-of'
+import { PLAYER_ID } from '../game/player-id'
+import { kindOf } from '../game/season/kind-of'
+import { type Run } from '../game/season/run'
 import { Classification } from '../results/classification.nord'
 import { Button } from '../ui/button.nord'
 import { Challenger } from './challenger.nord'
@@ -14,7 +17,7 @@ import './overview.css'
 /** Gus speaks once the screen has settled. */
 const GREETING_MS = 500
 
-export type OverviewProps = { run: Run; onContinue: () => void }
+type OverviewProps = { run: Run; onContinue: () => void }
 
 /** The screen before the garage: the session that comes next, and the grid it starts from. */
 export const Overview = ({ run, onContinue }: OverviewProps) => {

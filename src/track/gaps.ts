@@ -1,4 +1,6 @@
-import { orderOf, sectionsDone, type Session } from '../game/session/session'
+import { orderOf } from '../game/session/order-of'
+import { sectionsDone } from '../game/session/sections-done'
+import { type Session } from '../game/session/session'
 
 /** The widest the field is spread on screen, as a fraction of a lap. */
 const SPREAD = 0.42

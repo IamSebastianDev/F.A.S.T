@@ -1,16 +1,22 @@
 import { html } from '@grainular/nord'
-import { CATEGORY_COLOR, RARITY_COLOR, RULES, WEEKENDS } from '../game/constants'
-import { PART } from '../game/defs/parts'
-import { inLadder, legendOf, roundOf } from '../game/season/legends'
+import { CATEGORY_COLOR } from '../game/category-color'
+import { RARITY_COLOR } from '../game/rarity-color'
+import { RULES } from '../game/rules'
+import { WEEKENDS } from '../game/weekends'
+import { PART } from '../game/defs/part'
+import { inLadder } from '../game/season/in-ladder'
+import { legendOf } from '../game/season/legend-of'
+import { roundOf } from '../game/season/round-of'
 import { type Run } from '../game/season/run'
 import { sfx } from '../fx/sfx'
-import { quitToHq, startSeason } from '../state/career'
-import { takeOnLegends } from '../state/screen'
+import { quitToHq } from '../state/quit-to-hq'
+import { startSeason } from '../state/start-season'
+import { takeOnLegends } from '../state/take-on-legends'
 import { Button } from '../ui/button.nord'
 import { sprite } from '../ui/sprite'
 import './end-screen.css'
 
-export type EndScreenProps = { run: Run; won: boolean }
+type EndScreenProps = { run: Run; won: boolean }
 
 /** The headline, its colour and the line under it, by how the run ended. */
 const ending = (run: Run, won: boolean) => {

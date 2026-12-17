@@ -1,4 +1,6 @@
-import { ART_H, ART_W, LIVE_KERB_WIDTH, PATH_OFFSET_Y, PATH_STEPS } from './constants'
+import { ART } from './art'
+import { ROAD } from './road'
+import { OUTLINE } from './outline'
 
 type Point = [number, number]
 
@@ -7,7 +9,7 @@ const spline = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
 
 /** Room kept between the road's centre line and the picture's edge: half the widest kerb, and a little. */
-const EDGE = LIVE_KERB_WIDTH / 2 + 2
+const EDGE = ROAD.LIVE_KERB_WIDTH / 2 + 2
 
 /**
  * The curve can swing past sharp corners and off the picture. Where it does, shrink it about its middle
@@ -17,7 +19,7 @@ const fitInside = (pts: Point[]): Point[] => {
   const xs = pts.map((p) => p[0])
   const ys = pts.map((p) => p[1])
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const room = { x0: EDGE, x1: ART_W - EDGE, y0: EDGE, y1: ART_H - EDGE }
+  const room = { x0: EDGE, x1: ART.W - EDGE, y0: EDGE, y1: ART.H - EDGE }
   if (x0 >= room.x0 && x1 <= room.x1 && y0 >= room.y0 && y1 <= room.y1) return pts
   const scale = Math.min(1, (room.x1 - room.x0) / (x1 - x0), (room.y1 - room.y0) / (y1 - y0))
   const cx = (x0 + x1) / 2
@@ -36,9 +38,9 @@ export const buildPath = (corners: Point[]) => {
     const p0 = corners[(i - 1 + n) % n]
     const p2 = corners[(i + 1) % n]
     const p3 = corners[(i + 2) % n]
-    return Array.from({ length: PATH_STEPS }, (_, k): Point => {
-      const t = k / PATH_STEPS
-      return [spline(p0[0], p1[0], p2[0], p3[0], t), spline(p0[1], p1[1], p2[1], p3[1], t) + PATH_OFFSET_Y]
+    return Array.from({ length: OUTLINE.STEPS }, (_, k): Point => {
+      const t = k / OUTLINE.STEPS
+      return [spline(p0[0], p1[0], p2[0], p3[0], t), spline(p0[1], p1[1], p2[1], p3[1], t) + OUTLINE.OFFSET_Y]
     })
   })
   const pts = fitInside(curve)
@@ -78,5 +80,3 @@ export const buildPath = (corners: Point[]) => {
 
   return { pts, at, indexAt }
 }
-
-export type Path = ReturnType<typeof buildPath>

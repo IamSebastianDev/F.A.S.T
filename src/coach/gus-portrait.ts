@@ -1,4 +1,4 @@
-import { SPRITE_PALETTE } from '../ui/sprites'
+import { SPRITE_PALETTE } from '../ui/sprite-palette'
 
 // 16×16. Cap, shades, headset with a mic, moustache.
 const SHUT = [

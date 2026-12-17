@@ -1,22 +1,22 @@
-import { type Car, type TraitRef } from '../car/car'
-import { scaled } from '../car/trait-conditions'
+import { type Car } from '../car/car'
+import { type TraitRef } from '../car/trait-ref'
+import { partTraits } from '../car/part-traits'
+import { withModifier } from '../car/with-modifier'
+import { scaled } from '../car/scaled'
 import { CREW } from '../defs/crew'
-import { DEFECT } from '../defs/defects'
-import { PART } from '../defs/parts'
-import { type Trait } from '../defs/traits'
+import { DEFECT } from '../defs/defect'
+import { PART } from '../defs/part'
 
-/** Per-session cash traits. */
+/** Per-session cash traits. A Pristine part pays twice, like every other effect it has. */
 export const sessionMoney = (car: Car): { label: string; amount: number; ref?: TraitRef }[] => {
   const out: { label: string; amount: number; ref?: TraitRef }[] = []
-  for (const p of car.parts) {
-    const all: [Trait, number | 'defect'][] = PART[p.defId].traits.map((t, i) => [t, i])
-    if (p.defect) all.push([DEFECT[p.defect].trait, 'defect'])
-    for (const [t, i] of all) {
+  car.parts.forEach((p, bay) => {
+    for (const [t, i] of partTraits(p)) {
       if (t.effect.kind !== 'money') continue
-      const v = scaled(t, car, car.parts.indexOf(p))
+      const v = withModifier(p, t, scaled(t, car, bay))
       if (v !== 0) out.push({ label: i === 'defect' ? DEFECT[p.defect!].name : PART[p.defId].name, amount: v, ref: { uid: p.uid, trait: i } })
     }
-  }
+  })
   for (const id of car.crew) if (CREW[id].income) out.push({ label: CREW[id].name, amount: CREW[id].income! })
   return out
 }

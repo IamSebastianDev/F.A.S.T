@@ -6,8 +6,8 @@
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5177",
-    "beforeDevCommand": "bun run dev --port 5177 --strictPort",
-    "beforeBuildCommand": "bun run build"
+    "beforeDevCommand": "npm run dev -- --port 5177 --strictPort",
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
     "windows": [

@@ -1,6 +1,8 @@
 import { combined } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { hints, padConnected, type Hint } from '../input/registry'
+import { type Hint } from '../input/hint'
+import { hints } from '../input/hints'
+import { padConnected } from '../input/pad-connected'
 import { region } from '../ui/region'
 import './pad-hints.css'
 

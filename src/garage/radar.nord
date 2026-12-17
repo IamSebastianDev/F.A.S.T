@@ -1,6 +1,8 @@
 import { type Grain } from '@grainular/grains'
 import { createDirective, html } from '@grainular/nord'
-import { STATS, STAT_SHORT, type StatKey } from '../game/defs/stats'
+import { type StatKey } from '../game/defs/stat-key'
+import { STAT_SHORT } from '../game/defs/stat-short'
+import { STATS } from '../game/defs/stats'
 import './radar.css'
 
 type Stats = Record<StatKey, number>
@@ -40,7 +42,7 @@ const mood = (stats: Stats) => {
 }
 const axisClass = (value: number) => (value < 0 ? 'axis neg' : value > 100 ? 'axis over' : 'axis')
 
-export type RadarProps = { stats: Grain<Stats> }
+type RadarProps = { stats: Grain<Stats> }
 
 /**
  * Six-axis performance diagram, deliberately not clamped to its frame.

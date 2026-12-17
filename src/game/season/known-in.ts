@@ -1,6 +1,7 @@
-import { type PartInstance, type TraitRef } from '../car/car'
-import { reveals } from '../car/crew-perks'
-import { K } from '../career/profile'
+import { type PartInstance } from '../car/part-instance'
+import { type TraitRef } from '../car/trait-ref'
+import { reveals } from '../car/reveals'
+import { K } from '../career/k'
 import { type Run } from './run'
 
 /** Is this trait visible to the player right now? */

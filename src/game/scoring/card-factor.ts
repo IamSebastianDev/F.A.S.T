@@ -1,7 +1,8 @@
-import { MISS_FACTOR } from '../constants'
-import { CARD, cardFits } from '../defs/cards'
-import { type SectionType } from '../defs/sections'
-import { type Weather } from '../defs/weather'
+import { MISS_FACTOR } from '../miss-factor'
+import { cardFits } from '../defs/card-fits'
+import { CARD } from '../defs/card'
+import { type SectionType } from '../defs/section-type'
+import { type Weather } from '../defs/weather-type'
 
 /** ×Boost a card is worth on a section. */
 export const cardFactor = (id: string, section: SectionType, o: { leading: boolean; weather: Weather }): number => {

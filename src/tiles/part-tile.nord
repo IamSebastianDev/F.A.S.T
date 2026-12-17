@@ -1,14 +1,15 @@
 import { html } from '@grainular/nord'
-import { type PartInstance } from '../game/car/car'
-import { CATEGORY_COLOR } from '../game/constants'
-import { PART_MOD } from '../game/defs/modifiers'
-import { PART } from '../game/defs/parts'
+import { type PartInstance } from '../game/car/part-instance'
+import { CATEGORY_COLOR } from '../game/category-color'
+import { PART_MOD } from '../game/defs/part-mod'
+import { PART } from '../game/defs/part'
 import { sprite } from '../ui/sprite'
 import { bindTile } from './bind-tile'
-import { type Known, type TileProps } from './tile-props'
+import { type Known } from './known'
+import { type TileProps } from './tile-props'
 import './tile.css'
 
-export type PartTileProps = TileProps & { part: PartInstance; known: Known }
+type PartTileProps = TileProps & { part: PartInstance; known: Known }
 
 /** A part as it is offered in the shop: art, name, and marks for what is still hidden about it. */
 export const PartTile = (props: PartTileProps) => {

@@ -1,15 +1,14 @@
-import { PLAYER_ID } from '../../game/constants'
+import { PLAYER_ID } from '../../game/player-id'
 import { token } from '../../ui/token'
 import { type Brush } from './brush'
-import { type Path } from './build-path'
-import { CAR_BOX, carFacing, carPaint } from './car-sprite'
-import { CAR_ARRIVED, CAR_EASE, CAR_MOVING, HEADING_LOOKAHEAD, INK, MARKER } from './constants'
-
-/** A car on the circuit: who it is and how far round the lap it should be. */
-export type CarDot = { id: string; color: string; target: number }
-
-/** Where each car currently is, easing towards its target. Kept between frames. */
-export type CarPositions = Record<string, number>
+import { type Path } from './path'
+import { CAR_BOX } from './car-box'
+import { carFacing } from './car-facing'
+import { carPaint } from './car-paint'
+import { CAR_MOTION } from './car-motion'
+import { COLOR } from './color'
+import { type CarDot } from './car-dot'
+import { type CarPositions } from './car-positions'
 
 const TRAIL_DOTS = 4
 /** The car's shadow, one cell down and right. */
@@ -49,9 +48,9 @@ const body = ({ g, px, unit }: Brush, x: number, y: number, heading: number, pai
 const marker = ({ g, px, unit, time }: Brush, x: number, y: number) => {
   const cx = px(x)
   const top = px(y) - unit * (12 + (Math.floor(time * 4) % 2))
-  g.fillStyle = INK()
+  g.fillStyle = COLOR.INK()
   g.fillRect(cx - unit * 3, top - unit, unit * 6, unit * 5)
-  g.fillStyle = MARKER()
+  g.fillStyle = COLOR.MARKER()
   g.fillRect(cx - unit * 2, top, unit * 4, unit * 2)
   g.fillRect(cx - unit, top + unit * 2, unit * 2, unit)
 }
@@ -60,16 +59,16 @@ const marker = ({ g, px, unit, time }: Brush, x: number, y: number) => {
 export const paintCars = (brush: Brush, path: Path, cars: CarDot[], positions: CarPositions) => {
   for (const car of [...cars].sort((a, b) => a.target - b.target)) {
     const was = positions[car.id]
-    const eased = was == null ? car.target : was + (car.target - was) * CAR_EASE
-    const at = Math.abs(car.target - eased) < CAR_ARRIVED ? car.target : eased
+    const eased = was == null ? car.target : was + (car.target - was) * CAR_MOTION.EASE
+    const at = Math.abs(car.target - eased) < CAR_MOTION.ARRIVED ? car.target : eased
     positions[car.id] = at
 
     const [x, y] = path.at(at)
-    const [ax, ay] = path.at(at + HEADING_LOOKAHEAD)
+    const [ax, ay] = path.at(at + CAR_MOTION.HEADING_LOOKAHEAD)
     const you = car.id === PLAYER_ID
 
-    if (Math.abs(car.target - eased) > CAR_MOVING) exhaust(brush, path, at, car.color)
-    body(brush, x, y, Math.atan2(ay - y, ax - x), carPaint(car.color, you ? MARKER() : undefined))
+    if (Math.abs(car.target - eased) > CAR_MOTION.MOVING) exhaust(brush, path, at, car.color)
+    body(brush, x, y, Math.atan2(ay - y, ax - x), carPaint(car.color, you ? COLOR.MARKER() : undefined))
     if (you) marker(brush, x, y)
   }
 }

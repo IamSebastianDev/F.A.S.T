@@ -2,7 +2,7 @@ import { html, type Fragment } from '@grainular/nord'
 import { EmptyBay } from '../tiles/empty-bay.nord'
 import './offer.css'
 
-export type OfferProps = {
+type OfferProps = {
   /** Leave out for an item that has been sold. */
   price?: number
   /** False when the player cannot pay for it. */

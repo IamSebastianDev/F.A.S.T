@@ -1,15 +1,16 @@
 import { combined, derived } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
-import { DRIVER } from '../game/defs/drivers'
-import { orderOf } from '../game/session/session'
+import { PLAYER_ID } from '../game/player-id'
+import { DRIVER } from '../game/defs/driver'
+import { orderOf } from '../game/session/order-of'
 import { big } from '../ui/big'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
-import { type Bump, type Race } from './race'
+import { type Bump } from './bump'
+import { type Race } from './race'
 import './score-panel.css'
 
-export type ScorePanelProps = { race: Race }
+type ScorePanelProps = { race: Race }
 
 /** BASE × BOOST = PACE for the section being scored, with what each step added, and what it did to your position. */
 export const ScorePanel = ({ race }: ScorePanelProps) => {

@@ -3,7 +3,7 @@
 Racing roguelike prototype. You don't steer: you bolt parts onto a car, hire crew, build a race strategy out of driving cards, and play one card on each section of the track. Survive a 7-weekend elimination season. Built with [Nørd](https://nordjs.dev) (`@grainular/nord` + `@grainular/grains`).
 
 ```bash
-bun run dev
+npm run dev
 ```
 
 ## Desktop
@@ -11,11 +11,11 @@ bun run dev
 `src-tauri/` is a minimal [Tauri 2](https://tauri.app) shell: one window around the built game. Windowed, it resizes freely; fullscreen has a resolution setting (16:9 sizes the screen can show, or native). It needs Rust (`rustup`).
 
 ```bash
-bun run desktop        # dev window on the Vite server (port 5177)
-bun run desktop:build  # release build and installers in src-tauri/target/release/bundle
+npm run desktop        # dev window on the Vite server (port 5177)
+npm run desktop:build  # release build and installers in src-tauri/target/release/bundle
 ```
 
-The app icon is drawn in `src-tauri/app-icon.png`; regenerate the set with `bunx tauri icon src-tauri/app-icon.png -o src-tauri/icons`. Before shipping, set your own reverse-domain `identifier` in `src-tauri/tauri.conf.json`, and sign the builds (macOS notarisation, Windows code signing).
+The app icon is drawn in `src-tauri/app-icon.png`; regenerate the set with `npx tauri icon src-tauri/app-icon.png -o src-tauri/icons`. Before shipping, set your own reverse-domain `identifier` in `src-tauri/tauri.conf.json`, and sign the builds (macOS notarisation, Windows code signing).
 
 ## How it plays
 
@@ -86,4 +86,5 @@ Code is grouped by domain, one exported concern per file, kebab-case. Components
 - `src/coach/` — Gus: his lines' state, the radio card, and the rings and hand that point at things.
 - `src/theme.css` — design tokens and base element styles. `src/main.ts` loads shared styles before any component's own.
 - `src/fx/sfx.ts` — synth sound and haptics.
-- `scripts/sim.ts` — balance probe: `bun scripts/sim.ts` plays 400 seasons with a greedy bot.
+- `scripts/check-content.ts` — `npm run check:content`, also part of `npm run check`: checks every kind, key and reference in `src/content/` against the types and the other files.
+- `scripts/sim.ts` — balance probe: `npm run sim` plays 400 seasons with a greedy bot.

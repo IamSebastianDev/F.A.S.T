@@ -5,8 +5,8 @@ import { type Content } from './content'
 import { pick } from './pick'
 import './tabs.css'
 
-export type Tab = { id: string; label: Content }
-export type TabsProps = { tabs: Tab[]; active: WritableGrain<string> }
+type Tab = { id: string; label: Content }
+type TabsProps = { tabs: Tab[]; active: WritableGrain<string> }
 
 /** A row of tabs. The content that goes with the active one is the caller's. */
 export const Tabs = ({ tabs, active }: TabsProps) => html`

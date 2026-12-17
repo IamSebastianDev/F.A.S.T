@@ -1,24 +1,14 @@
 import { createDirective, on } from '@grainular/nord'
 import { sfx } from '../fx/sfx'
-import { subjects } from '../input/registry'
-import { hoverEl, hovered, selectEl, selected, subjectKey, type Subject } from '../state/subject'
+import { subjects } from '../input/subjects'
+import { hoverEl } from '../state/hover-el'
+import { selectEl } from '../state/select-el'
+import { selected } from '../state/selected'
+import { subjectKey } from '../state/subject-key'
 import { drag } from '../ui/drag/drag'
-import { dragging } from '../ui/drag/dragging'
 import { pick } from '../ui/pick'
 import { type TileProps } from './tile-props'
-
-/** Hovering a tile makes it the tooltip's subject. Nothing is hovered while something is being dragged. */
-export const hoverable = (subject: Subject) => ({
-  enter: on('pointerenter', (e) => {
-    if (dragging()) return
-    hoverEl.set(e.currentTarget as HTMLElement)
-    hovered.set(subject)
-    sfx.hover()
-  }),
-  leave: on('pointerleave', () => {
-    if (hovered() === subject) hovered.set(null)
-  }),
-})
+import { hoverable } from './hoverable'
 
 /** Selection, tap, drag, hover and controller wiring shared by everything you can pick up. */
 export const bindTile = ({ subject, payload, onTap, canDrag }: TileProps) => {

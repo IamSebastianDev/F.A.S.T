@@ -73,3 +73,24 @@
     filter: brightness(2);
   }
 }
+
+/* A bay past capacity: it keeps its part until that part is sold, then it is gone. */
+.bay.overflow {
+  position: relative;
+  outline: var(--bw-2) dashed var(--red);
+  outline-offset: calc(-1 * var(--bw-2));
+}
+
+.bay-overflow {
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  translate: -50% 0;
+  z-index: var(--z-2);
+  padding: 0 var(--space-2);
+  font: var(--type-xs);
+  letter-spacing: var(--track-1);
+  color: var(--ink);
+  background: var(--red);
+  pointer-events: none;
+}

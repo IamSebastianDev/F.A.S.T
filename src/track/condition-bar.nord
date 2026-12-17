@@ -1,8 +1,8 @@
 import { derived } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { RULES } from '../game/constants'
+import { RULES } from '../game/rules'
 import { pick } from '../ui/pick'
-import { fireClass } from './firing.nord'
+import { fireClass } from './fire-class'
 import { type Race } from './race'
 import './condition-bar.css'
 
@@ -11,7 +11,7 @@ const { damagedBelow, damagedFactor, brokenFactor } = RULES.condition
 const state = (value: number) => (value <= 0 ? 'broken' : value < damagedBelow ? 'damaged' : '')
 const NOTE: Record<string, string> = { broken: `BROKEN ×${brokenFactor}`, damaged: `DAMAGED ×${damagedFactor}`, '': '' }
 
-export type ConditionBarProps = { race: Race }
+type ConditionBarProps = { race: Race }
 
 /** The car's condition, the wear the last section cost, and what the damage is doing to its pace. */
 export const ConditionBar = ({ race }: ConditionBarProps) => {

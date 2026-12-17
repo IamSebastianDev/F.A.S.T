@@ -1,22 +1,28 @@
 import { derived } from '@grainular/grains'
 import { html, mounted, on } from '@grainular/nord'
-import { say } from '../coach/coach'
+import { say } from '../coach/say'
 import { displayStats } from '../game/car/display-stats'
 import { knownIn } from '../game/season/known-in'
-import { carOf, kindOf, type Run } from '../game/season/run'
+import { carOf } from '../game/season/car-of'
+import { kindOf } from '../game/season/kind-of'
+import { type Run } from '../game/season/run'
 import { sfx } from '../fx/sfx'
-import { onPad } from '../input/registry'
+import { onPad } from '../input/on-pad'
 import { BuildRow } from '../shell/build-row.nord'
 import { Hud } from '../shell/hud.nord'
 import { run as liveRun } from '../state/run'
-import { selected } from '../state/subject'
+import { selected } from '../state/selected'
 import { Tooltip } from '../tiles/tooltip.nord'
 import { Button } from '../ui/button.nord'
 import { drop } from '../ui/drag/drop'
 import { pick } from '../ui/pick'
 import { sameList } from '../ui/same-list'
-import { buyPartAt, hire, justLanded, moveTo } from './moves'
-import { GARAGE_HINTS, garagePad } from './pad-actions'
+import { buyPartAt } from './buy-part-at'
+import { hire } from './hire'
+import { justLanded } from './just-landed'
+import { moveTo } from './move-to'
+import { GARAGE_HINTS } from './garage-hints'
+import { garagePad } from './garage-pad'
 import { Radar } from './radar.nord'
 import { Shop } from './shop.nord'
 import { StrategyPile } from './strategy-pile.nord'
@@ -37,7 +43,7 @@ const bayDrop = (bay: number) =>
   )
 const crewDrop = drop((p) => p.kind === 'shop-crew', hire)
 
-export type GarageProps = { run: Run; onStart: () => void; onOverview: () => void }
+type GarageProps = { run: Run; onStart: () => void; onOverview: () => void }
 
 /** Between sessions: buy parts, crew and cards, and arrange the car. */
 export const Garage = ({ run, onStart, onOverview }: GarageProps) => {

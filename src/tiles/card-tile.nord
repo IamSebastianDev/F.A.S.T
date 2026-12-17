@@ -1,11 +1,11 @@
 import { html } from '@grainular/nord'
-import { CARD } from '../game/defs/cards'
+import { CARD } from '../game/defs/card'
 import { bindTile } from './bind-tile'
 import { CardFace } from './card-face.nord'
 import { type TileProps } from './tile-props'
 import './tile.css'
 
-export type CardTileProps = TileProps & { id: string }
+type CardTileProps = TileProps & { id: string }
 
 /** A driving card lying flat: in the shop and in the race strategy. */
 export const CardTile = (props: CardTileProps) => {

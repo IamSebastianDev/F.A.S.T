@@ -1,8 +1,10 @@
 // Tiny chiptune synth + haptics. No assets.
+import { buzz } from './buzz'
+import { haptics } from './haptics'
+
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let volume = 0.7
-let haptics = true
 
 function ac(): AudioContext | null {
   if (volume <= 0) return null
@@ -45,17 +47,6 @@ function noise(dur: number, vol = 0.05, delay = 0) {
   src.start(a.currentTime + delay)
 }
 
-let padRumble: (ms: number) => void = () => {}
-/** Controllers get the same haptic cues as phones. */
-export const setRumble = (fn: (ms: number) => void) => { padRumble = fn }
-
-export function buzz(pattern: number | number[]) {
-  if (haptics) padRumble(typeof pattern === 'number' ? pattern : pattern.reduce((a, b) => a + b, 0))
-  // Browsers block vibration until the user has interacted with the page.
-  if (!haptics || !navigator.userActivation?.hasBeenActive) return
-  try { navigator.vibrate?.(pattern) } catch { /* unsupported */ }
-}
-
 const semi = (n: number) => 2 ** (n / 12)
 
 export const sfx = {
@@ -86,5 +77,5 @@ export const sfx = {
   coin: (i: number) => { tone(988 * semi(i % 5), 0.05, 'square', 0.04); tone(1319 * semi(i % 5), 0.09, 'square', 0.04, 0, 0.05); buzz(6) },
   win: () => { [0, 4, 7, 12, 7, 12, 16, 19].forEach((n, i) => tone(523 * semi(n), 0.16, 'square', 0.05, 0, i * 0.11)); buzz([40, 40, 40, 40, 120]) },
   lose: () => { [7, 5, 3, 0, -5].forEach((n, i) => tone(294 * semi(n), 0.25, 'sawtooth', 0.05, 0, i * 0.18)); buzz(300) },
-  configure: (v: number, h: boolean) => { volume = v; haptics = h },
+  configure: (v: number, h: boolean) => { volume = v; haptics.on = h },
 }

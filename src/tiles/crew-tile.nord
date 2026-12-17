@@ -5,7 +5,7 @@ import { bindTile } from './bind-tile'
 import { type TileProps } from './tile-props'
 import './tile.css'
 
-export type CrewTileProps = TileProps & { id: string }
+type CrewTileProps = TileProps & { id: string }
 
 export const CrewTile = (props: CrewTileProps) => {
   const { id, state = '', pop = '' } = props

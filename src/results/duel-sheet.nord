@@ -1,12 +1,12 @@
 import { html } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
-import { DRIVER } from '../game/defs/drivers'
-import { type LegendDef } from '../game/defs/legends'
-import { type Summary } from '../game/season/run'
+import { PLAYER_ID } from '../game/player-id'
+import { DRIVER } from '../game/defs/driver'
+import { type LegendDef } from '../game/defs/legend-def'
+import { type Summary } from '../game/season/summary'
 import { big } from '../ui/big'
 import './duel-sheet.css'
 
-export type DuelSheetProps = { summary: Summary; legend: LegendDef }
+type DuelSheetProps = { summary: Summary; legend: LegendDef }
 
 /**
  * A duel's result instead of the podium: you against the legend, by total pace. After a race it is the verdict,

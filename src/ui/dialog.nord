@@ -1,10 +1,11 @@
 import { html, mounted, on } from '@grainular/nord'
-import { anchorName, follow } from './anchors'
+import { anchorName } from './anchor-name'
+import { follow } from './follow'
 import { type Content } from './content'
 import { openDialog } from './open-dialog'
 import './dialog.css'
 
-export type DialogProps = {
+type DialogProps = {
   /** What the panel is placed against, as a selector on the stage. Without one it is centred. */
   anchor?: string
   /**

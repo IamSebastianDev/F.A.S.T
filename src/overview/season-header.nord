@@ -1,8 +1,12 @@
 import { html } from '@grainular/nord'
-import { RULES, SESSIONS, WEEKENDS } from '../game/constants'
-import { inLadder, roundOf, stepLabel } from '../game/season/legends'
+import { RULES } from '../game/rules'
+import { SESSIONS } from '../game/sessions'
+import { WEEKENDS } from '../game/weekends'
+import { inLadder } from '../game/season/in-ladder'
+import { roundOf } from '../game/season/round-of'
+import { stepLabel } from '../game/season/step-label'
 import { type Run } from '../game/season/run'
-import { menuOpen } from '../state/overlays'
+import { menuOpen } from '../state/menu-open'
 import { Button } from '../ui/button.nord'
 import './season-header.css'
 
@@ -13,7 +17,7 @@ const progress = (i: number, at: number) => (i < at ? 'done' : i === at ? 'now' 
 const steps = (run: Run) => (inLadder(run) ? RULES.legends.rounds : WEEKENDS)
 const at = (run: Run) => (inLadder(run) ? roundOf(run) : run.weekend)
 
-export type SeasonHeaderProps = { run: Run }
+type SeasonHeaderProps = { run: Run }
 
 /** Where the season stands: weekends as pips, the weekend's three sessions, and the bank. */
 export const SeasonHeader = ({ run }: SeasonHeaderProps) => html`

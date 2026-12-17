@@ -1,0 +1,15 @@
+import { type Grain } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { type Beat } from './beat'
+import { type StepMatch } from './step-match'
+import './firing.css'
+
+/** The amount a step adds, popping out of the element it came from. */
+export const scorePop = (beat: Grain<Beat | null>, match: StepMatch) =>
+  region(pick(beat, (b) => (b && match(b.step.target) ? b : null)), (b) =>
+    b
+      ? html`<div class="pop pop-${b.step.tone} ${b.fresh ? 'pop-fresh' : ''}">${b.fresh ? html`<span class="pop-new">DISCOVERED</span>` : ''}${b.step.label}</div>`
+      : html``,
+  )

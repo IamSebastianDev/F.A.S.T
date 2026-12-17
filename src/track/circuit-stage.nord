@@ -1,7 +1,7 @@
 import { combined } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { SECTION } from '../game/defs/sections'
-import { STAT_NAME } from '../game/defs/stats'
+import { SECTION } from '../game/defs/section'
+import { STAT_NAME } from '../game/defs/stat-name'
 import { SecBadge } from '../tiles/sec-badge.nord'
 import { big } from '../ui/big'
 import { drop } from '../ui/drag/drop'
@@ -11,7 +11,7 @@ import { TrackView } from './circuit/track-view.nord'
 import { type Race } from './race'
 import './circuit-stage.css'
 
-export type CircuitStageProps = { race: Race }
+type CircuitStageProps = { race: Race }
 
 /** The circuit, large. Cards are dropped on it; it names the section that is up and keeps the lap's score. */
 export const CircuitStage = ({ race }: CircuitStageProps) => {

@@ -1,9 +1,9 @@
 import { html } from '@grainular/nord'
-import { type AchievementDef } from '../game/defs/achievements'
+import { type AchievementDef } from '../game/defs/achievement-def'
 import { sprite } from '../ui/sprite'
 import './archive-award.css'
 
-export type ArchiveAwardProps = { award: AchievementDef; earned: number | undefined }
+type ArchiveAwardProps = { award: AchievementDef; earned: number | undefined }
 
 /** One achievement in the archive: a trophy and what it asks once earned, greyed until then, a ? if it is hidden. */
 export const ArchiveAward = ({ award, earned }: ArchiveAwardProps) => {

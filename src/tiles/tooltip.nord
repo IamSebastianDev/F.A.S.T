@@ -1,12 +1,19 @@
 import { combined, type Grain } from '@grainular/grains'
 import { html, mounted, type Fragment } from '@grainular/nord'
-import { CARD } from '../game/defs/cards'
-import { hoverEl, hovered, selectEl, selected, subjectKey, type Subject } from '../state/subject'
-import { anchorName, tag, untag } from '../ui/anchors'
+import { CARD } from '../game/defs/card'
+import { hoverEl } from '../state/hover-el'
+import { hovered } from '../state/hovered'
+import { selectEl } from '../state/select-el'
+import { selected } from '../state/selected'
+import { subjectKey } from '../state/subject-key'
+import { type Subject } from '../state/subject'
+import { anchorName } from '../ui/anchor-name'
+import { tag } from '../ui/tag'
+import { untag } from '../ui/untag'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
 import { SubjectDetail } from './subject-detail.nord'
-import { type Known } from './tile-props'
+import { type Known } from './known'
 import './tooltip.css'
 
 /** A card's face already says what it fits and what it is worth. Only rules it cannot show need a tooltip. */
@@ -15,7 +22,7 @@ const hasHiddenRule = (id: string) => {
   return c.factorLeading != null || c.factorDry != null || !!c.block || !!c.weatherproof || !!c.repair || !!c.wear
 }
 
-export type TooltipProps = {
+type TooltipProps = {
   known: Grain<Known>
   /** Buttons for a tapped item. With none, tapping does not pin the tooltip. */
   actions?: (s: Subject) => Fragment | string

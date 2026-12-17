@@ -1,4 +1,5 @@
-import { SPRITES, SPRITE_PALETTE } from './sprites'
+import { SPRITE_PALETTE } from './sprite-palette'
+import { SPRITES } from './sprites'
 import { $unsafeHtml, type Fragment } from '@grainular/nord'
 
 const spriteCache = new Map<string, string>()

@@ -1,12 +1,16 @@
 import { grain } from '@grainular/grains'
 import { html, mounted } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
+import { PLAYER_ID } from '../game/player-id'
 import { CREW } from '../game/defs/crew'
-import { PART } from '../game/defs/parts'
-import { legendOf, stepLabel } from '../game/season/legends'
-import { trackOf, type Run, type Summary } from '../game/season/run'
-import { buzz, sfx } from '../fx/sfx'
-import { modalOpen } from '../state/overlays'
+import { PART } from '../game/defs/part'
+import { legendOf } from '../game/season/legend-of'
+import { stepLabel } from '../game/season/step-label'
+import { type Run } from '../game/season/run'
+import { type Summary } from '../game/season/summary'
+import { trackOf } from '../game/season/track-of'
+import { buzz } from '../fx/buzz'
+import { sfx } from '../fx/sfx'
+import { modalOpen } from '../state/modal-open'
 import { shake } from '../state/shake'
 import { big } from '../ui/big'
 import { Button } from '../ui/button.nord'
@@ -16,7 +20,8 @@ import { region } from '../ui/region'
 import { sprite } from '../ui/sprite'
 import { Confetti } from './confetti.nord'
 import { DuelSheet } from './duel-sheet.nord'
-import { MEDAL, onPodium } from './medal'
+import { MEDAL } from './medal'
+import { onPodium } from './on-podium'
 import { Podium } from './podium.nord'
 import { TimingSheet } from './timing-sheet.nord'
 import './results.css'
@@ -70,7 +75,7 @@ const fanfare = (s: Summary) => {
 
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
 
-export type ResultsProps = { run: Run; onContinue: () => void }
+type ResultsProps = { run: Run; onContinue: () => void }
 
 /** The dialog after a session: a staged reveal of where you finished and what it paid. */
 export const Results = ({ run, onContinue }: ResultsProps) => {

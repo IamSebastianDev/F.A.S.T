@@ -1,11 +1,11 @@
 import { html } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
-import { DRIVER } from '../game/defs/drivers'
+import { PLAYER_ID } from '../game/player-id'
+import { DRIVER } from '../game/defs/driver'
 import './classification.css'
 
 const STAGGER_MS = 50
 
-export type ClassificationProps = {
+type ClassificationProps = {
   /** Driver ids, first place first. */
   order: string[]
   /** The driver knocked out by this result, if any. */

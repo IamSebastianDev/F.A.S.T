@@ -1,9 +1,9 @@
 import { html } from '@grainular/nord'
-import { type LegendDef } from '../game/defs/legends'
+import { type LegendDef } from '../game/defs/legend-def'
 import { sprite } from '../ui/sprite'
 import './archive-legend.css'
 
-export type ArchiveLegendProps = { legend: LegendDef; met: boolean }
+type ArchiveLegendProps = { legend: LegendDef; met: boolean }
 
 /** A legend in the archive: helmet, name and style once you have raced them, face down before. */
 export const ArchiveLegend = ({ legend, met }: ArchiveLegendProps) =>

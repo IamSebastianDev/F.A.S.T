@@ -1,10 +1,6 @@
 import { type Fragment, type Subscribable } from '@grainular/nord'
-import { type TraitRef } from '../game/car/car'
 import { type Subject } from '../state/subject'
 import { type Payload } from '../ui/drag/payload'
-
-/** Is this trait visible to the player right now? */
-export type Known = (ref: TraitRef) => boolean
 
 /** What every tile takes: what it stands for and how it can be picked up. */
 export type TileProps = {

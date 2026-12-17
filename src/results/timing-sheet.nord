@@ -1,12 +1,12 @@
 import { html } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
-import { DRIVER } from '../game/defs/drivers'
+import { PLAYER_ID } from '../game/player-id'
+import { DRIVER } from '../game/defs/driver'
 import { big } from '../ui/big'
 import './timing-sheet.css'
 
 const STAGGER_MS = 60
 
-export type TimingSheetProps = {
+type TimingSheetProps = {
   /** Finishing order, first place first. */
   order: string[]
   /** The starting grid, for places gained. */

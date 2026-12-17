@@ -1,21 +1,20 @@
-import { DEFECT } from '../defs/defects'
-import { PART } from '../defs/parts'
-import { BASE_STATS, type StatKey } from '../defs/stats'
-import { type Trait } from '../defs/traits'
-import { type Car, type TraitRef } from './car'
-import { scaled } from './trait-conditions'
+import { BASE_STATS } from '../defs/base-stats'
+import { type StatKey } from '../defs/stat-key'
+import { type Car } from './car'
+import { type TraitRef } from './trait-ref'
+import { partTraits } from './part-traits'
+import { withModifier } from './with-modifier'
+import { scaled } from './scaled'
 
 /** Garage stats: base + unconditional stat traits. `known` filters to what the player has discovered. */
 export const displayStats = (car: Car, known?: (ref: TraitRef) => boolean): Record<StatKey, number> => {
   const out = { ...BASE_STATS }
-  for (const p of car.parts) {
-    const all: [Trait, number | 'defect'][] = PART[p.defId].traits.map((t, i) => [t, i])
-    if (p.defect) all.push([DEFECT[p.defect].trait, 'defect'])
-    for (const [t, i] of all) {
+  car.parts.forEach((p, bay) => {
+    for (const [t, i] of partTraits(p)) {
       if (t.effect.kind !== 'stat' || t.when) continue
       if (known && !known({ uid: p.uid, trait: i })) continue
-      out[t.effect.stat] += scaled(t, car, car.parts.indexOf(p))
+      out[t.effect.stat] += withModifier(p, t, scaled(t, car, bay))
     }
-  }
+  })
   return out
 }

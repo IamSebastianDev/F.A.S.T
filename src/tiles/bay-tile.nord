@@ -1,15 +1,16 @@
 import { html } from '@grainular/nord'
-import { type PartInstance } from '../game/car/car'
-import { CATEGORY_COLOR } from '../game/constants'
-import { DEFECT } from '../game/defs/defects'
-import { PART } from '../game/defs/parts'
-import { shortTrait } from '../game/trait-text'
+import { type PartInstance } from '../game/car/part-instance'
+import { CATEGORY_COLOR } from '../game/category-color'
+import { DEFECT } from '../game/defs/defect'
+import { PART } from '../game/defs/part'
+import { shortTrait } from '../game/short-trait'
 import { sprite } from '../ui/sprite'
 import { bindTile } from './bind-tile'
-import { type Known, type TileProps } from './tile-props'
+import { type Known } from './known'
+import { type TileProps } from './tile-props'
 import './bay-tile.css'
 
-export type BayTileProps = TileProps & {
+type BayTileProps = TileProps & {
   part: PartInstance
   known: Known
   /** 1-based bay number. */

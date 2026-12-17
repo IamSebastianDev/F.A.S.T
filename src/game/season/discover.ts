@@ -1,19 +1,12 @@
-import { type PartInstance, type TraitRef } from '../car/car'
-import { PART } from '../defs/parts'
-import { K } from '../career/profile'
+import { type TraitRef } from '../car/trait-ref'
+import { type Profile } from '../career/profile'
+import { profileChanges } from '../career/profile-changes'
 import { type Run } from './run'
 
-export const revealAll = (parts: PartInstance[]): PartInstance[] => {
-  return parts.map((p) => {
-    PART[p.defId].traits.forEach((_, i) => K.learn(p.defId, i))
-    return { ...p, defectKnown: true }
-  })
-}
-
-export const discover = (run: Run, ref: TraitRef): Run => {
+/** A trait showed itself: the career learns it, or the part's defect becomes known. */
+export const discover = (run: Run, profile: Profile, ref: TraitRef): { run: Run; profile: Profile } => {
   const inst = run.parts.find((p) => p.uid === ref.uid)
-  if (!inst) return run
-  if (ref.trait === 'defect') return { ...run, parts: run.parts.map((p) => (p === inst ? { ...p, defectKnown: true } : p)) }
-  K.learn(inst.defId, ref.trait)
-  return { ...run, parts: [...run.parts] }
+  if (!inst) return { run, profile }
+  if (ref.trait === 'defect') return { run: { ...run, parts: run.parts.map((p) => (p === inst ? { ...p, defectKnown: true } : p)) }, profile }
+  return { run: { ...run, parts: [...run.parts] }, profile: profileChanges.learn(profile, inst.defId, ref.trait) }
 }

@@ -1,6 +1,6 @@
 import { html } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
-import { DRIVER } from '../game/defs/drivers'
+import { PLAYER_ID } from '../game/player-id'
+import { DRIVER } from '../game/defs/driver'
 import { big } from '../ui/big'
 import { sprite } from '../ui/sprite'
 import { MEDAL } from './medal'
@@ -9,7 +9,7 @@ import './podium.css'
 /** Steps are drawn second, first, third, the way a podium stands. */
 const STAND = [1, 0, 2]
 
-export type PodiumProps = { order: string[]; totals?: Record<string, number> }
+type PodiumProps = { order: string[]; totals?: Record<string, number> }
 
 /**
  * The top three on their steps, each with a name plate: the driver's colour, code and gap to the winner.

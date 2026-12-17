@@ -1,9 +1,9 @@
 import { createDirective, html, type Fragment, type Subscribable } from '@grainular/nord'
 import { bayStatus } from '../game/car/bay-status'
-import { partSlots } from '../game/car/crew-perks'
-import { CREW_SLOTS } from '../game/constants'
+import { partSlots } from '../game/car/part-slots'
+import { CREW_SLOTS } from '../game/crew-slots'
 import { knownIn } from '../game/season/known-in'
-import { carOf } from '../game/season/run'
+import { carOf } from '../game/season/car-of'
 import { run } from '../state/run'
 import { BayTile } from '../tiles/bay-tile.nord'
 import { CrewTile } from '../tiles/crew-tile.nord'
@@ -16,7 +16,7 @@ import './build-row.css'
 type Directive = ReturnType<typeof createDirective<HTMLElement>>
 const none: Directive = createDirective<HTMLElement>(() => () => {})
 
-export type BuildRowProps = {
+type BuildRowProps = {
   /** In the garage: tiles can be dragged and bays accept drops. */
   editable?: boolean
   bayDrop?: (bay: number) => Directive
@@ -38,7 +38,9 @@ export const BuildRow = ({ editable = false, bayDrop, crewDrop, landed, partStat
     const r = run()
     if (!r) return html``
     const known = knownIn(r)
-    const slots = partSlots(r.crew)
+    // Bays past capacity (a crew member who brought them has gone) stay while they hold a part: overflow.
+    const capacity = partSlots(r.crew)
+    const slots = Math.max(capacity, r.parts.length)
 
     const bays = Array.from({ length: slots }, (_, i) => {
       const part = r.parts[i]
@@ -49,7 +51,12 @@ export const BuildRow = ({ editable = false, bayDrop, crewDrop, landed, partStat
             state=${partState?.(part.uid)} pop=${partPop?.(part.uid)}
           />`
         : html`<EmptyBay label=${editable ? 'EMPTY' : ''} no=${i + 1} />`
-      return html`<div class="bay ${part && part.uid === landed?.() ? 'landed' : ''}" ${bayDrop?.(i) ?? none}>${tile}</div>`
+      const overflow = i >= capacity
+      return html`
+        <div class="bay ${part && part.uid === landed?.() ? 'landed' : ''} ${overflow ? 'overflow' : ''}" ${bayDrop?.(i) ?? none}>
+          ${tile}${overflow ? html`<span class="bay-overflow">OVERFLOW</span>` : ''}
+        </div>
+      `
     })
 
     const crew = r.crew.map((id) => html`

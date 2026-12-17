@@ -1,12 +1,12 @@
 import { combined } from '@grainular/grains'
 import { html, on } from '@grainular/nord'
-import { cardFits } from '../game/defs/cards'
+import { cardFits } from '../game/defs/card-fits'
 import { sfx } from '../fx/sfx'
-import { strategyView } from '../state/overlays'
+import { strategyView } from '../state/strategy-view'
 import { HandCard } from '../tiles/hand-card.nord'
-import { CARD_W, HAND_W } from '../ui/constants'
+import { HAND_FAN } from '../ui/hand-fan'
 import { region } from '../ui/region'
-import { scorePop } from './firing.nord'
+import { scorePop } from './score-pop.nord'
 import { type Race } from './race'
 import '../strategy/pile.css'
 import './hand.css'
@@ -17,9 +17,9 @@ const FAN_SINK = 2.5
 const MIN_OVERLAP = 10
 
 /** Cards overlap more when the hand is larger, so it always fits the band. */
-const overlap = (n: number) => (n > 1 ? Math.max(MIN_OVERLAP, Math.ceil((n * CARD_W - HAND_W) / (n - 1))) : 0)
+const overlap = (n: number) => (n > 1 ? Math.max(MIN_OVERLAP, Math.ceil((n * HAND_FAN.CARD_W - HAND_FAN.MAX_W) / (n - 1))) : 0)
 
-export type HandProps = { race: Race }
+type HandProps = { race: Race }
 
 /** Your hand, fanned, with the strategy pile beside it. It empties when the session is over. */
 export const Hand = ({ race }: HandProps) => {

@@ -1,6 +1,6 @@
 import { html } from '@grainular/nord'
-import { CARD_MOD } from '../game/defs/modifiers'
-import { CARD } from '../game/defs/cards'
+import { CARD_MOD } from '../game/defs/card-mod'
+import { CARD } from '../game/defs/card'
 import { sprite } from '../ui/sprite'
 import { SecBadge } from './sec-badge.nord'
 import './card.css'
@@ -13,7 +13,7 @@ const headline = (id: string): { value: string; boost: boolean } => {
   return { value: `×${c.factor}`, boost: true }
 }
 
-export type CardFaceProps = { id: string }
+type CardFaceProps = { id: string }
 
 /** What is printed on a driving card: its worth (corner), its art, its name, and a badge per section it fits. */
 export const CardFace = ({ id }: CardFaceProps) => {

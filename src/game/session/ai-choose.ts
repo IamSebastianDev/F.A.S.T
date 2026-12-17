@@ -1,10 +1,13 @@
-import { AI, PLAYER_ID } from '../constants'
-import { cardFits } from '../defs/cards'
-import { DRIVER } from '../defs/drivers'
-import { LEGEND } from '../defs/legends'
-import { SECTION } from '../defs/sections'
-import { pick, type Rng } from './rng'
-import { orderOf, type Session } from './session'
+import { AI } from '../ai'
+import { PLAYER_ID } from '../player-id'
+import { cardFits } from '../defs/card-fits'
+import { DRIVER } from '../defs/driver'
+import { LEGEND } from '../defs/legend'
+import { SECTION } from '../defs/section'
+import { pick } from './pick'
+import { type Rng } from './rng'
+import { orderOf } from './order-of'
+import { type Session } from './session'
 
 /** Each rival picks a card for the coming section. Stronger drivers read the track better. */
 export const aiChoose = (s: Session, rng: Rng = Math.random): Record<string, string> => {

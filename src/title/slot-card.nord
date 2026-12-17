@@ -1,13 +1,14 @@
 import { html, on } from '@grainular/nord'
 import { type Save } from '../game/career/save'
 import { sfx } from '../fx/sfx'
-import { deleteSlot, openSlot } from '../state/career'
+import { deleteSlot } from '../state/delete-slot'
+import { openSlot } from '../state/open-slot'
 import { ConfirmButton } from '../ui/confirm-button.nord'
 import { CareerRecord } from './career-record.nord'
-import { seasonText } from './career-text'
+import { seasonText } from './season-text'
 import './slot-card.css'
 
-export type SlotCardProps = { save: Save | null; index: number }
+type SlotCardProps = { save: Save | null; index: number }
 
 /** One of the three careers on the title screen. The whole card opens it. */
 export const SlotCard = ({ save, index }: SlotCardProps) => {

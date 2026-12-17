@@ -1,15 +1,16 @@
 import { html, mounted, on } from '@grainular/nord'
-import { PLAYER_ID } from '../game/constants'
-import { orderOf } from '../game/session/session'
+import { PLAYER_ID } from '../game/player-id'
+import { orderOf } from '../game/session/order-of'
 import { sfx } from '../fx/sfx'
-import { MEDAL, onPodium } from '../results/medal'
+import { MEDAL } from '../results/medal'
+import { onPodium } from '../results/on-podium'
 import { type Race } from './race'
 import './finish-splash.css'
 
 /** How long the flag stays before the results come up on their own. */
 const FINISH_MS = 2600
 
-export type FinishSplashProps = { race: Race; onDone: () => void }
+type FinishSplashProps = { race: Race; onDone: () => void }
 
 /**
  * The chequered flag: a banner across the track with FINISH and where you came, then the results open by

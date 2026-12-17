@@ -1,8 +1,11 @@
 import { type Grain } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { stepLabel } from '../game/season/legends'
-import { kindOf, trackOf, weatherOf, type Run } from '../game/season/run'
-import { menuOpen } from '../state/overlays'
+import { stepLabel } from '../game/season/step-label'
+import { kindOf } from '../game/season/kind-of'
+import { type Run } from '../game/season/run'
+import { trackOf } from '../game/season/track-of'
+import { weatherOf } from '../game/season/weather-of'
+import { menuOpen } from '../state/menu-open'
 import { run as liveRun } from '../state/run'
 import { SecBadge } from '../tiles/sec-badge.nord'
 import { WxChip } from '../tiles/wx-chip.nord'
@@ -11,7 +14,7 @@ import { type Content } from '../ui/content'
 import { pick } from '../ui/pick'
 import './hud.css'
 
-export type HudProps = {
+type HudProps = {
   run: Run
   /** Set on track: marks the lap being driven. Without it the lap's sections are shown instead. */
   at?: Grain<{ lap: number; sec: number }>

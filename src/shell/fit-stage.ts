@@ -1,7 +1,8 @@
 import { mounted } from '@grainular/nord'
-import { DESKTOP, dimensions } from '../platform/display'
+import { DESKTOP } from '../platform/desktop'
+import { dimensions } from '../platform/dimensions'
 import { settings } from '../settings'
-import { STAGE_H, STAGE_W } from '../ui/constants'
+import { STAGE } from '../ui/stage'
 
 /** Below this the stage would be unreadable in steps, so it simply fits the window. */
 const MIN_STEPPED_SCALE = 0.5
@@ -10,7 +11,7 @@ const MIN_STEPPED_SCALE = 0.5
 const chosen = (dpr: number) => {
   const { display, resolution } = settings()
   if (!DESKTOP || display !== 'fullscreen' || resolution === 'native') return null
-  return dimensions(resolution)[0] / dpr / STAGE_W
+  return dimensions(resolution)[0] / dpr / STAGE.W
 }
 
 /**
@@ -23,7 +24,7 @@ const chosen = (dpr: number) => {
 export const fitStage = mounted<HTMLElement>((el) => {
   const apply = () => {
     const dpr = window.devicePixelRatio || 1
-    const fit = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H)
+    const fit = Math.min(window.innerWidth / STAGE.W, window.innerHeight / STAGE.H)
     const step = 1 / dpr
     const stepped = Math.floor(fit / step) * step
     const { scaling } = settings()
@@ -32,8 +33,8 @@ export const fitStage = mounted<HTMLElement>((el) => {
     const scale = Math.min(fit, fixed ?? (sharp ? stepped : fit))
     // Expand: the stage keeps its sharp scale and grows to the window, never below 1280×720.
     const grow = scaling === 'expand' && fixed == null
-    const w = grow ? Math.max(STAGE_W, Math.floor(window.innerWidth / scale)) : STAGE_W
-    const h = grow ? Math.max(STAGE_H, Math.floor(window.innerHeight / scale)) : STAGE_H
+    const w = grow ? Math.max(STAGE.W, Math.floor(window.innerWidth / scale)) : STAGE.W
+    const h = grow ? Math.max(STAGE.H, Math.floor(window.innerHeight / scale)) : STAGE.H
     const snap = (v: number) => Math.round(v * dpr) / dpr
 
     // Crisp only where every type step is whole screen pixels. The smallest step is half a font pixel, so a CSS

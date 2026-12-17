@@ -1,8 +1,7 @@
 import defectsJson from '../../content/defects.json'
-import { byId } from './by-id'
-import { type Trait } from './traits'
+import { type Trait } from './trait'
 
-export type DefectDef = {
+type DefectDef = {
   id: string
   name: string
   trait: Trait
@@ -10,5 +9,3 @@ export type DefectDef = {
 }
 
 export const DEFECTS = defectsJson as unknown as DefectDef[]
-
-export const DEFECT = byId(DEFECTS)

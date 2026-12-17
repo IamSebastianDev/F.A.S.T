@@ -1,16 +1,20 @@
 import { html, type Fragment } from '@grainular/nord'
-import { MISS_FACTOR, RARITY_COLOR } from '../game/constants'
-import { CARD } from '../game/defs/cards'
+import { MISS_FACTOR } from '../game/miss-factor'
+import { RARITY_COLOR } from '../game/rarity-color'
+import { CARD } from '../game/defs/card'
 import { CREW } from '../game/defs/crew'
-import { DEFECT } from '../game/defs/defects'
-import { CARD_MOD, PART_MOD, type ModifierDef } from '../game/defs/modifiers'
-import { PART } from '../game/defs/parts'
-import { SECTION } from '../game/defs/sections'
-import { type Trait } from '../game/defs/traits'
+import { DEFECT } from '../game/defs/defect'
+import { CARD_MOD } from '../game/defs/card-mod'
+import { type ModifierDef } from '../game/defs/modifier-def'
+import { PART_MOD } from '../game/defs/part-mod'
+import { PART } from '../game/defs/part'
+import { SECTION } from '../game/defs/section'
+import { type Trait } from '../game/defs/trait'
 import { WEATHER } from '../game/defs/weather'
-import { describeTrait, traitHint } from '../game/trait-text'
+import { describeTrait } from '../game/describe-trait'
+import { traitHint } from '../game/trait-hint'
 import { type Subject } from '../state/subject'
-import { type Known } from './tile-props'
+import { type Known } from './known'
 
 type Of<K extends Subject['kind']> = Extract<Subject, { kind: K }>
 
@@ -84,7 +88,7 @@ const hidden = ({ title, text }: Of<'hidden'>) => html`
 
 const DETAIL: { [K in Subject['kind']]: (s: Of<K>, known: Known) => Fragment } = { weather, crew, card, part, hidden }
 
-export type SubjectDetailProps = { subject: Subject; known: Known }
+type SubjectDetailProps = { subject: Subject; known: Known }
 
 /** Everything the player knows about a part, crew member, card or weather. */
 export const SubjectDetail = ({ subject, known }: SubjectDetailProps) =>

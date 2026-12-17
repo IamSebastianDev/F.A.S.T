@@ -1,11 +1,11 @@
 import { html } from '@grainular/nord'
-import { CARD } from '../game/defs/cards'
+import { CARD } from '../game/defs/card'
 import { bindTile } from './bind-tile'
 import { CardFace } from './card-face.nord'
 import { type TileProps } from './tile-props'
 import './hand-card.css'
 
-export type HandCardProps = TileProps & {
+type HandCardProps = TileProps & {
   id: string
   /** Fan position: rotation, sink and deal order as CSS variables. */
   style: string

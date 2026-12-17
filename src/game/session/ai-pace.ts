@@ -1,16 +1,20 @@
 import { weatherFactor } from '../car/weather-factor'
-import { AI, RULES, WEEKENDS } from '../constants'
-import { CARD } from '../defs/cards'
-import { DRIVER } from '../defs/drivers'
-import { LEGEND, type LegendDef } from '../defs/legends'
-import { SECTION, type SectionType } from '../defs/sections'
-import { type Weather } from '../defs/weather'
+import { AI } from '../ai'
+import { RULES } from '../rules'
+import { WEEKENDS } from '../weekends'
+import { CARD } from '../defs/card'
+import { DRIVER } from '../defs/driver'
+import { type LegendDef } from '../defs/legend-def'
+import { LEGEND } from '../defs/legend'
+import { type SectionType } from '../defs/section-type'
+import { SECTION } from '../defs/section'
+import { type Weather } from '../defs/weather-type'
 import { cardFactor } from '../scoring/card-factor'
 import { type Rng } from './rng'
-import { type SessionKind } from './session'
+import { type SessionKind } from './session-kind'
 
 /** Where in the session a section is, for the styles that care. */
-export type PaceContext = { kind: SessionKind; lap: number; laps: number; leading: boolean }
+type PaceContext = { kind: SessionKind; lap: number; laps: number; leading: boolean }
 
 /** How much a legend's style lifts (or drags) one section. */
 const styleFactor = ({ style }: LegendDef, section: SectionType, weather: Weather, at: PaceContext) => {

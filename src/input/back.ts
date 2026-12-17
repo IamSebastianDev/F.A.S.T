@@ -1,0 +1,26 @@
+import { acknowledge } from '../coach/acknowledge'
+import { coachLine } from '../coach/coach-line'
+import { sfx } from '../fx/sfx'
+import { archiveOpen } from '../state/archive-open'
+import { menuOpen } from '../state/menu-open'
+import { settingsOpen } from '../state/settings-open'
+import { strategyView } from '../state/strategy-view'
+import { selected } from '../state/selected'
+
+/** Close the topmost thing that is open. Returns false when there was nothing to close. */
+export const back = (): boolean => {
+  const closers: [() => unknown, () => void][] = [
+    // Gus is answered first, so Back works as OK on the radio.
+    [coachLine, acknowledge],
+    [settingsOpen, () => settingsOpen.set(false)],
+    [strategyView, () => strategyView.set(null)],
+    [archiveOpen, () => archiveOpen.set(false)],
+    [menuOpen, () => menuOpen.set(false)],
+    [selected, () => selected.set(null)],
+  ]
+  const open = closers.find(([isOpen]) => isOpen())
+  if (!open) return false
+  open[1]()
+  sfx.click()
+  return true
+}

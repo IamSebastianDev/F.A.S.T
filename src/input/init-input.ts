@@ -1,10 +1,15 @@
 import { toggleFullscreen } from '../shell/toggle-fullscreen'
 import { splashShowing } from '../state/splash'
-import { ARROW_KEYS } from './constants'
-import { clearCursor, cursorTarget, moveCursor, pressCursor, setCursorRoot } from './cursor'
-import { padMode, startGamepads } from './gamepad'
+import { ARROW_KEYS } from './arrow-keys'
+import { clearCursor } from './clear-cursor'
+import { cursorTarget } from './cursor-target'
+import { moveCursor } from './move-cursor'
+import { pressCursor } from './press-cursor'
+import { setCursorRoot } from './set-cursor-root'
+import { padMode } from './pad-mode'
+import { startGamepads } from './start-gamepads'
 import { pause } from './pause'
-import { usingPad } from './registry'
+import { usingPad } from './using-pad'
 
 /** Pointer movement smaller than this is jitter, not the player reaching for the mouse. */
 const POINTER_JITTER = 3

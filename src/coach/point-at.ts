@@ -1,6 +1,7 @@
 import { mounted } from '@grainular/nord'
-import { anchorName, follow } from '../ui/anchors'
-import { type CoachLine } from './coach'
+import { anchorName } from '../ui/anchor-name'
+import { follow } from '../ui/follow'
+import { type CoachLine } from './coach-line-type'
 
 /** The hand rests on the start, glides to the end, rests, and starts over. */
 const LOOP_MS = 2200

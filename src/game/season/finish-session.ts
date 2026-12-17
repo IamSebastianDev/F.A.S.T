@@ -1,28 +1,48 @@
-import { interest } from '../car/crew-perks'
-import { PLAYER_ID, QUALI_PRIZE, RACE_PRIZE, RULES } from '../constants'
+import { interest } from '../car/interest'
+import { PLAYER_ID } from '../player-id'
+import { PRIZE } from '../prize'
+import { RULES } from '../rules'
 import { CREW } from '../defs/crew'
-import { K } from '../career/profile'
+import { type Profile } from '../career/profile'
+import { profileChanges } from '../career/profile-changes'
 import { sessionMoney } from '../scoring/session-money'
 import { discover } from './discover'
-import { carOf, kindOf, type Run, type SessionResult, type Summary } from './run'
-import { afterLadderRace, inLadder } from './legends'
+import { carOf } from './car-of'
+import { kindOf } from './kind-of'
+import { type Run } from './run'
+import { type SessionResult } from './session-result'
+import { type Summary } from './summary'
+import { afterLadderRace } from './after-ladder-race'
+import { inLadder } from './in-ladder'
+import { roundOf } from './round-of'
 import { checkUnlocks } from './unlocks'
 
-export const finishSession = (run: Run, r: SessionResult): Run => {
-  if (run.stage !== 'session') return run
+/**
+ * A session is over: pay it out, settle the race, and move to its results. Pure: the career's profile comes in and
+ * the changed one goes out with the run, for the state layer to store together.
+ */
+export const finishSession = (run: Run, r: SessionResult, profile: Profile): { run: Run; profile: Profile } => {
+  if (run.stage !== 'session') return { run, profile }
   const kind = kindOf(run)
   const pos = r.order.indexOf(PLAYER_ID)
   const lines: Summary['lines'] = []
-  lines.push({ label: `P${pos + 1} prize`, amount: (kind === 'RACE' ? RACE_PRIZE : QUALI_PRIZE)[pos] })
+  lines.push({ label: `P${pos + 1} prize`, amount: (kind === 'RACE' ? PRIZE.RACE : PRIZE.QUALI)[pos] })
   // Every lap without a misplayed card pays a little extra.
   if (r.flawlessLaps > 0) lines.push({ label: `Flawless laps ×${r.flawlessLaps}`, amount: r.flawlessLaps * RULES.flawlessLap })
-  for (const m of sessionMoney(carOf(run))) lines.push({ label: m.label, amount: m.amount })
+  const cash = sessionMoney(carOf(run))
+  for (const m of cash) lines.push({ label: m.label, amount: m.amount })
   const earned = interest(run.money, run.crew)
   if (earned > 0) lines.push({ label: `Interest ($1 per $${RULES.interestPer})`, amount: earned })
 
   // Cash traits and defects reveal themselves on the payslip.
   let next: Run = run
-  for (const m of sessionMoney(carOf(run))) if (m.ref) next = discover(next, m.ref)
+  let known = profile
+  for (const m of cash) {
+    if (!m.ref) continue
+    const found = discover(next, known, m.ref)
+    next = found.run
+    known = found.profile
+  }
 
   let money = Math.max(0, run.money + lines.reduce((a, l) => a + l.amount, 0))
   const quit: string[] = []
@@ -38,26 +58,32 @@ export const finishSession = (run: Run, r: SessionResult): Run => {
     }
     eliminated = r.order[r.order.length - 1]
     if (inLadder(run)) {
-      const next = afterLadderRace(run, eliminated === PLAYER_ID)
-      outcome = next.outcome
-      alive = next.alive
-      ladderOrder = next.lastOrder
+      const after = afterLadderRace(run, eliminated === PLAYER_ID)
+      outcome = after.outcome
+      alive = after.alive
+      ladderOrder = after.lastOrder
+      if (eliminated !== PLAYER_ID) known = profileChanges.legends(known, roundOf(run))
     } else {
       if (eliminated === PLAYER_ID) outcome = 'over'
       else {
         alive = alive.filter((i) => i !== eliminated)
-        if (!alive.length) { outcome = 'champion'; K.addTitle() }
+        if (!alive.length) {
+          outcome = 'champion'
+          known = profileChanges.title(known)
+        }
       }
-      K.setBest(outcome === 'champion' ? run.weekend + 1 : run.weekend)
+      known = profileChanges.best(known, outcome === 'champion' ? run.weekend + 1 : run.weekend)
     }
   }
+  // A crew member who quits can take bays with them. The parts in those bays stay, in overflow bays (shell/build-row.nord).
   next = { ...next, money, alive, crew: next.crew.filter((c) => !quit.includes(c)) }
-  const unlocked = checkUnlocks(next, { brokeDown: kind === 'RACE' && r.condition <= 0, pos, weather: r.weather })
-  return {
+  const { unlocked, profile: settled } = checkUnlocks(next, known, { brokeDown: kind === 'RACE' && r.condition <= 0, pos, weather: r.weather })
+  const done: Run = {
     ...next,
     stage: 'results',
     lastOrder: ladderOrder ?? r.order,
     refPace: r.avgPace || run.refPace,
     summary: { kind, order: r.order, totals: r.totals, grid: run.lastOrder.filter((id) => r.order.includes(id)), pos, lines, total: money - run.money, eliminated, quit, unlocked, outcome },
   }
+  return { run: done, profile: settled }
 }

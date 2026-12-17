@@ -1,8 +1,10 @@
-import { buzz, sfx } from '../../fx/sfx'
+import { buzz } from '../../fx/buzz'
+import { sfx } from '../../fx/sfx'
 import { THRESHOLD } from './constants'
 import { dragging } from './dragging'
 import { type Payload } from './payload'
-import { zoneAt, zones } from './zones'
+import { zoneAt } from './zone-at'
+import { zones } from './zones'
 import './drag.css'
 import { createDirective } from '@grainular/nord'
 

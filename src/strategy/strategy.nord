@@ -1,11 +1,15 @@
 import { grain } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { MIN_DECK, RULES } from '../game/constants'
-import { CARD, CARDS, cardFits } from '../game/defs/cards'
-import { SECTION, type SectionType } from '../game/defs/sections'
+import { DECK_SIZE } from '../game/deck-size'
+import { RULES } from '../game/rules'
+import { cardFits } from '../game/defs/card-fits'
+import { CARD } from '../game/defs/card'
+import { CARDS } from '../game/defs/cards'
+import { type SectionType } from '../game/defs/section-type'
+import { SECTION } from '../game/defs/section'
 import { sfx } from '../fx/sfx'
-import { removeCard } from '../garage/moves'
-import { strategyView } from '../state/overlays'
+import { removeCard } from '../garage/remove-card'
+import { strategyView } from '../state/strategy-view'
 import { run } from '../state/run'
 import { CardTile } from '../tiles/card-tile.nord'
 import { SecBadge } from '../tiles/sec-badge.nord'
@@ -59,7 +63,7 @@ export const Strategy = () => {
       </div>
     `)
     const count = view.pile ? `${view.pile.length} of ${view.deck.length} left to draw` : `${view.deck.length} cards · hand of ${RULES.handSize}`
-    const locked = pick(picked, (p) => (p == null || view.deck.length <= MIN_DECK ? 'off' : ''))
+    const locked = pick(picked, (p) => (p == null || view.deck.length <= DECK_SIZE.MIN ? 'off' : ''))
 
     return html`
       <div class="panel strategy">

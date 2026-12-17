@@ -1,10 +1,10 @@
 import { html } from '@grainular/nord'
-import { RULES } from '../game/constants'
-import { type LegendDef } from '../game/defs/legends'
+import { RULES } from '../game/rules'
+import { type LegendDef } from '../game/defs/legend-def'
 import { sprite } from '../ui/sprite'
 import './challenger.css'
 
-export type ChallengerProps = { legend: LegendDef; round: number }
+type ChallengerProps = { legend: LegendDef; round: number }
 
 /** The legend this round is against, where the season's grid would be. */
 export const Challenger = ({ legend, round }: ChallengerProps) => html`

@@ -1,9 +1,10 @@
 import { html } from '@grainular/nord'
-import { SECTION, type SectionType } from '../game/defs/sections'
+import { type SectionType } from '../game/defs/section-type'
+import { SECTION } from '../game/defs/section'
 import { sprite } from '../ui/sprite'
 import './sec-badge.css'
 
-export type SecBadgeProps = { sec: SectionType; size?: number }
+type SecBadgeProps = { sec: SectionType; size?: number }
 
 /** A section type as a coloured glyph. The same badge marks sections on the track, in the top bar and on cards. */
 export const SecBadge = ({ sec, size = 20 }: SecBadgeProps) =>

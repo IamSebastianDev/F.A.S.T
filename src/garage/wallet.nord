@@ -1,5 +1,5 @@
 import { html } from '@grainular/nord'
-import { interest } from '../game/car/crew-perks'
+import { interest } from '../game/car/interest'
 import { run } from '../state/run'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
