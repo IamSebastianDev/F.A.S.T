@@ -59,7 +59,7 @@ export const BuildRow = ({ editable = false, bayDrop, crewDrop, landed, partStat
 
     return html`
       <div class="build-row">
-        <div class="build-bays n${slots}">${bays}</div>
+        <div class="build-bays ${slots > 6 ? 'many' : ''}" style="--slots:${slots}">${bays}</div>
         <div class="build-crew" ${crewDrop ?? none}>${crew}${seats}</div>
       </div>
     `
