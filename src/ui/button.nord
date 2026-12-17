@@ -20,5 +20,8 @@ export const Button = ({ variant, size, wide = false, state = '', sound = sfx.cl
     sound()
     onClick(e)
   }
-  return html`<button class="btn ${variant ?? ''} ${size ?? ''} ${wide ? 'wide' : ''} ${state}" ${on('click', click)}>${children}</button>`
+  // The main button of a screen or dialog: the cursor starts on it and comes back to it when it re-renders.
+  return variant === 'go'
+    ? html`<button class="btn go ${size ?? ''} ${wide ? 'wide' : ''} ${state}" data-nav-group="go" data-nav-start data-nav-home ${on('click', click)}>${children}</button>`
+    : html`<button class="btn ${variant ?? ''} ${size ?? ''} ${wide ? 'wide' : ''} ${state}" ${on('click', click)}>${children}</button>`
 }

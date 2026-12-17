@@ -74,7 +74,7 @@ export const Strategy = () => {
           </div>
           <Button size="sm" onClick=${close}>CLOSE</Button>
         </div>
-        <div class="strat-grid">${cards}</div>
+        <div class="strat-grid" data-nav-scroll>${cards}</div>
         <div class="strat-foot">
           <span>${count}</span>
           ${view.edit ? html`<Button size="sm" variant="danger" state=${locked} sound=${() => {}} onClick=${remove}>REMOVE +$${RULES.cardSellValue}</Button>` : ''}

@@ -4,6 +4,9 @@ import { moveCursor } from './move-cursor'
 import { pressCursor } from './press-cursor'
 import { syncCursor } from './sync-cursor'
 import { back } from './back'
+import { detectPadType } from './detect-pad-type'
+import { padType } from './pad-type'
+import { screenBack } from './screen-back'
 import { pause } from './pause'
 import { type Dir } from './dir'
 import { type PadBtn } from './pad-btn'
@@ -23,7 +26,7 @@ const held = new Map<Input, number>()
 const fire = (input: Input) => {
   padMode(true)
   if (input === 'start') return pause()
-  if (input === 'b') return void back()
+  if (input === 'b') return void (back() || screenBack())
   if (DIRS.includes(input)) return moveCursor(input as Dir)
   pressCursor(input as Exclude<PadBtn, 'b'>)
 }
@@ -41,7 +44,12 @@ const read = (): Set<Input> => {
     const horizontal = Math.abs(ax) > PAD.STICK_THRESHOLD && Math.abs(ax) >= Math.abs(ay)
     if (horizontal) down.add(ax < 0 ? 'left' : 'right')
     if (!horizontal && Math.abs(ay) > PAD.STICK_THRESHOLD) down.add(ay < 0 ? 'up' : 'down')
-    if (down.size > before) gamepad.activePad = pad.index
+    if (down.size > before) {
+      gamepad.activePad = pad.index
+      // The labels follow the controller last pressed.
+      const type = detectPadType(pad.id)
+      if (padType() !== type) padType.set(type)
+    }
   }
   // Browsers report a controller once it has been touched; plugging one out shows here too.
   if (padConnected() !== present) {

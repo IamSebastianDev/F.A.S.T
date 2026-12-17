@@ -64,3 +64,35 @@
 .pad-hints b.pad-b { background: var(--pad-b);}
 .pad-hints b.pad-x { background: var(--pad-x);}
 .pad-hints b.pad-y { background: var(--pad-y);}
+
+/* PlayStation: dark face buttons with coloured symbols. */
+.pad-hints b.pad-btn.playstation.pad-a,
+.pad-hints b.pad-btn.playstation.pad-b,
+.pad-hints b.pad-btn.playstation.pad-x,
+.pad-hints b.pad-btn.playstation.pad-y {
+  background: var(--road);
+  border: var(--bw-2) solid var(--line-2);
+}
+
+.pad-hints b.pad-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.pad-hints b.playstation.pad-a svg { stroke: var(--ps-cross); }
+.pad-hints b.playstation.pad-b svg { stroke: var(--ps-circle); }
+.pad-hints b.playstation.pad-x svg { stroke: var(--ps-square); }
+.pad-hints b.playstation.pad-y svg { stroke: var(--ps-triangle); }
+
+/* Nintendo: plain dark buttons with white letters. */
+.pad-hints b.pad-btn.nintendo.pad-a,
+.pad-hints b.pad-btn.nintendo.pad-b,
+.pad-hints b.pad-btn.nintendo.pad-x,
+.pad-hints b.pad-btn.nintendo.pad-y {
+  background: var(--road);
+  color: var(--text);
+  border: var(--bw-2) solid var(--line-2);
+}

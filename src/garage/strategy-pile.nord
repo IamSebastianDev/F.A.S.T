@@ -30,7 +30,7 @@ const open = () => {
 
 /** The race strategy as a pile: how many cards, and how many of them fit each kind of section. Click to open it. */
 export const StrategyPile = () => html`
-  <div class="panel strat-open" ${buyZone} ${on('click', open)}>
+  <div class="panel strat-open" data-nav-item ${buyZone} ${on('click', open)}>
     ${region(pick(run, (r) => r?.deck ?? []), (deck) => html`
       <div class="pile big"><i></i><i></i><i></i><b>${deck.length}</b></div>
       <div class="strat-open-text">

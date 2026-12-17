@@ -63,6 +63,18 @@ A trait is `{ effect, when?, per?, cap? }`. `effect.kind` is one of `stat`, `mul
 Rival difficulty is `rivals.curve` in `rules.json`: one multiplier per weekend.
 
 
+## Controller navigation
+
+The cursor (`src/input/`) moves spatially between buttons, tiles, career slots, hand cards and anything with `data-nav-item`, inside the front-most scope: an open dropdown list, then the top dialog, then the screen. Where it goes is declared in markup:
+
+- `data-nav-off` on an item (or around it): out of reach right now.
+- `data-nav-start` on an item: where its screen or dialog starts. Go buttons carry it.
+- `data-nav-group="name"` with `data-nav-home`: when the cursor is pushed out of the group, it comes back once the group has items again, unless the player moved it (the race hand, go buttons).
+- `data-nav-group="name"` with `data-nav-remember`: reopening puts the cursor where it was (settings, archive).
+- `data-nav-scroll` on a list: scrolled when there is nothing further that way.
+
+Closing a dialog returns the cursor to where it was on the screen.
+
 ## Design system
 
 Every colour, size and space comes from the custom properties in `src/theme.css`; stylesheets use only those.

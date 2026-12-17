@@ -32,14 +32,14 @@ export const Hand = ({ race }: HandProps) => {
     const section = track.sections[a.sec]
     // A hand is dealt in only at the start of a lap.
     const dealt = p === 'choose' && a.sec === 0
-    const state = (id: string, i: number) => `${p !== 'choose' ? 'spent' : cardFits(id, section) ? 'fit' : 'unfit'} ${i === 0 ? 'pad-first' : ''}`
+    const state = (id: string) => (p !== 'choose' ? 'spent' : cardFits(id, section) ? 'fit' : 'unfit')
     const place = (i: number) => `--rot:${(i - mid) * FAN_TURN}deg;--sink:${Math.round((i - mid) ** 2 * FAN_SINK)}px;--i:${i}`
 
     return html`
-      <div class="fan ${dealt ? 'dealt' : ''}" style="--overlap:${overlap(cards.length)}px">
+      <div class="fan ${dealt ? 'dealt' : ''}" data-nav-group="hand" data-nav-home style="--overlap:${overlap(cards.length)}px">
         ${cards.map((id, i) => html`
           <HandCard
-            id=${id} style=${place(i)} state=${state(id, i)}
+            id=${id} style=${place(i)} state=${state(id)} off=${p !== 'choose'} start=${i === 0}
             subject=${{ kind: 'card', id, owned: true, idx: i }} payload=${{ kind: 'hand', i }}
             canDrag=${() => phase() === 'choose'} onTap=${() => void race.play(i)}
           />

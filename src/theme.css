@@ -105,6 +105,11 @@
   --pad-b: #ef5a50;
   --pad-x: #46a8ff;
   --pad-y: #ffcd3c;
+  /* PlayStation symbols. */
+  --ps-cross: #7ba7ff;
+  --ps-circle: #ff6b72;
+  --ps-square: #f2a2d8;
+  --ps-triangle: #4fd8a8;
   /* The circuit's ground by weather. */
   --ground-cold: #0f1a26;
   --ground-hot: #1c1512;

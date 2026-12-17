@@ -1,16 +1,21 @@
 import { combined } from '@grainular/grains'
-import { html } from '@grainular/nord'
+import { $unsafeHtml, html } from '@grainular/nord'
 import { type Hint } from '../input/hint'
 import { hints } from '../input/hints'
 import { padConnected } from '../input/pad-connected'
+import { padType } from '../input/pad-type'
+import { tabSwitchers } from '../input/tab-switchers'
 import { region } from '../ui/region'
 import './pad-hints.css'
 
 /** Buttons every screen has. */
 const ALWAYS: Hint[] = [
   { btn: 'B', text: 'Back' },
-  { btn: 'START', text: 'Menu' },
+  { btn: 'START', text: 'Pause' },
 ]
+
+/** Shown while a row of tabs is on screen. */
+const TABS: Hint = { btn: 'LB RB', text: 'Tabs' }
 
 /**
  * The keyboard's version: arrows, Enter for the screen's A action and Esc for back and the menu. The other
@@ -22,18 +27,41 @@ const keyboard = (screen: Hint[]): Hint[] => [
   { btn: 'ESC', text: 'Back / Menu' },
 ]
 
-/** A controller button as a glyph: round face buttons in their colours, pills for bumpers and Start. */
-const button = (name: string) => html`<b class="pad-btn pad-${name.toLowerCase()}">${name}</b>`
+/** PlayStation face buttons are symbols, drawn as small outlines. */
+const SYMBOL: Record<string, string> = {
+  A: '<path d="M3 3 L11 11 M11 3 L3 11"/>',
+  B: '<circle cx="7" cy="7" r="4.5"/>',
+  X: '<rect x="3" y="3" width="8" height="8"/>',
+  Y: '<path d="M7 2.5 L11.5 10.5 L2.5 10.5 Z"/>',
+}
 
-const hint = (h: Hint, pad: boolean) =>
-  html`<span>${pad ? h.btn.split(' ').map(button) : html`<b class="key">${h.btn}</b>`}${h.text}</span>`
+/**
+ * What each button is called on each kind of controller. Hints name buttons by position in the standard layout
+ * (A is the bottom face button), so a Nintendo pad shows B where an Xbox pad shows A.
+ */
+const LABEL: Record<ReturnType<typeof padType>, Record<string, string>> = {
+  xbox: { A: 'A', B: 'B', X: 'X', Y: 'Y', LB: 'LB', RB: 'RB', START: 'MENU' },
+  playstation: { A: '', B: '', X: '', Y: '', LB: 'L1', RB: 'R1', START: 'OPTIONS' },
+  nintendo: { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', START: '+' },
+}
+
+/** A controller button as a glyph: face buttons round, the rest as dark pills, styled per controller. */
+const button = (name: string, type: ReturnType<typeof padType>) => {
+  const symbol = type === 'playstation' && SYMBOL[name]
+  return html`<b class="pad-btn pad-${name.toLowerCase()} ${type}">${
+    symbol ? $unsafeHtml(`<svg viewBox="0 0 14 14" aria-hidden="true">${symbol}</svg>`) : LABEL[type][name] ?? name
+  }</b>`
+}
+
+const hint = (h: Hint, pad: boolean, type: ReturnType<typeof padType>) =>
+  html`<span>${pad ? h.btn.split(' ').map((b) => button(b, type)) : html`<b class="key">${h.btn}</b>`}${h.text}</span>`
 
 /** The strip along the bottom that says what the buttons do on this screen, for a controller if one is connected. */
 export const PadHints = () => html`
   <div class="pad-hints">
-    ${region(combined([hints, padConnected]), ([screen, pad]) => {
-      const all = pad ? [...screen, ...ALWAYS] : keyboard(screen)
-      return html`${all.map((h) => hint(h, pad))}`
+    ${region(combined([hints, padConnected, padType, tabSwitchers]), ([screen, pad, type, tabs]) => {
+      const all = pad ? [...screen, ...(tabs.length ? [TABS] : []), ...ALWAYS] : keyboard(screen)
+      return html`${all.map((h) => hint(h, pad, type))}`
     })}
   </div>
 `

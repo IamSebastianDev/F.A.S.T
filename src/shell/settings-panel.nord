@@ -126,7 +126,7 @@ export const SettingsPanel = () => {
 
   return html`
     <Dialog onClose=${close}>
-      <div class="panel settings">
+      <div class="panel settings" data-nav-group="settings" data-nav-remember>
         <div class="sheet-head">
           <span class="sheet-title">SETTINGS</span>
           <Tabs tabs=${TABS} active=${tab} />

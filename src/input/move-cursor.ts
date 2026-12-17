@@ -23,7 +23,7 @@ export const moveCursor = (dir: Dir) => {
     focus(list[0] ?? null)
     return
   }
-  cursor.wantGo = false
+  cursor.home = null
   const from = cursor.focusEl
   const [x, y] = center(from.getBoundingClientRect())
 
@@ -55,5 +55,5 @@ export const moveCursor = (dir: Dir) => {
   }
   // Nothing that way: scroll a list if there is one.
   const vertical = dir === 'up' || dir === 'down'
-  if (vertical) sc.querySelector<HTMLElement>('.arch-grid')?.scrollBy({ top: dir === 'up' ? -NAV.SCROLL_STEP : NAV.SCROLL_STEP })
+  if (vertical) sc.querySelector<HTMLElement>('[data-nav-scroll]')?.scrollBy({ top: dir === 'up' ? -NAV.SCROLL_STEP : NAV.SCROLL_STEP })
 }

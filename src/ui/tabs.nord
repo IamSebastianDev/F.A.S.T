@@ -1,6 +1,7 @@
 import { type WritableGrain } from '@grainular/grains'
-import { html, on } from '@grainular/nord'
+import { html, mounted, on } from '@grainular/nord'
 import { sfx } from '../fx/sfx'
+import { tabSwitchers } from '../input/tab-switchers'
 import { type Content } from './content'
 import { pick } from './pick'
 import './tabs.css'
@@ -8,11 +9,24 @@ import './tabs.css'
 type Tab = { id: string; label: Content }
 type TabsProps = { tabs: Tab[]; active: WritableGrain<string> }
 
-/** A row of tabs. The content that goes with the active one is the caller's. */
-export const Tabs = ({ tabs, active }: TabsProps) => html`
-  <div class="tabs">
-    ${tabs.map(({ id, label }) => html`
-      <button class="tab ${pick(active, (a) => (a === id ? 'on' : ''))}" ${on('click', () => { sfx.select(); active.set(id) })}>${label}</button>
-    `)}
-  </div>
-`
+/** A row of tabs. The content that goes with the active one is the caller's. LB and RB step through them. */
+export const Tabs = ({ tabs, active }: TabsProps) => {
+  const step = (by: number) => {
+    const at = tabs.findIndex((t) => t.id === active())
+    sfx.select()
+    active.set(tabs[(at + by + tabs.length) % tabs.length].id)
+  }
+  const register = mounted<HTMLElement>((el) => {
+    const me = { el, step }
+    tabSwitchers.update((list) => [...list, me])
+    return () => tabSwitchers.update((list) => list.filter((s) => s !== me))
+  })
+
+  return html`
+    <div class="tabs" ${register}>
+      ${tabs.map(({ id, label }) => html`
+        <button class="tab ${pick(active, (a) => (a === id ? 'on' : ''))}" ${on('click', () => { sfx.select(); active.set(id) })}>${label}</button>
+      `)}
+    </div>
+  `
+}
