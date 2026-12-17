@@ -1,27 +1,48 @@
+/* Centred: the logo on top, then the menu and the record as one row of equal height. */
 .hq-screen {
-  grid-template-columns: 400px 520px;
+  grid-template-columns: auto;
+  grid-template-rows: auto auto;
   place-content: center;
-  align-items: center;
-  gap: 40px;
+  justify-items: center;
+  gap: 28px;
   overflow: hidden;
 }
 
-.hq-menu {
+.hq-head {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 
 .logo.hq-logo {
   font-size: 120px;
   text-shadow: 6px 6px 0 var(--ink), 10px 10px 0 var(--red);
-  margin-bottom: 6px;
 }
 
-.hq-side {
+.hq-body {
   position: relative;
+  display: grid;
+  grid-template-columns: 420px 420px;
+  align-items: stretch;
+  gap: 24px;
+}
+
+.hq-menu {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
+}
+
+/* The record fills the menu's height, its lines spread over it. */
+.hq-record {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hq-record .rec {
+  flex: 1;
+  align-items: center;
 }

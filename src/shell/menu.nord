@@ -14,7 +14,7 @@ export const Menu = () => {
     close()
     then()
   }
-  const note = run()?.stage === 'session' ? 'This session is not saved. You will resume in the garage before it.' : 'Your garage is saved automatically.'
+  const note = run()?.stage === 'session' ? 'Quitting now loses this session.' : 'Saved automatically.'
 
   return html`
     <Dialog onClose=${close}>

@@ -15,27 +15,29 @@ const start = () => {
   startSeason()
 }
 
-/** Team HQ: the main menu of an open career. */
+/** Team HQ: the main menu of an open career. The logo on top; the menu and the career's record side by side. */
 export const Hq = () => html`
   <div class="screen hq-screen">
     <Streaks />
-    <div class="hq-menu">
+    <header class="hq-head">
       <div class="logo hq-logo">F.A.S.T.</div>
       <div class="label">Career ${(slot() ?? 0) + 1} · Team HQ</div>
-      ${region(career, (c) =>
-        c?.run
-          ? html`
-              <Button variant="go" size="xl" wide sound=${sfx.go} onClick=${continueSeason}>CONTINUE SEASON<small>${seasonText(c.run)}</small></Button>
-              <ConfirmButton label="NEW SEASON" sure="ABANDON THE CURRENT ONE?" wide onConfirm=${start} />
-            `
-          : html`<Button variant="go" size="xl" wide sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>`,
-      )}
-      <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
-      <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
-      <Button variant="ghost" wide onClick=${closeSlot}>CHANGE CAREER</Button>
-    </div>
-    <div class="hq-side">
-      <div class="panel">
+    </header>
+    <div class="hq-body">
+      <nav class="hq-menu">
+        ${region(career, (c) =>
+          c?.run
+            ? html`
+                <Button variant="go" size="xl" wide sound=${sfx.go} onClick=${continueSeason}>CONTINUE SEASON<small>${seasonText(c.run)}</small></Button>
+                <ConfirmButton label="NEW SEASON" sure="ABANDON THE CURRENT ONE?" wide onConfirm=${start} />
+              `
+            : html`<Button variant="go" size="xl" wide sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>`,
+        )}
+        <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
+        <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
+        <Button variant="ghost" wide onClick=${closeSlot}>CHANGE CAREER</Button>
+      </nav>
+      <div class="panel hq-record">
         <div class="label">Career record</div>
         ${region(career, (c) => (c ? html`<CareerRecord profile=${c.profile} />` : html``))}
       </div>

@@ -14,7 +14,7 @@
   transform: skewX(-12deg);
   text-shadow: 8px 8px 0 var(--ink), 14px 14px 0 var(--red);
   line-height: .9;
-  animation: rumble .12s steps(2) infinite;
+  animation: rumble .2s steps(2) infinite;
 }
 
 .logo.grey {
@@ -50,8 +50,16 @@
   text-align: left;
 }
 
+/* A steady idle: 1px up and down, five times a second. */
 @keyframes rumble {
   50% {
-    transform: skewX(-12deg) translateY(-2px);
+    transform: skewX(-12deg) translateY(-1px);
   }
+}
+
+/* The line under CHAMPION or ELIMINATED is a label, not a sentence. */
+.tagline {
+  font-size: 24px;
+  letter-spacing: 4px;
+  color: var(--mute);
 }
