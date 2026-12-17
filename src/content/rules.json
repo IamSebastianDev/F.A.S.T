@@ -29,6 +29,7 @@
   "handSize": 5,
   "interestPer": 5,
   "interestCap": 5,
+  "flawlessLap": 1,
   "rerollCost": 2,
   "starterDeck": [
     "flat",

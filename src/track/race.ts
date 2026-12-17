@@ -106,6 +106,13 @@ export const createRace = (start: Run) => {
   const bump = grain<Bump>({ n: 0 })
   const pace = grain(0)
   const condition = grain<{ value: number; wear: number | null }>({ value: 100, wear: null })
+  /** Cards played this session that did not fit their section, and whether one did on the lap being driven. */
+  let misses = 0
+  let lapMissed = false
+  /** Laps where every card fit its section. */
+  let flawlessLaps = 0
+  /** Stays true while you are first after every section. */
+  let ledAll = true
 
   const position = () => orderOf(session()).indexOf(PLAYER_ID)
 
@@ -216,7 +223,11 @@ export const createRace = (start: Run) => {
     played.update((list) => list.map((p, k) => (k === at().sec ? { card, match: score.match, pace: score.pace } : p)))
     sfx.total(strong)
     shake(strong)
-    if (!score.match) say('miss')
+    if (!score.match) {
+      misses++
+      lapMissed = true
+      say('miss')
+    }
     await (holds.skipped() ? wait(AFTER_SKIP) : holds.hold(LAND / Math.sqrt(speed())))
   }
 
@@ -228,6 +239,7 @@ export const createRace = (start: Run) => {
     progress.set(0)
     phase.set('settle')
     const after = position()
+    if (after !== 0) ledAll = false
     if (after < before) sfx.overtake()
     if (after > before) sfx.overtaken()
     if (blockedBy) buzz(60)
@@ -238,6 +250,11 @@ export const createRace = (start: Run) => {
   /** On to the next section, with a fresh hand at the start of a lap. */
   const advance = () => {
     const s = session()
+    // A lap has ended when the next section is the first of a lap, or the session is over.
+    if (s.sec === 0 || isOver(s)) {
+      if (!lapMissed) flawlessLaps++
+      lapMissed = false
+    }
     if (isOver(s)) {
       return phase.set('done')
     }
@@ -313,6 +330,9 @@ export const createRace = (start: Run) => {
       condition: s.condition,
       weather,
       avgPace: s.entrants.reduce((sum, e) => sum + e.total, 0) / s.entrants.length / (s.laps * perLap),
+      misses,
+      flawlessLaps,
+      ledAll,
     }
   }
 

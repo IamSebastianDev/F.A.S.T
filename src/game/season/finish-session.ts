@@ -13,6 +13,8 @@ export const finishSession = (run: Run, r: SessionResult): Run => {
   const pos = r.order.indexOf(PLAYER_ID)
   const lines: Summary['lines'] = []
   lines.push({ label: `P${pos + 1} prize`, amount: (kind === 'RACE' ? RACE_PRIZE : QUALI_PRIZE)[pos] })
+  // Every lap without a misplayed card pays a little extra.
+  if (r.flawlessLaps > 0) lines.push({ label: `Flawless laps ×${r.flawlessLaps}`, amount: r.flawlessLaps * RULES.flawlessLap })
   for (const m of sessionMoney(carOf(run))) lines.push({ label: m.label, amount: m.amount })
   const earned = interest(run.money, run.crew)
   if (earned > 0) lines.push({ label: `Interest ($1 per $${RULES.interestPer})`, amount: earned })
