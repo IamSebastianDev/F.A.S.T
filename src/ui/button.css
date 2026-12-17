@@ -1,5 +1,7 @@
 .btn {
-  background: var(--panel-2);
+  /* A key: lighter at the top, darker toward its lip. */
+  --fill: linear-gradient(var(--line), var(--panel-2));
+  background: var(--fill);
   border: 0;
   padding: var(--space-5) var(--space-10);
   font: var(--type-s);
@@ -21,25 +23,26 @@
 }
 
 .btn.go {
-  background: var(--amber);
+  --fill: var(--amber);
   color: var(--ink);
   box-shadow: none;
 }
 
+/* A key tinted amber: the way into something new. */
 .btn.amber {
-  background: transparent;
+  --fill: linear-gradient(color-mix(in srgb, var(--amber) 22%, var(--line)), color-mix(in srgb, var(--amber) 10%, var(--panel-2)));
   color: var(--amber);
-  box-shadow: inset 0 0 0 2px var(--amber);
 }
 
 .btn.danger {
-  background: var(--red);
+  --fill: var(--red);
   color: var(--ink);
   box-shadow: none;
 }
 
+/* A lower key, sunk into the panel: for the quiet ways out. */
 .btn.ghost {
-  background: transparent;
+  --fill: linear-gradient(var(--panel-2), var(--panel));
   color: var(--mute);
 }
 
@@ -70,7 +73,7 @@
 }
 
 .btn.switch.on {
-  background: var(--cyan);
+  --fill: var(--cyan);
   color: var(--ink);
   box-shadow: none;
 }
@@ -106,9 +109,9 @@
   }
 }
 
-/* Lit from above, darker at the bottom edge; pressing flips it. */
+/* Lit from above, a dark lip at the bottom edge; pressing flips it. */
 .btn {
-  box-shadow: inset 0 0 0 2px var(--line-2), inset 0 2px 0 2px var(--glint-3), inset 0 -3px 0 var(--shade-3);
+  box-shadow: inset 0 2px 0 var(--glint-4), inset 0 -3px 0 var(--shade-5);
 }
 
 .btn.go {
@@ -119,11 +122,14 @@
   box-shadow: inset 0 2px 0 var(--glint-5), inset 0 -3px 0 var(--shade-2);
 }
 
-.btn.amber,
+.btn.amber {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--amber) 45%, transparent), inset 0 -3px 0 var(--shade-5);
+}
+
 .btn.ghost {
-  box-shadow: inset 0 0 0 2px currentColor;
+  box-shadow: inset 0 2px 0 var(--glint-2), inset 0 -3px 0 var(--shade-4);
 }
 
 .btn:active {
-  box-shadow: inset 0 3px 0 var(--shade-3);
+  box-shadow: inset 0 3px 0 var(--shade-5);
 }

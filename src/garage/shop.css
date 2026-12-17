@@ -95,6 +95,6 @@
 }
 
 .btn.restock:hover {
-  background: var(--amber);
+  --fill: var(--amber);
   color: var(--ink);
 }

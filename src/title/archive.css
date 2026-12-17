@@ -10,8 +10,15 @@
   gap: var(--space-9);
 }
 
-.archive .sheet-title {
+/* The title with the trait count under it, so the header row fits with every count at full digits. */
+.arch-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   margin-right: auto;
+}
+
+.archive .sheet-title {
   white-space: nowrap;
 }
 

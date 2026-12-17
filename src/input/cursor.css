@@ -16,16 +16,11 @@
 }
 
 .btn.pad-focus {
-  box-shadow: inset 0 0 0 4px var(--text) !important;
-  background: var(--line-2);
-  color: var(--text);
-  animation: pad-btn .8s steps(2) infinite;
-}
-
-.btn.go.pad-focus {
-  background: var(--text);
+  --fill: var(--text);
   color: var(--ink);
-  box-shadow: inset 0 0 0 4px var(--amber) !important;
+  outline: none !important;
+  box-shadow: inset 0 -3px 0 var(--shade-3) !important;
+  animation: pad-key .8s steps(2) infinite;
 }
 
 @keyframes pad-pulse {
@@ -34,8 +29,8 @@
   }
 }
 
-@keyframes pad-btn {
+@keyframes pad-key {
   50% {
-    box-shadow: inset 0 0 0 4px var(--amber);
+    --fill: var(--amber);
   }
 }
