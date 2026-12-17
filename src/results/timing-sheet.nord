@@ -3,6 +3,7 @@ import { PLAYER_ID } from '../game/player-id'
 import { DRIVER } from '../game/defs/driver'
 import { big } from '../ui/big'
 import './timing-sheet.css'
+import { driverLook } from '../state/driver-look'
 
 const STAGGER_MS = 60
 
@@ -38,7 +39,7 @@ export const TimingSheet = ({ order, grid, totals, eliminated = null, from = 0, 
         const driver = DRIVER[id]
         const gap = totals ? `−${big(lead - totals[id])}` : ''
         return html`
-          <div class="ts-row ${id === PLAYER_ID ? 'you' : ''} ${id === eliminated ? 'out' : ''}" style="--car:${driver.color};animation-delay:${delay + i * STAGGER_MS}ms">
+          <div class="ts-row ${id === PLAYER_ID ? 'you' : ''} ${id === eliminated ? 'out' : ''}" style="--car:${driverLook(id).color};animation-delay:${delay + i * STAGGER_MS}ms">
             <b class="ts-pos">${place + 1}</b>
             <i class="ts-car"></i>
             <span class="ts-code">${driver.code}</span>

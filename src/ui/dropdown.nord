@@ -70,6 +70,13 @@ export const Dropdown = <T,>({ value, options, onChange }: DropdownProps<T>) => 
     }
   })
 
+  // The cursor opens the list on the current choice.
+  const current = (v: T) =>
+    mounted<HTMLElement>((el) => {
+      el.toggleAttribute('data-nav-start', v === value())
+      return () => {}
+    })
+
   const label = pick(value, (v) => options.find((o) => o.value === v)?.label ?? '')
 
   return html`
@@ -83,7 +90,7 @@ export const Dropdown = <T,>({ value, options, onChange }: DropdownProps<T>) => 
               <div class="dd-list" popover="auto" style="position-anchor:${name}" ${list}>
                 ${options.map(
                   (o) => html`
-                    <button class="dd-option ${pick(value, (v) => (v === o.value ? 'on' : ''))}" ${on('click', choose(o.value))}>${o.label}</button>
+                    <button class="dd-option ${pick(value, (v) => (v === o.value ? 'on' : ''))}" ${current(o.value)} ${on('click', choose(o.value))}>${o.label}</button>
                   `,
                 )}
               </div>

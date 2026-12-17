@@ -6,7 +6,7 @@ import { type Rng } from '../session/rng'
 import { rollWeather } from './roll-weather'
 import { type Weekend } from './weekend'
 
-export const buildSchedule = (rng: Rng = Math.random): Weekend[] => {
+export const buildSchedule = (rng: Rng): Weekend[] => {
   const out: Weekend[] = []
   let bag: string[] = []
   for (let i = 0; i < WEEKENDS; i++) {

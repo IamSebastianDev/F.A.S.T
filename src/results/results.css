@@ -57,7 +57,7 @@
 .cash-total.in {
   opacity: 1;
   transform: none;
-  transition: all .18s ease-out;
+  transition: opacity .18s ease-out, transform .18s ease-out;
 }
 
 .cash-row span {
@@ -294,9 +294,10 @@
 }
 
 /* The bank: a recessed counter with the session's change under it. */
+/* The figure fills the rest of its line, right-aligned, so a count gaining digits never outgrows a sized column. */
 .results .cash-total {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   border-top: 0;
   margin-top: auto;
@@ -312,12 +313,15 @@
 }
 
 .results .cash-total b {
+  flex: 1;
+  text-align: right;
+  white-space: nowrap;
   font: var(--type-xl);
   line-height: .9;
 }
 
 .results .cash-total small {
-  grid-column: 1 / -1;
+  width: 100%;
   text-align: right;
   font: var(--type-s);
   color: var(--mute);

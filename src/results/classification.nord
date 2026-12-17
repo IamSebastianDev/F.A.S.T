@@ -2,6 +2,7 @@ import { html } from '@grainular/nord'
 import { PLAYER_ID } from '../game/player-id'
 import { DRIVER } from '../game/defs/driver'
 import './classification.css'
+import { driverLook } from '../state/driver-look'
 
 const STAGGER_MS = 50
 
@@ -22,7 +23,7 @@ export const Classification = ({ order, eliminated = null, from = 0, delay = 0 }
     ${order.map((id, i) => html`
       <div class="so-row ${id === PLAYER_ID ? 'you' : ''} ${id === eliminated ? 'out' : ''}" style="animation-delay:${delay + i * STAGGER_MS}ms">
         <span class="t-pos">${from + i + 1}</span>
-        <i class="t-color" style="background:${DRIVER[id].color}"></i>
+        <i class="t-color" style="background:${driverLook(id).color}"></i>
         <span class="so-name">${DRIVER[id].name}</span>
         ${id === eliminated ? html`<span class="stamp">OUT</span>` : ''}
       </div>

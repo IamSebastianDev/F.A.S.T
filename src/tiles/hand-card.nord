@@ -13,6 +13,8 @@ type HandCardProps = TileProps & {
   off?: boolean
   /** Where the cursor starts on the race screen. */
   start?: boolean
+  /** What the card is worth now, when that differs from what is printed on it. */
+  factor?: number
 }
 
 /**
@@ -20,7 +22,7 @@ type HandCardProps = TileProps & {
  * only the face inside it lifts and turns, so hovering cannot flicker. The cursor lands on the slot, not the face.
  */
 export const HandCard = (props: HandCardProps) => {
-  const { id, style, state = '', off = false, start = false } = props
+  const { id, style, state = '', off = false, start = false, factor } = props
   const { sel, grab, reg, enter, leave } = bindTile(props)
   const nav = mounted<HTMLElement>((el) => {
     el.toggleAttribute('data-nav-off', off)
@@ -30,7 +32,7 @@ export const HandCard = (props: HandCardProps) => {
 
   return html`
     <div class="hand-slot ${sel} ${state}" style="${style}" ${nav} ${grab} ${reg} ${enter} ${leave}>
-      <div class="tile card in-hand" style="--c:${CARD[id].color}" data-nav-off><CardFace id=${id} /></div>
+      <div class="tile card in-hand" style="--c:${CARD[id].color}" data-nav-off><CardFace id=${id} factor=${factor} /></div>
     </div>
   `
 }

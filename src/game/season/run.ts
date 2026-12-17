@@ -1,4 +1,5 @@
 import { type PartInstance } from '../car/part-instance'
+import { type CarLook } from '../defs/car-look'
 import { type Weekend } from './weekend'
 import { type Shop } from './shop'
 import { type Stage } from './stage'
@@ -19,8 +20,13 @@ export type Run = {
   lastOrder: string[]
   refPace: number
   summary: Summary | null
-  /** Seeds every session's card draws, rival picks and pace, so restarting a session replays the same luck. */
+  /**
+   * Everything random in the season comes from this: the calendar and its weather, every shop and restock, card
+   * draws, rival picks and pace. The same seed replays the same season, given the same choices and unlocks.
+   */
   seed: number
+  /** How the player's car looks. */
+  car: CarLook
   /** The seven legends of the ladder, in round order; set once the player takes them on after the title. */
   legends?: string[]
 }

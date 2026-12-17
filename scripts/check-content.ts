@@ -25,6 +25,8 @@ import { type Effect } from '../src/game/defs/effect'
 import { type Per } from '../src/game/defs/per'
 import { type When } from '../src/game/defs/when'
 import { SPRITES } from '../src/ui/sprites'
+import { buildPath } from '../src/track/circuit/build-path'
+import { ROAD } from '../src/track/circuit/road'
 
 /** A list of every member of a union: the compiler rejects it if one is missing or unknown. */
 const every = <T extends string>() => <const L extends readonly T[]>(list: L & ([T] extends [L[number]] ? unknown : 'is missing a member')) => list as readonly T[]
@@ -128,12 +130,46 @@ check(legends.length >= rules.legends.rounds, 'legends.json', `needs at least ${
 check(rules.legends.curve.length === rules.legends.rounds, 'rules.json legends', 'one curve value per round')
 
 // Tracks and sections.
+
+/** Separate stretches of road must not touch, even with the wide kerb of the section being driven. */
+const MIN_GAP = ROAD.LIVE_KERB_WIDTH + 2
+/** A turn tighter than half the wide kerb folds the kerb's inner edge into a spike. */
+const MIN_RADIUS = ROAD.LIVE_KERB_WIDTH / 2
+/** Points sampled around the lap, and how far along it two of them must be to count as separate stretches. */
+const SAMPLES = 300
+const SEPARATE = 45
+
+/** The closest two separate stretches of a drawn track come, and its tightest turn. */
+const roadShape = (corners: [number, number][]) => {
+  const path = buildPath(corners)
+  const pts = Array.from({ length: SAMPLES }, (_, i) => path.at(i / SAMPLES))
+  const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1])
+  const step = pts.reduce((sum, p, i) => sum + dist(p, pts[(i + 1) % SAMPLES]), 0) / SAMPLES
+  let gap = Infinity
+  for (let i = 0; i < SAMPLES; i++) {
+    for (let j = i + 1; j < SAMPLES; j++) {
+      if (Math.min(j - i, SAMPLES - (j - i)) * step >= SEPARATE) gap = Math.min(gap, dist(pts[i], pts[j]))
+    }
+  }
+  // The radius of the circle through each point and its neighbours three samples away.
+  let radius = Infinity
+  for (let i = 0; i < SAMPLES; i++) {
+    const [a, b, c] = [pts[(i - 3 + SAMPLES) % SAMPLES], pts[i], pts[(i + 3) % SAMPLES]]
+    const area = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2
+    if (area > 1e-6) radius = Math.min(radius, (dist(a, b) * dist(b, c) * dist(c, a)) / (4 * area))
+  }
+  return { gap, radius }
+}
+
 unique(tracks, 'tracks.json')
 for (const t of tracks as unknown as { id: string; sections: string[]; weather: string[]; path: number[][] }[]) {
   const at = `tracks.json ${t.id}`
   for (const s of t.sections) oneOf(s, SECTIONS, at, 'section')
   for (const w of t.weather) oneOf(w, WEATHERS, at, 'weather')
   check(t.path.every((pt) => pt.length === 2), at, 'path points need x and y')
+  const { gap, radius } = roadShape(t.path as [number, number][])
+  check(gap >= MIN_GAP, at, `two stretches of road come within ${gap.toFixed(1)} of each other, under ${MIN_GAP}: their kerbs touch`)
+  check(radius >= MIN_RADIUS, at, `a turn has a radius of ${radius.toFixed(1)}, under ${MIN_RADIUS}: its kerb folds into a spike`)
 }
 check(tracks.length >= rules.weekends + rules.legends.rounds, 'tracks.json', 'not enough tracks for a season and the ladder without repeats')
 for (const [id, s] of Object.entries(sections)) {

@@ -17,6 +17,7 @@ import { PadHints } from './shell/pad-hints.nord'
 import { SettingsPanel } from './shell/settings-panel.nord'
 import { Toasts } from './shell/toasts.nord'
 import { archiveOpen } from './state/archive-open'
+import { seasonSetupOpen } from './state/season-setup-open'
 import { menuOpen } from './state/menu-open'
 import { settingsOpen } from './state/settings-open'
 import { strategyView } from './state/strategy-view'
@@ -32,6 +33,7 @@ import { hovered } from './state/hovered'
 import { selected } from './state/selected'
 import { Strategy } from './strategy/strategy.nord'
 import { Archive } from './title/archive.nord'
+import { SeasonSetup } from './title/season-setup.nord'
 import { EndScreen } from './title/end-screen.nord'
 import { Hq } from './title/hq.nord'
 import { Title } from './title/title.nord'
@@ -75,6 +77,7 @@ export const App = () => {
         <Coach />
         ${$if(menuOpen).$then(() => html`<Menu />`)}
         ${$if(archiveOpen).$then(() => html`<Archive />`)}
+        ${$if(seasonSetupOpen).$then(() => html`<SeasonSetup />`)}
         ${$if(pick(strategyView, (v) => !!v)).$then(() => html`<Strategy />`)}
         ${$if(settingsOpen).$then(() => html`<SettingsPanel />`)}
         ${$if(pick(combined([usingPad, padConnected]), ([keys, pad]) => keys || pad)).$then(() => html`<PadHints />`)}

@@ -5,6 +5,7 @@ import { big } from '../ui/big'
 import { sprite } from '../ui/sprite'
 import { MEDAL } from './medal'
 import './podium.css'
+import { driverLook } from '../state/driver-look'
 
 /** Steps are drawn second, first, third, the way a podium stands. */
 const STAND = [1, 0, 2]
@@ -25,7 +26,7 @@ export const Podium = ({ order, totals }: PodiumProps) => {
         const driver = DRIVER[id]
         const gap = !totals ? '' : place === 0 ? big(lead) : `−${big(lead - totals[id])}`
         return html`
-          <div class="step p${place + 1} ${id === PLAYER_ID ? 'you' : ''}" style="--medal:${MEDAL[place]};--car:${driver.color};--i:${place}">
+          <div class="step p${place + 1} ${id === PLAYER_ID ? 'you' : ''}" style="--medal:${MEDAL[place]};--car:${driverLook(id).color};--i:${place}">
             ${place === 0 ? html`<span class="step-trophy">${sprite('trophy', 40)}</span>` : ''}
             <div class="step-plate">
               <i></i>

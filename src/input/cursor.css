@@ -15,8 +15,10 @@
   transform: translateY(-3px);
 }
 
+/* The focused key lights up, blinking white and amber. The blink animates the colour itself: WebKit does not
+   animate a custom property reliably. */
 .btn.pad-focus {
-  --fill: var(--text);
+  background: var(--text);
   color: var(--ink);
   outline: none !important;
   box-shadow: inset 0 -3px 0 var(--shade-3) !important;
@@ -31,6 +33,6 @@
 
 @keyframes pad-key {
   50% {
-    --fill: var(--amber);
+    background: var(--amber);
   }
 }

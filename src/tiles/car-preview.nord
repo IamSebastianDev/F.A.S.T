@@ -1,0 +1,28 @@
+import { html, mounted } from '@grainular/nord'
+import { CAR_BODIES } from '../game/defs/car-bodies'
+import { type CarLook } from '../game/defs/car-look'
+import { carPaint } from '../track/circuit/car-paint'
+import { COLOR } from '../track/circuit/color'
+
+/** Screen pixels per cell of the body grid. */
+const CELL = 8
+
+type CarPreviewProps = { look: CarLook }
+
+/** The car from above, facing right, in its paint, the way it drives on track (with the player's amber helmet). */
+export const CarPreview = ({ look }: CarPreviewProps) => {
+  const grid = CAR_BODIES.find((b) => b.id === look.body)!.grid
+  const draw = mounted<HTMLCanvasElement>((canvas) => {
+    const g = canvas.getContext('2d')!
+    const paint = carPaint(look.color, COLOR.MARKER())
+    grid.forEach((row, r) =>
+      [...row].forEach((ch, q) => {
+        if (ch === '.') return
+        g.fillStyle = paint[ch]
+        g.fillRect(q * CELL, r * CELL, CELL, CELL)
+      }),
+    )
+    return () => {}
+  })
+  return html`<canvas class="car-preview" width="${grid[0].length * CELL}" height="${grid.length * CELL}" ${draw}></canvas>`
+}

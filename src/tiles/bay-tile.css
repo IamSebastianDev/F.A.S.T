@@ -1,27 +1,3 @@
-.cap-base {
-  color: var(--cyan);
-}
-
-.cap-boost {
-  color: var(--amber);
-}
-
-.cap-money {
-  color: var(--green);
-}
-
-.cap-bad {
-  color: var(--red);
-}
-
-.cap-info {
-  color: var(--text);
-}
-
-.cap-unknown {
-  color: var(--dim);
-}
-
 .tile.baytile {
   width: 100%;
   height: 126px;
@@ -58,25 +34,22 @@
   background-image: repeating-linear-gradient(90deg, var(--shade-1) 0 2px, transparent 2px 6px);
 }
 
-.baytile-traits {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: var(--space-2) var(--space-3) 0;
+/* The name takes the room under the icon, up to two lines. */
+.baytile .tile-name {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.baytile-defect {
+  padding: 0 var(--space-3) var(--space-3);
   font: var(--type-xs);
-  line-height: 1;
-  overflow: hidden;
+  color: var(--red);
+  text-align: center;
   white-space: nowrap;
-}
-
-.baytile-traits span {
-  padding-left: var(--space-2);
-  border-left: var(--bw-3) solid currentColor;
-  margin-bottom: var(--space-1);
-}
-
-.build-bays.many .baytile-traits {
-  font: var(--type-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .session-screen .tile.baytile {
@@ -130,6 +103,6 @@
   height: 24px;
 }
 
-.session-screen .baytile-traits {
+.session-screen .baytile-defect {
   display: none;
 }

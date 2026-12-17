@@ -1,0 +1,91 @@
+import { grain } from '@grainular/grains'
+import { html, mounted, on } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { K } from '../game/career/k'
+import { CAR_BODIES } from '../game/defs/car-bodies'
+import { CAR_COLORS } from '../game/defs/car-colors'
+import { newSeed } from '../game/session/new-seed'
+import { parseSeed } from '../game/session/parse-seed'
+import { seedCode } from '../game/session/seed-code'
+import { seasonSetupOpen } from '../state/season-setup-open'
+import { startSeason } from '../state/start-season'
+import { CarPreview } from '../tiles/car-preview.nord'
+import { Button } from '../ui/button.nord'
+import { Dialog } from '../ui/dialog.nord'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import './season-setup.css'
+
+/** Before a season: the car's paint and body, and the seed it is played from. */
+export const SeasonSetup = () => {
+  const last = K.profile().car
+  const color = grain(last.color)
+  const body = grain(last.body)
+  // Typed text, as the player sees it; a fresh code to start with.
+  const seed = grain(seedCode(newSeed()))
+
+  const close = () => seasonSetupOpen.set(false)
+  const choose = <T,>(g: { set: (v: T) => void }, v: T) => () => {
+    sfx.select()
+    g.set(v)
+  }
+  const reroll = () => {
+    sfx.select()
+    seed.set(seedCode(newSeed()))
+  }
+  const typed = (e: Event) => seed.set((e.target as HTMLInputElement).value)
+  // The field follows the seed when RANDOM changes it; typing changes the seed, so the value already matches.
+  const field = mounted<HTMLInputElement>((el) => {
+    el.value = seed()
+    return seed.subscribe((v) => {
+      if (el.value !== v) el.value = v
+    })
+  })
+  const begin = () => {
+    sfx.go()
+    close()
+    startSeason(parseSeed(seed()) ?? newSeed(), { color: color(), body: body() })
+  }
+
+  const swatches = CAR_COLORS.map(
+    (c) => html`
+      <button class="swatch ${pick(color, (v) => (v === c.color ? 'on' : ''))}" style="--paint:${c.color}" aria-label="${c.name}" ${on('click', choose(color, c.color))}></button>
+    `,
+  )
+  const bodies = CAR_BODIES.map(
+    (b) => html`
+      <button class="body-pick ${pick(body, (v) => (v === b.id ? 'on' : ''))}" ${on('click', choose(body, b.id))}>
+        ${region(color, (paint) => html`<CarPreview look=${{ color: paint, body: b.id }} />`)}
+        <span>${b.name}</span>
+      </button>
+    `,
+  )
+
+  return html`
+    <Dialog onClose=${close}>
+      <div class="panel season-setup">
+        <div class="sheet-head">
+          <span class="sheet-title">NEW SEASON</span>
+          <Button size="sm" onClick=${close}>CANCEL</Button>
+        </div>
+        <div class="setup-row">
+          <span class="label">Paint</span>
+          <div class="swatches">${swatches}</div>
+        </div>
+        <div class="setup-row">
+          <span class="label">Body</span>
+          <div class="bodies">${bodies}</div>
+        </div>
+        <div class="setup-row">
+          <span class="label">Seed</span>
+          <div class="seed-field">
+            <input class="seed-input" maxlength="24" spellcheck="false" aria-label="Seed" ${field} ${on('input', typed)} />
+            <Button size="sm" onClick=${reroll}>RANDOM</Button>
+          </div>
+          <small class="setup-note">Share a seed to race the same calendar, weather and shop rolls. Any word works too.</small>
+        </div>
+        <Button variant="go" size="xl" wide sound=${() => {}} onClick=${begin}>START SEASON</Button>
+      </div>
+    </Dialog>
+  `
+}

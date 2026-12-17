@@ -12,6 +12,7 @@ import { pick } from '../ui/pick'
 import { region } from '../ui/region'
 import { type Race } from './race'
 import './tower.css'
+import { driverLook } from '../state/driver-look'
 
 type RowProps = { race: Race; id: string }
 
@@ -52,7 +53,7 @@ const Row = ({ race, id }: RowProps) => {
   return html`
     <div class="t-row ${you ? 'you' : ''} ${lastInRace}" style="transform:translateY(${derived(place, (i) => i * TOWER_ROW)}px)">
       <span class="t-pos">${derived(place, (i) => i + 1)}</span>
-      <i class="t-color" style="background:${driver.color}"></i>
+      <i class="t-color" style="background:${driverLook(id).color}"></i>
       <span class="t-name">${driver.code}</span>
       ${detail}
     </div>

@@ -41,13 +41,23 @@ export const Tooltip = ({ known, actions }: TooltipProps) => {
 
   /**
    * Shows the popover against `anchor` for as long as it is on screen. Each popover gets its own anchor
-   * name: the one it replaces may be cleaned up after it appears, on the same element.
+   * name: the one it replaces may be cleaned up after it appears, on the same element. An anchor taken off the
+   * page (a card just played) leaves no pointer event behind, so the popover watches for that and lets go.
    */
   const showAt = (anchor: HTMLElement, name: string) =>
     mounted<HTMLElement>((el) => {
       tag(anchor, name)
       el.showPopover()
+      let frame = 0
+      const watch = () => {
+        if (anchor.isConnected) return void (frame = requestAnimationFrame(watch))
+        if (el.matches(':popover-open')) el.hidePopover()
+        if (hoverEl() === anchor) hovered.set(null)
+        if (selectEl() === anchor) selected.set(null)
+      }
+      frame = requestAnimationFrame(watch)
       return () => {
+        cancelAnimationFrame(frame)
         untag(anchor, name)
         if (el.matches(':popover-open')) el.hidePopover()
       }

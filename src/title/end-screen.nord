@@ -10,7 +10,7 @@ import { roundOf } from '../game/season/round-of'
 import { type Run } from '../game/season/run'
 import { sfx } from '../fx/sfx'
 import { quitToHq } from '../state/quit-to-hq'
-import { startSeason } from '../state/start-season'
+import { seasonSetupOpen } from '../state/season-setup-open'
 import { takeOnLegends } from '../state/take-on-legends'
 import { Button } from '../ui/button.nord'
 import { sprite } from '../ui/sprite'
@@ -45,7 +45,7 @@ export const EndScreen = ({ run, won }: EndScreenProps) => {
       <div class="end-build">${build}</div>
       <div class="title-btns">
         ${ladder ? html`<Button variant="go" size="xl" sound=${sfx.go} onClick=${takeOnLegends}>TAKE ON THE LEGENDS</Button>` : ''}
-        <Button variant=${ladder ? undefined : 'go'} size="xl" sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>
+        <Button variant=${ladder ? undefined : 'go'} size="xl" onClick=${() => seasonSetupOpen.set(true)}>NEW SEASON</Button>
         <Button size="xl" onClick=${quitToHq}>TEAM HQ</Button>
       </div>
     </div>

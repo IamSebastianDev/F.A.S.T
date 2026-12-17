@@ -1,0 +1,97 @@
+.season-setup {
+  width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.setup-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.setup-row .label {
+  margin: 0;
+}
+
+/* Paint: a row of square chips; the chosen one is framed. */
+.swatches {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  cursor: pointer;
+  background: var(--paint);
+  box-shadow: inset 0 3px 0 var(--glint-5), inset 0 -4px 0 var(--shade-4);
+}
+
+.swatch.on {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* Body: three plates, each with the car in the chosen paint. */
+.bodies {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+}
+
+.body-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  border: 0;
+  cursor: pointer;
+  color: var(--mute);
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
+  text-transform: uppercase;
+  background: var(--inset);
+  box-shadow: var(--recessed);
+}
+
+.body-pick.on {
+  color: var(--text);
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 2px var(--amber), var(--raised);
+}
+
+.car-preview {
+  image-rendering: pixelated;
+}
+
+.seed-field {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.seed-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4) var(--space-6);
+  font: var(--type-m);
+  letter-spacing: var(--track-2);
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--inset);
+  border: 0;
+  box-shadow: var(--recessed);
+  outline: none;
+}
+
+.seed-input:focus {
+  box-shadow: var(--recessed), inset 0 0 0 2px var(--amber);
+}
+
+.setup-note {
+  font: var(--type-s);
+  color: var(--mute);
+}

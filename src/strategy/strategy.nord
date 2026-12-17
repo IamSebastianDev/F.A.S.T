@@ -9,6 +9,8 @@ import { type SectionType } from '../game/defs/section-type'
 import { SECTION } from '../game/defs/section'
 import { sfx } from '../fx/sfx'
 import { removeCard } from '../garage/remove-card'
+import { onPad } from '../input/on-pad'
+import { type PadHandler } from '../input/pad-handler-type'
 import { strategyView } from '../state/strategy-view'
 import { run } from '../state/run'
 import { CardTile } from '../tiles/card-tile.nord'
@@ -44,11 +46,21 @@ export const Strategy = () => {
   const close = () => strategyView.set(null)
   const picked = grain<number | null>(null)
 
+  /** Take a card out of the deck, unless it is already as small as a deck may be. */
+  const removeAt = (idx: number) => {
+    picked.set(null)
+    if (run()!.deck.length <= DECK_SIZE.MIN) return
+    if (removeCard(idx)) strategyView.set({ deck: run()!.deck, edit: true })
+  }
   const remove = () => {
     const idx = picked()
-    if (idx == null) return
-    picked.set(null)
-    if (removeCard(idx)) strategyView.set({ deck: run()!.deck, edit: true })
+    if (idx != null) removeAt(idx)
+  }
+  /** Controller: X removes the card under the cursor, as X sells in the garage. */
+  const pad: PadHandler = (btn, subject) => {
+    if (btn !== 'x' || subject?.kind !== 'card' || subject.idx == null) return false
+    removeAt(subject.idx)
+    return true
   }
 
   const sheet = (view: View) => {
@@ -66,7 +78,7 @@ export const Strategy = () => {
     const locked = pick(picked, (p) => (p == null || view.deck.length <= DECK_SIZE.MIN ? 'off' : ''))
 
     return html`
-      <div class="panel strategy">
+      <div class="panel strategy" ${view.edit ? onPad(pad, [{ btn: 'X', text: `Remove +$${RULES.cardSellValue}` }]) : ''}>
         <div class="sheet-head">
           <span class="sheet-title">RACE STRATEGY</span>
           <div class="strat-cover">

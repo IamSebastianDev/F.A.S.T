@@ -12,7 +12,7 @@ import { orderOf } from './order-of'
 import { type Session } from './session'
 import { type SectionResult } from './section-result'
 
-export const resolveSection = (s: Session, car: Car, weekend: number, playerCard: string, aiCards: Record<string, string>, rng: Rng = Math.random): SectionResult => {
+export const resolveSection = (s: Session, car: Car, weekend: number, playerCard: string, aiCards: Record<string, string>, rng: Rng): SectionResult => {
   const order = orderOf(s)
   const weather = s.weather[s.lap - 1]
   const section = s.sections[s.sec]

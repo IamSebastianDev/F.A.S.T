@@ -7,11 +7,18 @@ import { items } from './items'
 import { scope } from './scope'
 import { syncCursor } from './sync-cursor'
 
-const AXIS: Record<Dir, (dx: number, dy: number) => { along: number; across: number }> = {
-  left: (dx, dy) => ({ along: -dx, across: Math.abs(dy) }),
-  right: (dx, dy) => ({ along: dx, across: Math.abs(dy) }),
-  up: (dx, dy) => ({ along: -dy, across: Math.abs(dx) }),
-  down: (dx, dy) => ({ along: dy, across: Math.abs(dx) }),
+/** How far from a point to a span: zero inside it. */
+const gap = (v: number, from: number, to: number) => Math.max(from - v, 0, v - to)
+
+/**
+ * How far a target lies along the direction (centre to centre), and how far off to the side: measured to the
+ * target's whole box, so a wide control straight above or below counts as straight above or below.
+ */
+const AXIS: Record<Dir, (x: number, y: number, r: DOMRect) => { along: number; across: number }> = {
+  left: (x, y, r) => ({ along: x - (r.left + r.right) / 2, across: gap(y, r.top, r.bottom) }),
+  right: (x, y, r) => ({ along: (r.left + r.right) / 2 - x, across: gap(y, r.top, r.bottom) }),
+  up: (x, y, r) => ({ along: y - (r.top + r.bottom) / 2, across: gap(x, r.left, r.right) }),
+  down: (x, y, r) => ({ along: (r.top + r.bottom) / 2 - y, across: gap(x, r.left, r.right) }),
 }
 
 export const moveCursor = (dir: Dir) => {
@@ -38,8 +45,7 @@ export const moveCursor = (dir: Dir) => {
     for (const el of candidates) {
       // A button inside the focused card (DELETE on a save) is only reached by going up.
       if (el === from || (from && dir !== 'up' && from.contains(el))) continue
-      const [cx, cy] = center(el.getBoundingClientRect())
-      const { along, across } = AXIS[dir](cx - x, cy - y)
+      const { along, across } = AXIS[dir](x, y, el.getBoundingClientRect())
       if (along < 4) continue
       if (across <= along && along + across * 2 < score) {
         score = along + across * 2

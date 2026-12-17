@@ -10,7 +10,7 @@ import { orderOf } from './order-of'
 import { type Session } from './session'
 
 /** Each rival picks a card for the coming section. Stronger drivers read the track better. */
-export const aiChoose = (s: Session, rng: Rng = Math.random): Record<string, string> => {
+export const aiChoose = (s: Session, rng: Rng): Record<string, string> => {
   const out: Record<string, string> = {}
   const order = orderOf(s)
   const section = s.sections[s.sec]

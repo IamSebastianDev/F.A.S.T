@@ -1,0 +1,57 @@
+{
+  "colors": [
+    { "id": "white", "name": "White", "color": "#f4f4f4" },
+    { "id": "red", "name": "Red", "color": "#ff4d4d" },
+    { "id": "blue", "name": "Royal Blue", "color": "#3b5dc9" },
+    { "id": "pink", "name": "Pink", "color": "#ff6fb5" },
+    { "id": "teal", "name": "Deep Teal", "color": "#257179" },
+    { "id": "gunmetal", "name": "Gunmetal", "color": "#566c86" }
+  ],
+  "bodies": [
+    {
+      "id": "formula",
+      "name": "Formula",
+      "grid": [
+        "..KKK....KKK...",
+        "C.KKK....KKK..C",
+        "C.DDDCCC.DDD..C",
+        "CCCCCCCCCCCCC.C",
+        "CDCCWWGCCLLLLLC",
+        "CCCCCCCCCCCCC.C",
+        "C.DDDCCC.DDD..C",
+        "C.KKK....KKK..C",
+        "..KKK....KKK..."
+      ]
+    },
+    {
+      "id": "gt",
+      "name": "GT",
+      "grid": [
+        "...KK.....KK...",
+        "..DDDDDDDDDDD..",
+        ".DCCCCCCCCCCLL.",
+        "DCCCGGWWGCCCCLL",
+        "DCCCGWWWGCCCCCL",
+        "DCCCGGWWGCCCCLL",
+        ".DCCCCCCCCCCLL.",
+        "..DDDDDDDDDDD..",
+        "...KK.....KK..."
+      ]
+    },
+    {
+      "id": "rally",
+      "name": "Rally",
+      "grid": [
+        ".KKK.....KKK...",
+        ".KKKDDDDDKKK...",
+        "CCCCCCCCCCCCL..",
+        "CDGGGWWWGGCCL..",
+        "CDGWWWWWWGCCLL.",
+        "CDGGGWWWGGCCL..",
+        "CCCCCCCCCCCCL..",
+        ".KKKDDDDDKKK...",
+        ".KKK.....KKK..."
+      ]
+    }
+  ]
+}

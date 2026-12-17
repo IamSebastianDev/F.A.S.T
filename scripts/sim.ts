@@ -23,6 +23,8 @@ import { aiChoose } from '../src/game/session/ai-choose'
 import { bestCard } from '../src/game/session/best-card'
 import { drawHand } from '../src/game/session/draw-hand'
 import { shuffle } from '../src/game/session/shuffle'
+import { seeded } from '../src/game/session/seeded'
+import { DEFAULT_CAR } from '../src/game/defs/default-car'
 import { resolveSection } from '../src/game/session/resolve-section'
 import { createSession } from '../src/game/session/create-session'
 import { isOver } from '../src/game/session/is-over'
@@ -54,17 +56,22 @@ const shop = (run: Run): Run => {
 /** Drive one session with the best card in hand each section; returns what the game's settlement needs. */
 const drive = (run: Run) => {
   const kind = kindOf(run)
+  // The same streams the game uses, so a seed replays the same session.
+  const stream = (purpose: string) => seeded(run.seed, run.weekend, run.sessionIdx, purpose)
+  const deckRng = stream('deck')
+  const pickRng = stream('picks')
+  const paceRng = stream('pace')
   let s = createSession(kind, weatherOf(run), trackOf(run).sections, run.alive, run.lastOrder, run.refPace)
-  let pile = shuffle(STARTER_DECK)
+  let pile = shuffle(STARTER_DECK, deckRng)
   let hand: string[] = []
   let misses = 0
   let lapMissed = false
   let flawlessLaps = 0
   let ledAll = true
   while (!isOver(s)) {
-    if (s.sec === 0) ({ hand, pile } = drawHand(pile, STARTER_DECK, handSize(run.crew)))
+    if (s.sec === 0) ({ hand, pile } = drawHand(pile, STARTER_DECK, handSize(run.crew), deckRng))
     const i = bestCard(hand, s.sections[s.sec], orderOf(s)[0] === PLAYER_ID, s.weather[s.lap - 1])
-    const res = resolveSection(s, { parts: run.parts, crew: run.crew, money: run.money }, run.weekend, hand[i], aiChoose(s))
+    const res = resolveSection(s, { parts: run.parts, crew: run.crew, money: run.money }, run.weekend, hand[i], aiChoose(s, pickRng), paceRng)
     hand = hand.filter((_, k) => k !== i)
     if (!res.score.match) {
       misses++
@@ -96,7 +103,8 @@ const drive = (run: Run) => {
 for (let n = 0; n < RUNS; n++) {
   let profile: Profile = blankProfile()
   K.use(profile)
-  let run = newRun()
+  // Run n plays seed n: the whole batch is repeatable.
+  let run = newRun(n, DEFAULT_CAR)
   while (run.stage !== 'over' && run.stage !== 'champion') {
     run = shop({ ...run, stage: 'shop' })
     const result = drive(run)

@@ -1,7 +1,7 @@
 import { combined } from '@grainular/grains'
 import { $unsafeHtml, html } from '@grainular/nord'
 import { type Hint } from '../input/hint'
-import { hints } from '../input/hints'
+import { padHintsNow } from '../input/pad-hints-now'
 import { padConnected } from '../input/pad-connected'
 import { padType } from '../input/pad-type'
 import { tabSwitchers } from '../input/tab-switchers'
@@ -59,7 +59,7 @@ const hint = (h: Hint, pad: boolean, type: ReturnType<typeof padType>) =>
 /** The strip along the bottom that says what the buttons do on this screen, for a controller if one is connected. */
 export const PadHints = () => html`
   <div class="pad-hints">
-    ${region(combined([hints, padConnected, padType, tabSwitchers]), ([screen, pad, type, tabs]) => {
+    ${region(combined([padHintsNow, padConnected, padType, tabSwitchers]), ([screen, pad, type, tabs]) => {
       const all = pad ? [...screen, ...(tabs.length ? [TABS] : []), ...ALWAYS] : keyboard(screen)
       return html`${all.map((h) => hint(h, pad, type))}`
     })}

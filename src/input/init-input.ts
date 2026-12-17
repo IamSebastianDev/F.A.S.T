@@ -30,6 +30,8 @@ export const initInput = (stage: HTMLElement) => {
       e.preventDefault()
       return toggleFullscreen()
     }
+    // Typing in a text field: the arrows move its caret and Enter stays with it.
+    if (e.target instanceof HTMLInputElement) return
     const dir = ARROW_KEYS[e.code as keyof typeof ARROW_KEYS]
     if (dir) {
       e.preventDefault()

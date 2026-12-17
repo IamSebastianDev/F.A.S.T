@@ -19,3 +19,18 @@
   font: var(--type-xs);
   line-height: 1.2;
 }
+
+/* The season's seed, to note down or share. */
+.menu-seed {
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
+  text-transform: uppercase;
+  color: var(--mute);
+  text-align: center;
+}
+
+.menu-seed b {
+  font-weight: normal;
+  color: var(--text);
+  user-select: text;
+}

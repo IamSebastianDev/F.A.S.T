@@ -4,7 +4,7 @@ import { career } from '../state/career'
 import { closeSlot } from '../state/close-slot'
 import { continueSeason } from '../state/continue-season'
 import { slot } from '../state/slot'
-import { startSeason } from '../state/start-season'
+import { seasonSetupOpen } from '../state/season-setup-open'
 import { archiveOpen } from '../state/archive-open'
 import { settingsOpen } from '../state/settings-open'
 import { Button } from '../ui/button.nord'
@@ -12,15 +12,14 @@ import { ConfirmButton } from '../ui/confirm-button.nord'
 import { region } from '../ui/region'
 import { CareerRecord } from './career-record.nord'
 import { seasonText } from './season-text'
+import { seedCode } from '../game/session/seed-code'
 import { Streaks } from './streaks.nord'
 import { CAN_QUIT } from '../platform/can-quit'
 import { quitGame } from '../platform/quit-game'
 import './hq.css'
 
-const start = () => {
-  sfx.go()
-  startSeason()
-}
+/** A new season starts with picking the car and the seed. */
+const setup = () => seasonSetupOpen.set(true)
 
 /** Team HQ: the main menu of an open career. The logo on top; the menu and the career's record side by side. */
 export const Hq = () => html`
@@ -36,9 +35,9 @@ export const Hq = () => html`
           c?.run
             ? html`
                 <Button variant="go" size="xl" wide sound=${sfx.go} onClick=${continueSeason}>CONTINUE SEASON<small>${seasonText(c.run)}</small></Button>
-                <ConfirmButton label="NEW SEASON" sure="ABANDON THE CURRENT ONE?" wide onConfirm=${start} />
+                <ConfirmButton label="NEW SEASON" sure="ABANDON THE CURRENT ONE?" wide onConfirm=${setup} />
               `
-            : html`<Button variant="go" size="xl" wide sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>`,
+            : html`<Button variant="go" size="xl" wide onClick=${setup}>NEW SEASON</Button>`,
         )}
         <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
         <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
@@ -48,6 +47,7 @@ export const Hq = () => html`
       <div class="panel hq-record">
         <div class="label">Career record</div>
         ${region(career, (c) => (c ? html`<CareerRecord profile=${c.profile} />` : html``))}
+        ${region(career, (c) => (c?.run ? html`<div class="hq-seed">Season seed <b>${seedCode(c.run.seed)}</b></div>` : html``))}
       </div>
     </div>
   </div>

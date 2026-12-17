@@ -3,7 +3,6 @@ import { did } from '../coach/did'
 import { say } from '../coach/say'
 import { handSize } from '../game/car/hand-size'
 import { PLAYER_ID } from '../game/player-id'
-import { DRIVER } from '../game/defs/driver'
 import { type Step } from '../game/scoring/step'
 import { type TraitRef } from '../game/car/trait-ref'
 import { K } from '../game/career/k'
@@ -38,6 +37,7 @@ import { createHolds } from './create-holds'
 import { wait } from './wait'
 import { type Beat } from './beat'
 import { type Bump } from './bump'
+import { driverLook } from '../state/driver-look'
 
 type Phase = 'choose' | 'scoring' | 'settle' | 'done'
 
@@ -354,7 +354,7 @@ export const createRace = (start: Run) => {
     const line = (done + along) / perLap - WAIT_BEFORE_LINE
     return now.entrants.map((e) => ({
       id: e.id,
-      color: DRIVER[e.id].color,
+      ...driverLook(e.id),
       target: line - (behind(e.id) - you),
     }))
   }

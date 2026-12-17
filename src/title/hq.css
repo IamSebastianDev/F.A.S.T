@@ -46,3 +46,18 @@
   flex: 1;
   align-items: center;
 }
+
+/* The seed of the season in progress, to note down or share. */
+.hq-seed {
+  margin-top: var(--space-5);
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.hq-seed b {
+  font-weight: normal;
+  color: var(--text);
+  user-select: text;
+}

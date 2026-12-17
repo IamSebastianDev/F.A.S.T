@@ -4,6 +4,7 @@ import { quitToHq } from '../state/quit-to-hq'
 import { archiveOpen } from '../state/archive-open'
 import { menuOpen } from '../state/menu-open'
 import { settingsOpen } from '../state/settings-open'
+import { seedCode } from '../game/session/seed-code'
 import { run } from '../state/run'
 import { Button } from '../ui/button.nord'
 import { ConfirmButton } from '../ui/confirm-button.nord'
@@ -23,6 +24,7 @@ export const Menu = () => {
     <Dialog onClose=${close}>
       <div class="panel menu">
         <div class="sheet-title">PAUSED</div>
+        ${run() ? html`<div class="menu-seed">Seed <b>${seedCode(run()!.seed)}</b></div>` : ''}
         <Button variant="go" wide onClick=${close}>RESUME</Button>
         <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
         <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>

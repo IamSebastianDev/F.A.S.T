@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window. The game sets its own size and fullscreen, and can close itself; nothing else native is used.",
+  "description": "The main window. The game sets its own size and fullscreen, keeps its save files through the shell's own commands, and holds a close until the last save is written.",
   "windows": [
     "main"
   ],
@@ -12,6 +12,7 @@
     "core:window:allow-set-size",
     "core:window:allow-center",
     "core:window:allow-current-monitor",
-    "core:window:allow-close"
+    "core:window:allow-close",
+    "core:window:allow-destroy"
   ]
 }

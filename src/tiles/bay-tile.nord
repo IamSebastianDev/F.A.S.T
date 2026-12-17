@@ -3,7 +3,6 @@ import { type PartInstance } from '../game/car/part-instance'
 import { CATEGORY_COLOR } from '../game/category-color'
 import { DEFECT } from '../game/defs/defect'
 import { PART } from '../game/defs/part'
-import { shortTrait } from '../game/short-trait'
 import { sprite } from '../ui/sprite'
 import { bindTile } from './bind-tile'
 import { type Known } from './known'
@@ -21,18 +20,12 @@ type BayTileProps = TileProps & {
 
 const ORDER_TEXT = { on: 'IN PLACE', off: 'WRONG BAY' }
 
-/** A fitted part: icon, name, and what is known about it, so the build reads without hovering. */
+/** A fitted part: icon, name, and a known defect. Its traits are in the tooltip, as on track. */
 export const BayTile = (props: BayTileProps) => {
   const { part, known, bay, order, state = '', pop = '' } = props
   const def = PART[part.defId]
   const { sel, grab, reg, enter, leave } = bindTile(props)
   const defect = part.defect && known({ uid: part.uid, trait: 'defect' }) ? DEFECT[part.defect] : null
-
-  const traits = def.traits.map((trait, i) => {
-    if (!known({ uid: part.uid, trait: i })) return html`<span class="cap-unknown">?</span>`
-    const cap = shortTrait(trait)
-    return html`<span class="cap-${cap.tone}">${cap.text}${cap.cond ? '*' : ''}</span>`
-  })
 
   return html`
     <div class="tile baytile r-${def.rarity} ${order === 'off' ? 'off' : ''} ${sel} ${state}" ${grab} ${reg} ${enter} ${leave}>
@@ -42,10 +35,7 @@ export const BayTile = (props: BayTileProps) => {
         ${order ? html`<span class="order order-${order}">${ORDER_TEXT[order]}</span>` : ''}
       </div>
       <div class="tile-name">${def.name}</div>
-      <div class="baytile-traits">
-        ${traits}
-        ${defect ? html`<span class="cap-bad">! ${defect.name}</span>` : ''}
-      </div>
+      ${defect ? html`<div class="baytile-defect">! ${defect.name}</div>` : ''}
       ${pop}
     </div>
   `

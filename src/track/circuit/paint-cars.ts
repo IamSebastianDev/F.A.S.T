@@ -28,8 +28,8 @@ const exhaust = ({ g, px, unit }: Brush, path: Path, at: number, color: string) 
 }
 
 /** The sprite for the car's heading, one whole-pixel cell at a time, over its shadow. */
-const body = ({ g, px, unit }: Brush, x: number, y: number, heading: number, paint: Record<string, string>) => {
-  const grid = carFacing(heading)
+const body = ({ g, px, unit }: Brush, x: number, y: number, heading: number, shape: string, paint: Record<string, string>) => {
+  const grid = carFacing(heading, shape)
   const left = px(x) - Math.floor((CAR_BOX * unit) / 2)
   const top = px(y) - Math.floor((CAR_BOX * unit) / 2)
   const cells = grid.flatMap((row, r) => [...row].map((ch, q) => ({ ch, q, r }))).filter(({ ch }) => ch !== '.')
@@ -68,7 +68,7 @@ export const paintCars = (brush: Brush, path: Path, cars: CarDot[], positions: C
     const you = car.id === PLAYER_ID
 
     if (Math.abs(car.target - eased) > CAR_MOTION.MOVING) exhaust(brush, path, at, car.color)
-    body(brush, x, y, Math.atan2(ay - y, ax - x), carPaint(car.color, you ? COLOR.MARKER() : undefined))
+    body(brush, x, y, Math.atan2(ay - y, ax - x), car.body, carPaint(car.color, you ? COLOR.MARKER() : undefined))
     if (you) marker(brush, x, y)
   }
 }

@@ -5,6 +5,7 @@ import { type LegendDef } from '../game/defs/legend-def'
 import { type Summary } from '../game/season/summary'
 import { big } from '../ui/big'
 import './duel-sheet.css'
+import { driverLook } from '../state/driver-look'
 
 type DuelSheetProps = { summary: Summary; legend: LegendDef }
 
@@ -18,7 +19,7 @@ export const DuelSheet = ({ summary, legend }: DuelSheetProps) => {
   const gap = Math.abs((totals[PLAYER_ID] ?? 0) - (totals[legend.id] ?? 0))
   const race = summary.kind === 'RACE'
   const row = (id: string, first: boolean) => html`
-    <div class="duel-row ${first ? 'first' : ''}" style="--c:${DRIVER[id].color}">
+    <div class="duel-row ${first ? 'first' : ''}" style="--c:${driverLook(id).color}">
       <i></i>
       <b>${id === PLAYER_ID ? 'YOU' : DRIVER[id].name}</b>
       <span>${big(totals[id] ?? 0)}</span>

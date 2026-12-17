@@ -1,3 +1,4 @@
+import { type CarLook } from '../defs/car-look'
 import { blankProfile } from './blank-profile'
 import { type Profile } from './profile'
 
@@ -24,6 +25,7 @@ export const K = {
   best: () => store.best,
   setBest: (n: number) => { if (n > store.best) { store.best = n; changed() } },
   addSeason: () => { store.seasons++; changed() },
+  setCar: (car: CarLook) => { store.car = car; changed() },
   addTitle: () => { store.titles++; changed() },
   beatLegends: (n: number) => { if (n > store.legends) { store.legends = n; changed() } },
 }

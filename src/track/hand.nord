@@ -1,6 +1,10 @@
 import { combined } from '@grainular/grains'
 import { html, on } from '@grainular/nord'
 import { cardFits } from '../game/defs/card-fits'
+import { CARD } from '../game/defs/card'
+import { PLAYER_ID } from '../game/player-id'
+import { cardFactor } from '../game/scoring/card-factor'
+import { orderOf } from '../game/session/order-of'
 import { sfx } from '../fx/sfx'
 import { strategyView } from '../state/strategy-view'
 import { HandCard } from '../tiles/hand-card.nord'
@@ -33,13 +37,21 @@ export const Hand = ({ race }: HandProps) => {
     // A hand is dealt in only at the start of a lap.
     const dealt = p === 'choose' && a.sec === 0
     const state = (id: string) => (p !== 'choose' ? 'spent' : cardFits(id, section) ? 'fit' : 'unfit')
+    // Some cards pay differently while leading or in the dry: show what each is worth on the coming section.
+    const leading = orderOf(race.session())[0] === PLAYER_ID
+    const weather = race.currentWeather()
+    const worth = (id: string) => {
+      const c = CARD[id]
+      const live = c.factorLeading != null || c.factorDry != null
+      return live && cardFits(id, section) ? cardFactor(id, section, { leading, weather }) : undefined
+    }
     const place = (i: number) => `--rot:${(i - mid) * FAN_TURN}deg;--sink:${Math.round((i - mid) ** 2 * FAN_SINK)}px;--i:${i}`
 
     return html`
       <div class="fan ${dealt ? 'dealt' : ''}" data-nav-group="hand" data-nav-home style="--overlap:${overlap(cards.length)}px">
         ${cards.map((id, i) => html`
           <HandCard
-            id=${id} style=${place(i)} state=${state(id)} off=${p !== 'choose'} start=${i === 0}
+            id=${id} style=${place(i)} state=${state(id)} off=${p !== 'choose'} start=${i === 0} factor=${worth(id)}
             subject=${{ kind: 'card', id, owned: true, idx: i }} payload=${{ kind: 'hand', i }}
             canDrag=${() => phase() === 'choose'} onTap=${() => void race.play(i)}
           />
