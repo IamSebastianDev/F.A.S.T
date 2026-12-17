@@ -21,8 +21,11 @@ export interface Settings {
   display: DisplayMode
   /** Desktop app: what the game is drawn at in fullscreen. A windowed window is simply resized. */
   resolution: Resolution
-  /** `sharp` scales the game in steps that keep pixels crisp; `fill` uses every pixel of the window. */
-  scaling: 'sharp' | 'fill'
+  /**
+   * `sharp` scales the game in steps that keep pixels crisp; `fill` uses every pixel of the window;
+   * `expand` keeps the sharp step and grows the play area to fill the window instead (prototype).
+   */
+  scaling: 'sharp' | 'fill' | 'expand'
 }
 
 const KEY = 'fast.settings.v1'

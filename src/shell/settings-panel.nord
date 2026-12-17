@@ -100,8 +100,8 @@ const PAGES: Record<string, () => Content> = {
   `,
   display: () => html`
     <WindowRows />
-    <Row name="Scaling" note="Sharp keeps pixels crisp; fill uses the whole window">
-      <Choice setting="scaling" options=${[{ value: 'sharp', label: 'SHARP' }, { value: 'fill', label: 'FILL' }]} />
+    <Row name="Scaling" note="Sharp keeps pixels crisp; fill stretches; expand keeps it crisp and uses the whole window">
+      <Choice setting="scaling" options=${[{ value: 'sharp', label: 'SHARP' }, { value: 'fill', label: 'FILL' }, { value: 'expand', label: 'EXPAND' }]} />
     </Row>
     <Row name="Screen shake"><Toggle flag="shake" /></Row>
     <Row name="Reduce motion" note="Turns off animations and shake"><Toggle flag="reduceMotion" /></Row>
