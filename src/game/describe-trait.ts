@@ -17,7 +17,7 @@ export const describeTrait = (t: Trait): string => {
   if (t.per) {
     s += {
       engine: ' per Engine part', part: ' per installed part', defect: ' per defect on your car',
-      dupe: ' per duplicate part', money5: ' per $5 held', before: ' per part in earlier bays', after: ' per part in later bays',
+      money5: ' per $5 held', before: ' per part in earlier bays', after: ' per part in later bays',
       streak: ' per fitting card played earlier this lap', kind: ' per part of its kind',
     }[t.per]
   }

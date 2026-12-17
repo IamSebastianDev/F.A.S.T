@@ -32,8 +32,8 @@ import { ROAD } from '../src/track/circuit/road'
 const every = <T extends string>() => <const L extends readonly T[]>(list: L & ([T] extends [L[number]] ? unknown : 'is missing a member')) => list as readonly T[]
 
 const EFFECTS = every<Effect['kind']>()(['stat', 'mult', 'xmult', 'money', 'wear', 'weatherproof', 'amp'])
-const PERS = every<Per>()(['engine', 'part', 'defect', 'dupe', 'money5', 'before', 'after', 'streak', 'kind'])
-const UNLOCKS = every<Unlock['kind']>()(['breakdown', 'copies', 'money', 'win'])
+const PERS = every<Per>()(['engine', 'part', 'defect', 'money5', 'before', 'after', 'streak', 'kind'])
+const UNLOCKS = every<Unlock['kind']>()(['breakdown', 'category', 'money', 'win'])
 const STYLES = every<LegendStyle['kind']>()(['clean', 'wall', 'steady', 'gambler', 'chaser', 'weather', 'section', 'lap', 'quali'])
 const MOMENTS = every<AchievementWhen['on']>()(['session', 'section', 'legend', 'weekend', 'weekend-flawless', 'season', 'car', 'traits', 'tracks', 'seen'])
 const LAPS = every<NonNullable<When['lap']>>()(['first', 'final', 'odd', 'late'])

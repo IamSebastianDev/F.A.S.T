@@ -10,9 +10,12 @@ import { rollModifier } from '../defs/roll-modifier'
 import { PART } from '../defs/part'
 import { PARTS } from '../defs/parts'
 import { type Rarity } from '../defs/rarity'
+import { type PartDef } from '../defs/part-def'
 import { pick } from '../session/pick'
 import { type Rng } from '../session/rng'
 import { type Shop } from './shop'
+
+const RARITIES = Object.keys(RULES.shop.rarity) as Rarity[]
 
 /** A rarity by weight; each weight is [base, change per weekend]. Rarities left out cannot come up. */
 const rollRarity = (weekend: number, rng: Rng, without: Rarity[]): Rarity => {
@@ -24,28 +27,37 @@ const rollRarity = (weekend: number, rng: Rng, without: Rarity[]): Rarity => {
   return 'common'
 }
 
-const rollPart = (weekend: number, unlocked: (id: string) => boolean, rng: Rng, without: Rarity[]): PartInstance => {
-  const rarity = rollRarity(weekend, rng, without)
-  const pool = PARTS.filter((p) => p.rarity === rarity && (!p.unlock || unlocked(p.id)))
-  const def = pick(pool, rng)
+/** One offer from the parts that may still come up. A rarity with none of them left cannot come up. */
+const rollPart = (weekend: number, offerable: PartDef[], rng: Rng, without: Rarity[]): PartInstance => {
+  const empty = RARITIES.filter((r) => !offerable.some((p) => p.rarity === r))
+  const rarity = rollRarity(weekend, rng, [...without, ...empty])
+  const def = pick(offerable.filter((p) => p.rarity === rarity), rng)
   const defect = rng() < RULES.shop.defectChance ? pick(DEFECTS, rng).id : null
   return { uid: newUid(), defId: def.id, defect, defectKnown: false, mod: rollModifier(PART_MODS, rng) }
 }
 
-/** A shop's parts, with no more legendaries than the rules allow in one shop. */
-const rollParts = (weekend: number, unlocked: (id: string) => boolean, rng: Rng): PartInstance[] => {
+/**
+ * A shop's parts. No part shows up while it is installed, nor twice in one shop, so a car never holds two of
+ * the same; and no more legendaries than the rules allow in one shop.
+ */
+const rollParts = (weekend: number, installed: string[], unlocked: (id: string) => boolean, rng: Rng): (PartInstance | null)[] => {
   const parts: PartInstance[] = []
   for (let i = 0; i < RULES.shop.parts; i++) {
+    const taken = [...installed, ...parts.map((p) => p.defId)]
+    const offerable = PARTS.filter((p) => !taken.includes(p.id) && (!p.unlock || unlocked(p.id)))
+    if (!offerable.length) break
     const legendaries = parts.filter((p) => PART[p.defId].rarity === 'legendary').length
-    parts.push(rollPart(weekend, unlocked, rng, legendaries >= RULES.shop.maxLegendary ? ['legendary'] : []))
+    parts.push(rollPart(weekend, offerable, rng, legendaries >= RULES.shop.maxLegendary ? ['legendary'] : []))
   }
-  return parts
+  // Every part already on the car or in the shop: the rest of the shelf stays empty.
+  return Array.from({ length: RULES.shop.parts }, (_, i) => parts[i] ?? null)
 }
 
-export const rollShop = (weekend: number, crew: string[], unlocked: (id: string) => boolean, reroll: number, rng: Rng): Shop => {
-  const free = CREWS.filter((c) => !crew.includes(c.id))
+/** A shop for the car as it is: its crew and installed parts are not offered again. */
+export const rollShop = (weekend: number, car: { crew: string[]; parts: PartInstance[] }, unlocked: (id: string) => boolean, reroll: number, rng: Rng): Shop => {
+  const free = CREWS.filter((c) => !car.crew.includes(c.id))
   return {
-    parts: rollParts(weekend, unlocked, rng),
+    parts: rollParts(weekend, car.parts.map((p) => p.defId), unlocked, rng),
     crew: free.length ? pick(free, rng).id : null,
     cards: Array.from({ length: RULES.shop.cards }, () => {
       const id = pick(CARDS, rng).id

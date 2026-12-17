@@ -14,6 +14,6 @@ export const advance = (run: Run): Run => {
   const weekend = nextWeekend ? run.weekend + 1 : run.weekend
   const sessionIdx = nextWeekend ? 0 : run.sessionIdx + 1
   // Seeded, so working this out twice (the autosave, then Continue) gives the same shop.
-  const shop = rollShop(weekend, run.crew, K.isUnlocked, RULES.rerollCost, seeded(run.seed, 'shop', weekend, sessionIdx))
+  const shop = rollShop(weekend, run, K.isUnlocked, RULES.rerollCost, seeded(run.seed, 'shop', weekend, sessionIdx))
   return { ...run, weekend, sessionIdx, stage: 'overview', summary: null, shop }
 }

@@ -1,3 +1,4 @@
+import { PART } from '../defs/part'
 import { PARTS } from '../defs/parts'
 import { type Weather } from '../defs/weather-type'
 import { type Profile } from '../career/profile'
@@ -14,12 +15,12 @@ export const checkUnlocks = (run: Run, profile: Profile, ctx?: { brokeDown: bool
     got.push(id)
   }
   const n: Record<string, number> = {}
-  for (const p of run.parts) n[p.defId] = (n[p.defId] ?? 0) + 1
-  const copies = Math.max(0, ...Object.values(n))
+  for (const p of run.parts) n[PART[p.defId].category] = (n[PART[p.defId].category] ?? 0) + 1
+  const ofOneCategory = Math.max(0, ...Object.values(n))
   for (const p of PARTS) {
     const u = p.unlock
     if (!u) continue
-    const met = u.kind === 'copies' ? copies >= u.count
+    const met = u.kind === 'category' ? ofOneCategory >= u.count
       : u.kind === 'money' ? run.money >= u.amount
       : u.kind === 'breakdown' ? !!ctx?.brokeDown
       : !!ctx && ctx.pos === 0 && ctx.weather.includes(u.weather)

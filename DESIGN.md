@@ -86,7 +86,7 @@ All content is JSON in `src/content/` and contains no code. The engine reads eve
 | `coach.json` | Gus's lines and when he says them |
 | `music.json` | Background tracks and the scenes they play in; files live in `public/music/` as AAC |
 
-A trait is `{ effect, when?, per?, cap? }` (`src/game/defs/trait.ts`). `effect.kind` is one of `stat`, `mult`, `xmult`, `money`, `wear`, `weatherproof`, `amp`. `when` can test `weather`, `lap`, `pos`, `state`, `bay`, `after`, `section` and `match`. `per` scales the effect by a count (`engine`, `part`, `defect`, `dupe`, `money5`, `before`, `after`, `streak`).
+A trait is `{ effect, when?, per?, cap? }` (`src/game/defs/trait.ts`). `effect.kind` is one of `stat`, `mult`, `xmult`, `money`, `wear`, `weatherproof`, `amp`. `when` can test `weather`, `lap`, `pos`, `state`, `bay`, `after`, `section` and `match`. `per` scales the effect by a count (`engine`, `part`, `kind` for parts of its own category, `defect`, `money5`, `before`, `after`, `streak`).
 
 A track's drawn path is smoothed through its corner points; the content check keeps separate stretches of road apart and turns wide enough that their kerbs never touch or fold.
 

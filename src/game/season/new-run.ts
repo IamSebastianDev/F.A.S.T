@@ -14,7 +14,7 @@ export const newRun = (seed: number, car: CarLook): Run => {
   const alive = RIVALS.map((d) => d.id)
   return {
     weekend: 1, sessionIdx: 0, stage: 'overview', money: RULES.startMoney, parts: [], crew: [], deck: [...STARTER_DECK],
-    alive, schedule: buildSchedule(seeded(seed, 'schedule')), shop: rollShop(1, [], K.isUnlocked, RULES.rerollCost, seeded(seed, 'shop', 1, 0)),
+    alive, schedule: buildSchedule(seeded(seed, 'schedule')), shop: rollShop(1, { crew: [], parts: [] }, K.isUnlocked, RULES.rerollCost, seeded(seed, 'shop', 1, 0)),
     lastOrder: [...alive].reverse().concat(PLAYER_ID), refPace: RULES.startPace, summary: null, seed, car,
   }
 }

@@ -24,7 +24,7 @@ export const startLadder = (run: Run): Run => {
     stage: 'overview',
     summary: null,
     schedule: [...run.schedule, ...ladderSchedule(run.schedule.map((w) => w.trackId), rng)],
-    shop: rollShop(weekend, run.crew, K.isUnlocked, RULES.rerollCost, seeded(run.seed, 'shop', weekend, 0)),
+    shop: rollShop(weekend, run, K.isUnlocked, RULES.rerollCost, seeded(run.seed, 'shop', weekend, 0)),
     ...roundStart(legends[0]),
   }
 }
