@@ -1,7 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window. The game uses no native APIs.",
-  "windows": ["main"],
-  "permissions": ["core:default"]
+  "description": "The main window. The game sets its own size and fullscreen; nothing else native is used.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-set-size",
+    "core:window:allow-center",
+    "core:window:allow-current-monitor"
+  ]
 }

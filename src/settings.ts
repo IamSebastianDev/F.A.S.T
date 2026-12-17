@@ -1,6 +1,8 @@
 import { grain } from '@grainular/grains'
 import { setMusicLevel } from './fx/music'
 import { sfx } from './fx/sfx'
+import { type Resolution } from './platform/constants'
+import { applyDisplay, type DisplayMode } from './platform/display'
 
 export interface Settings {
   /** Sound effects, 0–10. */
@@ -15,6 +17,12 @@ export interface Settings {
   hints: boolean
   /** Lap playback speed. */
   speed: number
+  /** Desktop app: a window, or the whole screen. */
+  display: DisplayMode
+  /** Desktop app: what the game is drawn at in fullscreen. A windowed window is simply resized. */
+  resolution: Resolution
+  /** `sharp` scales the game in steps that keep pixels crisp; `fill` uses every pixel of the window. */
+  scaling: 'sharp' | 'fill'
 }
 
 const KEY = 'fast.settings.v1'
@@ -27,6 +35,9 @@ function load(): Settings {
     shake: true,
     reduceMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     plainFont: false,
+    display: 'windowed',
+    resolution: 'native',
+    scaling: 'sharp',
     hints: true,
     speed: Number(localStorage.getItem('fast.speed')) || 1,
   }
@@ -49,4 +60,5 @@ export function setSetting<K extends keyof Settings>(k: K, v: Settings[K]) {
   settings.set(next)
   apply(next)
   try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* private mode */ }
+  if (k === 'display') void applyDisplay(next.display)
 }

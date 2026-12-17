@@ -14,10 +14,13 @@ import './tiles/sec-badge.css'
 import './strategy/pile.css'
 import { App } from './app.nord'
 import { startMusic } from './fx/music'
+import { applyDisplay } from './platform/display'
+import { settings } from './settings'
 import { setRumble } from './fx/sfx'
 import { rumble } from './input/gamepad'
 
 setRumble(rumble)
 startMusic()
+void applyDisplay(settings().display, true)
 
 mount(App, { to: document.querySelector('#root') })

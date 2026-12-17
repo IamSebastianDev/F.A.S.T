@@ -20,11 +20,12 @@
 
 /*
  * The backdrop: a dark, translucent screen with scanlines and a fine dither, so it is obvious the game
- * behind is paused, while it stays readable.
+ * behind is paused, while it stays readable. It reaches far past the stage, so the whole window is
+ * covered whatever the stage's size and place.
  */
 .dialog-backdrop {
   position: absolute;
-  inset: 0;
+  inset: -100vmax;
   z-index: calc(70 + var(--depth, 0) * 3);
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 4px),

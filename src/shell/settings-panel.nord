@@ -1,17 +1,22 @@
-import { html, on } from '@grainular/nord'
+import { grain } from '@grainular/grains'
+import { html, mounted, on } from '@grainular/nord'
 import { sfx } from '../fx/sfx'
+import { type Resolution } from '../platform/constants'
+import { DESKTOP, resolutionsFor, screenInfo, toggleBrowserFullscreen, type Screen } from '../platform/display'
 import { setSetting, settings, type Settings } from '../settings'
 import { settingsOpen } from '../state/overlays'
 import { Button } from '../ui/button.nord'
 import { type Content } from '../ui/content'
 import { Dialog } from '../ui/dialog.nord'
 import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { Tabs } from '../ui/tabs.nord'
 import './settings-panel.css'
 
-const SPEEDS = [1, 2, 4]
 const VOLUME_STEPS = 10
 
 type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
+type Level = 'volume' | 'music'
 
 type RowProps = { name: string; note?: string; children?: Content }
 const Row = ({ name, note = '', children = '' }: RowProps) => html`
@@ -19,44 +24,108 @@ const Row = ({ name, note = '', children = '' }: RowProps) => html`
 `
 
 type ToggleProps = { flag: Flag }
+/** On or off. */
 const Toggle = ({ flag }: ToggleProps) => html`
   <Button size="sm" sound=${sfx.select} state=${pick(settings, (s) => (s[flag] ? 'switch on' : 'switch'))} onClick=${() => setSetting(flag, !settings()[flag])}>
     ${pick(settings, (s) => (s[flag] ? 'ON' : 'OFF'))}
   </Button>
 `
 
-const setVolume = (v: number) => setSetting('volume', Math.max(0, Math.min(VOLUME_STEPS, v)))
+type ChoiceProps<K extends keyof Settings> = { setting: K; options: { value: Settings[K]; label: string }[] }
+/** One of a few values, as a row of switches. */
+const Choice = <K extends keyof Settings>({ setting, options }: ChoiceProps<K>) => html`
+  ${options.map(({ value, label }) => html`
+    <Button size="sm" sound=${sfx.select} state=${pick(settings, (s) => (s[setting] === value ? 'switch on' : 'switch'))} onClick=${() => setSetting(setting, value)}>${label}</Button>
+  `)}
+`
 
-const toggleFullscreen = () => {
-  if (document.fullscreenElement) return void document.exitFullscreen()
-  void document.documentElement.requestFullscreen?.().catch(() => {})
+const setLevel = (key: Level, v: number) => setSetting(key, Math.max(0, Math.min(VOLUME_STEPS, v)))
+
+type LevelProps = { level: Level }
+/** A 0–10 level as ten pips, with − and + either side. */
+const LevelControl = ({ level }: LevelProps) => {
+  const pips = Array.from({ length: VOLUME_STEPS }, (_, i) => html`
+    <i class="${pick(settings, (s) => (i < s[level] ? 'on' : ''))}" ${on('click', () => { setLevel(level, i + 1); sfx.buy() })}></i>
+  `)
+  return html`
+    <Button size="sm" sound=${sfx.buy} onClick=${() => setLevel(level, settings()[level] - 1)}>−</Button>
+    <div class="vol">${pips}</div>
+    <Button size="sm" sound=${sfx.buy} onClick=${() => setLevel(level, settings()[level] + 1)}>+</Button>
+  `
+}
+
+const resLabel = (res: string) => res.replace('x', '×')
+
+/** Window mode, and in fullscreen the resolution. A window has no size setting: drag its edges. */
+const WindowRows = () => {
+  if (!DESKTOP) return html`<Row name="Fullscreen"><Button size="sm" onClick=${toggleBrowserFullscreen}>TOGGLE</Button></Row>`
+
+  // The resolutions depend on the screen, which has to be asked first.
+  const screen = grain<Screen | null>(null)
+  const ask = mounted(() => {
+    void screenInfo().then((s) => screen.set(s))
+    return () => {}
+  })
+  const fullscreen = pick(settings, (s) => s.display === 'fullscreen')
+  const options = (s: Screen) => [
+    ...resolutionsFor(s).map((res) => ({ value: res as Resolution, label: resLabel(res) })),
+    { value: 'native' as Resolution, label: `NATIVE ${s.width}×${s.height}` },
+  ]
+
+  return html`
+    <div class="set-group" ${ask}>
+      <Row name="Window" note="F11 or Ctrl+Cmd+F switches. Drag a window's edges to resize it">
+        <Choice setting="display" options=${[{ value: 'windowed', label: 'WINDOWED' }, { value: 'fullscreen', label: 'FULLSCREEN' }]} />
+      </Row>
+      ${region(fullscreen, (on) =>
+        on
+          ? html`<Row name="Resolution" note="Lower draws the game smaller, centred">${region(screen, (s) => (s ? html`<Choice setting="resolution" options=${options(s)} />` : html``))}</Row>`
+          : html``,
+      )}
+    </div>
+  `
+}
+
+const TABS = [
+  { id: 'audio', label: 'AUDIO' },
+  { id: 'display', label: 'DISPLAY' },
+  { id: 'game', label: 'GAME' },
+]
+
+const PAGES: Record<string, () => Content> = {
+  audio: () => html`
+    <Row name="Sound"><LevelControl level="volume" /></Row>
+    <Row name="Music" note="Neon Horizons and Neon Speedster"><LevelControl level="music" /></Row>
+    <Row name="Haptics" note="Vibration on phones, tablets and controllers"><Toggle flag="haptics" /></Row>
+  `,
+  display: () => html`
+    <WindowRows />
+    <Row name="Scaling" note="Sharp keeps pixels crisp; fill uses the whole window">
+      <Choice setting="scaling" options=${[{ value: 'sharp', label: 'SHARP' }, { value: 'fill', label: 'FILL' }]} />
+    </Row>
+    <Row name="Screen shake"><Toggle flag="shake" /></Row>
+    <Row name="Reduce motion" note="Turns off animations and shake"><Toggle flag="reduceMotion" /></Row>
+    <Row name="Plain text font" note="A regular font for small text"><Toggle flag="plainFont" /></Row>
+  `,
+  game: () => html`
+    <Row name="Lap speed"><Choice setting="speed" options=${[1, 2, 4].map((v) => ({ value: v, label: `${v}×` }))} /></Row>
+    <Row name="Crew chief hints" note="Gus explains each thing once per career"><Toggle flag="hints" /></Row>
+  `,
 }
 
 export const SettingsPanel = () => {
   const close = () => settingsOpen.set(false)
-  const pips = Array.from({ length: VOLUME_STEPS }, (_, i) => html`
-    <i class="${pick(settings, (s) => (i < s.volume ? 'on' : ''))}" ${on('click', () => { setVolume(i + 1); sfx.buy() })}></i>
-  `)
-  const speeds = SPEEDS.map((v) => html`
-    <Button size="sm" sound=${sfx.select} state=${pick(settings, (s) => (s.speed === v ? 'switch on' : 'switch'))} onClick=${() => setSetting('speed', v)}>${v}×</Button>
-  `)
+  const tab = grain('audio')
 
   return html`
     <Dialog onClose=${close}>
       <div class="panel settings">
-        <div class="sheet-head"><span class="sheet-title">SETTINGS</span><Button size="sm" onClick=${close}>DONE</Button></div>
-        <Row name="Volume">
-          <Button size="sm" sound=${sfx.buy} onClick=${() => setVolume(settings().volume - 1)}>−</Button>
-          <div class="vol">${pips}</div>
-          <Button size="sm" sound=${sfx.buy} onClick=${() => setVolume(settings().volume + 1)}>+</Button>
-        </Row>
-        <Row name="Lap speed">${speeds}</Row>
-        <Row name="Haptics" note="Vibration on phones and tablets"><Toggle flag="haptics" /></Row>
-        <Row name="Screen shake"><Toggle flag="shake" /></Row>
-        <Row name="Reduce motion" note="Turns off animations and shake"><Toggle flag="reduceMotion" /></Row>
-        <Row name="Plain text font" note="Use a regular font for small text"><Toggle flag="plainFont" /></Row>
-        <Row name="Crew chief hints" note="Gus explains each thing once per career"><Toggle flag="hints" /></Row>
-        <Row name="Fullscreen"><Button size="sm" onClick=${toggleFullscreen}>TOGGLE</Button></Row>
+        <div class="sheet-head">
+          <span class="sheet-title">SETTINGS</span>
+          <Tabs tabs=${TABS} active=${tab} />
+          <Button size="sm" onClick=${close}>DONE</Button>
+        </div>
+        <div class="set-page">${region(tab, (id) => html`${PAGES[id]()}`)}</div>
       </div>
     </Dialog>
   `

@@ -17,7 +17,8 @@
     "@fontsource/jersey-10": "^5.3.1",
     "@fontsource/jersey-15": "^5.3.1",
     "@grainular/grains": "^2.6.0",
-    "@grainular/nord": "^2.6.0"
+    "@grainular/nord": "^2.6.0",
+    "@tauri-apps/api": "2.13.0"
   },
   "devDependencies": {
     "@grainular/preprocessor": "0.1.0",

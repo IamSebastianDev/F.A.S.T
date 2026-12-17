@@ -1,3 +1,4 @@
+import { toggleFullscreen } from '../shell/toggle-fullscreen'
 import { ARROW_KEYS } from './constants'
 import { clearCursor, cursorTarget, moveCursor, pressCursor, setCursorRoot } from './cursor'
 import { padMode, startGamepads } from './gamepad'
@@ -13,6 +14,10 @@ export const initInput = (stage: HTMLElement) => {
 
   const key = (e: KeyboardEvent) => {
     if (e.code === 'Escape') return pause()
+    if (e.code === 'F11' || (e.code === 'KeyF' && e.ctrlKey && e.metaKey)) {
+      e.preventDefault()
+      return toggleFullscreen()
+    }
     const dir = ARROW_KEYS[e.code as keyof typeof ARROW_KEYS]
     if (dir) {
       e.preventDefault()
