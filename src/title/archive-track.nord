@@ -1,0 +1,29 @@
+import { html } from '@grainular/nord'
+import { SECTION } from '../game/defs/sections'
+import { STAT_NAME } from '../game/defs/stats'
+import { type TrackDef } from '../game/defs/tracks'
+import { SecBadge } from '../tiles/sec-badge.nord'
+import { WxChip } from '../tiles/wx-chip.nord'
+import { TrackView } from '../track/circuit/track-view.nord'
+import './archive-track.css'
+
+export type ArchiveTrackProps = { track: TrackDef; found: boolean }
+
+/** A circuit in the archive: its map, the sections of a lap and the usual weather, or face down until raced. */
+export const ArchiveTrack = ({ track, found }: ArchiveTrackProps) => {
+  if (!found) return html`<div class="arch-track hidden"><b>?</b><small>Not raced yet.</small></div>`
+
+  const colours = () => ({ colors: track.sections.map((sec) => SECTION[sec].color), now: -1 })
+  const sections = track.sections.map(
+    (sec) => html`<div class="at-sec" style="--s:${SECTION[sec].color}"><SecBadge sec=${sec} size=${22} /><span>${STAT_NAME[SECTION[sec].stat]}</span></div>`,
+  )
+
+  return html`
+    <div class="arch-track">
+      <div class="at-head"><b>${track.name}</b><span>${track.laps} LAPS</span></div>
+      <div class="at-map"><TrackView track=${track} cars=${() => []} weather=${() => track.weather[0]} sections=${colours} /></div>
+      <div class="at-secs">${sections}</div>
+      <div class="at-wx"><span>Weather</span>${track.weather.map((weather, i) => html`<WxChip weather=${weather} lap=${i + 1} />`)}</div>
+    </div>
+  `
+}

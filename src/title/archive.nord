@@ -6,6 +6,7 @@ import { RARITY_COLOR, STARTER_DECK } from '../game/constants'
 import { CARDS } from '../game/defs/cards'
 import { CREWS } from '../game/defs/crew'
 import { PARTS, type PartDef } from '../game/defs/parts'
+import { TRACKS } from '../game/defs/tracks'
 import { archiveOpen } from '../state/overlays'
 import { CardTile } from '../tiles/card-tile.nord'
 import { CrewTile } from '../tiles/crew-tile.nord'
@@ -17,6 +18,7 @@ import { type Content } from '../ui/content'
 import { Dialog } from '../ui/dialog.nord'
 import { region } from '../ui/region'
 import { Tabs } from '../ui/tabs.nord'
+import { ArchiveTrack } from './archive-track.nord'
 import { TRAIT_TOTAL } from './career-text'
 import './archive.css'
 
@@ -30,6 +32,7 @@ const isLocked = (part: PartDef) => !!part.unlock && !K.isUnlocked(part.id)
 const partSeen = (part: PartDef) => part.rarity === 'common' || K.hasSeen(part.id)
 const cardSeen = (id: string) => STARTER_DECK.includes(id) || K.hasSeen(`card:${id}`)
 const crewSeen = (id: string) => K.hasSeen(`crew:${id}`)
+const trackSeen = (id: string) => K.hasSeen(`track:${id}`)
 
 /** What the career knows about a part's traits. Archive tiles stand for the part itself, not one in a car. */
 const known = (ref: TraitRef) => ref.trait !== 'defect' && K.knows(ref.uid.slice(UID.length), ref.trait)
@@ -61,7 +64,7 @@ const crewTile = (id: string) =>
     ? html`<CrewTile id=${id} subject=${{ kind: 'crew', id, owned: true }} onTap=${noTap} />`
     : html`<HiddenTile subject=${{ kind: 'hidden', id: `crew:${id}`, title: 'Unknown crew', text: NOT_SEEN }} onTap=${noTap} />`
 
-/** Every part, card and crew member in the game, and what this career has found of them. Hover one for detail. */
+/** Every part, card, crew member and circuit in the game, and what this career has found of them. Hover one for detail. */
 export const Archive = () => {
   const close = () => archiveOpen.set(false)
   const tab = grain('parts')
@@ -71,16 +74,19 @@ export const Archive = () => {
   const traitsKnown = PARTS.reduce((n, p) => n + p.traits.filter((_, i) => K.knows(p.id, i)).length, 0)
   const cardsFound = CARDS.filter((c) => cardSeen(c.id)).length
   const crewFound = CREWS.filter((c) => crewSeen(c.id)).length
+  const tracksFound = TRACKS.filter((t) => trackSeen(t.id)).length
 
   const tabs = [
     { id: 'parts', label: `PARTS ${partsFound}/${PARTS.length}` },
     { id: 'cards', label: `CARDS ${cardsFound}/${CARDS.length}` },
     { id: 'crew', label: `CREW ${crewFound}/${CREWS.length}` },
+    { id: 'tracks', label: `TRACKS ${tracksFound}/${TRACKS.length}` },
   ]
   const GRID: Record<string, () => Content> = {
     parts: () => parts.map(partTile),
     cards: () => CARDS.map((c) => cardTile(c.id)),
     crew: () => CREWS.map((c) => crewTile(c.id)),
+    tracks: () => TRACKS.map((t) => html`<ArchiveTrack track=${t} found=${trackSeen(t.id)} />`),
   }
 
   return html`
@@ -92,7 +98,7 @@ export const Archive = () => {
           <span class="label">${traitsKnown}/${TRAIT_TOTAL} traits</span>
           <Button size="sm" onClick=${close}>CLOSE</Button>
         </div>
-        ${region(tab, (id) => html`<div class="arch-grid">${GRID[id]()}</div>`)}
+        ${region(tab, (id) => html`<div class="arch-grid ${id === 'tracks' ? 'arch-tracks' : ''}">${GRID[id]()}</div>`)}
         <Tooltip known=${grain(known)} />
       </div>
     </Dialog>

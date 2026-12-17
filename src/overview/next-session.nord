@@ -1,4 +1,5 @@
-import { html } from '@grainular/nord'
+import { html, mounted } from '@grainular/nord'
+import { K } from '../game/career/profile'
 import { SESSIONS } from '../game/constants'
 import { SECTION } from '../game/defs/sections'
 import { STAT_NAME } from '../game/defs/stats'
@@ -15,6 +16,11 @@ export const NextSession = ({ run }: NextSessionProps) => {
   const kind = kindOf(run)
   const track = trackOf(run)
   const colours = () => ({ colors: track.sections.map((sec) => SECTION[sec].color), now: -1 })
+  // Seeing a weekend's circuit here puts it in the archive.
+  const discover = mounted(() => {
+    K.see(`track:${track.id}`)
+    return () => {}
+  })
 
   const sections = track.sections.map((sec) => html`
     <div class="ov-sec" style="--s:${SECTION[sec].color}">
@@ -30,7 +36,7 @@ export const NextSession = ({ run }: NextSessionProps) => {
   `)
 
   return html`
-    <section class="panel ov-next">
+    <section class="panel ov-next" ${discover}>
       <div class="sheet-head">
         <span class="sheet-title"><em>${kind}</em> ${track.name}</span>
         ${kind === 'RACE' ? html`<span class="ov-out">LAST IS OUT</span>` : ''}

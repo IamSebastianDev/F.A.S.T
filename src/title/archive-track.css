@@ -1,0 +1,90 @@
+/* Circuits get wide cards, two to a row. */
+.arch-grid.arch-tracks {
+  grid-template-columns: repeat(auto-fill, 540px);
+}
+
+.arch-track {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  height: 330px;
+  background: var(--panel-2);
+  border: 2px solid var(--line-2);
+  box-shadow: var(--raised);
+}
+
+.at-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.at-head b {
+  font-size: 26px;
+  letter-spacing: 1px;
+}
+
+.at-head span,
+.at-wx span {
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--mute);
+}
+
+.at-map {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: var(--inset);
+  border: 2px solid var(--line);
+  box-shadow: var(--recessed);
+  overflow: hidden;
+  position: relative;
+}
+
+.at-secs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.at-sec {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  color: var(--s);
+}
+
+.at-wx {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.at-wx span {
+  margin-right: auto;
+}
+
+/* Face down: the same dither as a hidden tile. */
+.arch-track.hidden {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: none;
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, .04) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
+    var(--inset);
+}
+
+.arch-track.hidden b {
+  font-size: 96px;
+  color: var(--line-2);
+}
+
+.arch-track.hidden small {
+  font-size: 18px;
+  color: var(--mute);
+}
