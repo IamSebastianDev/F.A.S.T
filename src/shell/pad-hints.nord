@@ -1,25 +1,37 @@
 import { combined } from '@grainular/grains'
 import { html } from '@grainular/nord'
-import { hints, padSeen, type Hint } from '../input/registry'
+import { hints, padConnected, type Hint } from '../input/registry'
 import { region } from '../ui/region'
 import './pad-hints.css'
 
-const KEYBOARD: Hint[] = [
-  { btn: 'ARROWS', text: 'Move' },
-  { btn: 'ENTER', text: 'Select' },
-  { btn: 'ESC', text: 'Menu' },
-]
+/** Buttons every screen has. */
 const ALWAYS: Hint[] = [
   { btn: 'B', text: 'Back' },
   { btn: 'START', text: 'Menu' },
 ]
 
-/** The strip along the bottom that says what the buttons do on this screen. */
+/**
+ * The keyboard's version: arrows, Enter for the screen's A action and Esc for back and the menu. The other
+ * buttons have no key, so they are left out.
+ */
+const keyboard = (screen: Hint[]): Hint[] => [
+  { btn: 'ARROWS', text: 'Move' },
+  { btn: 'ENTER', text: screen.find((h) => h.btn === 'A')?.text ?? 'Select' },
+  { btn: 'ESC', text: 'Back / Menu' },
+]
+
+/** A controller button as a glyph: round face buttons in their colours, pills for bumpers and Start. */
+const button = (name: string) => html`<b class="pad-btn pad-${name.toLowerCase()}">${name}</b>`
+
+const hint = (h: Hint, pad: boolean) =>
+  html`<span>${pad ? h.btn.split(' ').map(button) : html`<b class="key">${h.btn}</b>`}${h.text}</span>`
+
+/** The strip along the bottom that says what the buttons do on this screen, for a controller if one is connected. */
 export const PadHints = () => html`
   <div class="pad-hints">
-    ${region(combined([hints, padSeen]), ([screen, pad]) => {
-      const all = pad ? [...screen, ...ALWAYS] : KEYBOARD
-      return html`${all.map((h) => html`<span><b>${h.btn}</b>${h.text}</span>`)}`
+    ${region(combined([hints, padConnected]), ([screen, pad]) => {
+      const all = pad ? [...screen, ...ALWAYS] : keyboard(screen)
+      return html`${all.map((h) => hint(h, pad))}`
     })}
   </div>
 `

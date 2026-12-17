@@ -2,7 +2,7 @@
 import { BUTTONS, REPEAT_DELAY_MS, REPEAT_MS, STICK_THRESHOLD } from './constants'
 import { moveCursor, pressCursor, syncCursor } from './cursor'
 import { back, pause } from './pause'
-import { padSeen, usingPad, type Dir, type PadBtn } from './registry'
+import { padConnected, usingPad, type Dir, type PadBtn } from './registry'
 
 type Input = PadBtn | Dir | 'start'
 type Rumbler = Gamepad & { vibrationActuator?: { playEffect?: (type: string, params: object) => Promise<unknown> } }
@@ -19,14 +19,16 @@ export const rumble = (ms: number, strength = 0.6) => {
   void pad?.vibrationActuator?.playEffect?.('dual-rumble', effect)?.catch(() => {})
 }
 
+/** Screens leave room at the bottom for the hint strip while it shows. */
+const syncPadClass = () => document.documentElement.classList.toggle('pad', usingPad() || padConnected())
+
 export const padMode = (on: boolean) => {
   usingPad.set(on)
-  document.documentElement.classList.toggle('pad', on)
+  syncPadClass()
 }
 
 const fire = (input: Input) => {
   padMode(true)
-  padSeen.set(true)
   if (input === 'start') return pause()
   if (input === 'b') return void back()
   if (DIRS.includes(input)) return moveCursor(input as Dir)
@@ -36,8 +38,10 @@ const fire = (input: Input) => {
 /** Everything held down on any controller right now. */
 const read = (): Set<Input> => {
   const down = new Set<Input>()
+  let present = false
   for (const pad of navigator.getGamepads?.() ?? []) {
     if (!pad) continue
+    present = true
     const before = down.size
     for (const [i, name] of BUTTONS) if (pad.buttons[i]?.pressed) down.add(name)
     const [ax = 0, ay = 0] = pad.axes
@@ -45,6 +49,11 @@ const read = (): Set<Input> => {
     if (horizontal) down.add(ax < 0 ? 'left' : 'right')
     if (!horizontal && Math.abs(ay) > STICK_THRESHOLD) down.add(ay < 0 ? 'up' : 'down')
     if (down.size > before) activePad = pad.index
+  }
+  // Browsers report a controller once it has been touched; plugging one out shows here too.
+  if (padConnected() !== present) {
+    padConnected.set(present)
+    syncPadClass()
   }
   return down
 }
@@ -69,6 +78,5 @@ const poll = (now: number) => {
 }
 
 export const startGamepads = () => {
-  window.addEventListener('gamepadconnected', () => padSeen.set(true))
   requestAnimationFrame(poll)
 }

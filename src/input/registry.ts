@@ -13,8 +13,8 @@ export type Hint = { btn: string; text: string }
 export const subjects = new WeakMap<Element, Subject>()
 /** True while the cursor is driven by a controller or the arrow keys. */
 export const usingPad = grain(false)
-/** True once a controller has been used; switches hints from keys to buttons. */
-export const padSeen = grain(false)
+/** True while a controller is connected: the hints show its buttons instead of the keyboard's. */
+export const padConnected = grain(false)
 export const hints = grain<Hint[]>([])
 
 let handler: PadHandler | null = null
