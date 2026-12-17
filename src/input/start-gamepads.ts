@@ -3,6 +3,7 @@ import { PAD } from './pad'
 import { moveCursor } from './move-cursor'
 import { pressCursor } from './press-cursor'
 import { syncCursor } from './sync-cursor'
+import { unlockMusic } from '../fx/unlock-music'
 import { back } from './back'
 import { detectPadType } from './detect-pad-type'
 import { padType } from './pad-type'
@@ -25,6 +26,8 @@ const held = new Map<Input, number>()
 
 const fire = (input: Input) => {
   padMode(true)
+  // A controller button counts as the player doing something, for the music that waits for that.
+  unlockMusic()
   if (input === 'start') return pause()
   if (input === 'b') return void (back() || screenBack())
   if (DIRS.includes(input)) return moveCursor(input as Dir)

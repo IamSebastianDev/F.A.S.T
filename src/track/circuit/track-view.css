@@ -10,7 +10,7 @@ canvas.track {
 }
 
 .ov-track canvas.track,
-.at-map canvas.track,
+.at-map img.track,
 .frame .race-stage .track-frame canvas.track {
   position: absolute;
   inset: 0;

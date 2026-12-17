@@ -9,7 +9,7 @@ type ArchiveLegendProps = { legend: LegendDef; met: boolean }
 export const ArchiveLegend = ({ legend, met }: ArchiveLegendProps) =>
   met
     ? html`
-        <div class="arch-legend" style="--c:${legend.color}">
+        <div class="arch-legend" data-nav-item style="--c:${legend.color}">
           <i>${sprite('helmet', 56, legend.color)}</i>
           <div>
             <b>${legend.name}</b>
@@ -18,4 +18,4 @@ export const ArchiveLegend = ({ legend, met }: ArchiveLegendProps) =>
           </div>
         </div>
       `
-    : html`<div class="arch-legend unmet"><i><b>?</b></i><div><b>Unknown legend</b><small>Win a season to meet the legends.</small></div></div>`
+    : html`<div class="arch-legend unmet" data-nav-item><i><b>?</b></i><div><b>Unknown legend</b><small>Win a season to meet the legends.</small></div></div>`

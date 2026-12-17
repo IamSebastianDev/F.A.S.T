@@ -9,7 +9,7 @@ type ArchiveAwardProps = { award: AchievementDef; earned: number | undefined }
 export const ArchiveAward = ({ award, earned }: ArchiveAwardProps) => {
   const secret = award.hidden && earned == null
   return html`
-    <div class="arch-award ${earned != null ? 'earned' : ''}">
+    <div class="arch-award ${earned != null ? 'earned' : ''}" data-nav-item>
       <i>${secret ? html`<b>?</b>` : sprite('trophy', 36)}</i>
       <div>
         <b>${secret ? 'Hidden' : award.name}</b>

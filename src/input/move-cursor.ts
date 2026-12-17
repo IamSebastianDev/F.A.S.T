@@ -30,27 +30,33 @@ export const moveCursor = (dir: Dir) => {
   const [x, y] = center(origin)
 
   // Prefer what lies inside a 45° cone; otherwise take the closest thing on that side.
-  let best: HTMLElement | null = null
-  let score = Infinity
-  let loose: HTMLElement | null = null
-  let looseScore = Infinity
-  for (const el of list) {
-    // A button inside the focused card (DELETE on a save) is only reached by going up.
-    if (el === from || (from && dir !== 'up' && from.contains(el))) continue
-    const [cx, cy] = center(el.getBoundingClientRect())
-    const { along, across } = AXIS[dir](cx - x, cy - y)
-    if (along < 4) continue
-    if (across <= along && along + across * 2 < score) {
-      score = along + across * 2
-      best = el
+  const pick = (candidates: HTMLElement[]) => {
+    let best: HTMLElement | null = null
+    let score = Infinity
+    let loose: HTMLElement | null = null
+    let looseScore = Infinity
+    for (const el of candidates) {
+      // A button inside the focused card (DELETE on a save) is only reached by going up.
+      if (el === from || (from && dir !== 'up' && from.contains(el))) continue
+      const [cx, cy] = center(el.getBoundingClientRect())
+      const { along, across } = AXIS[dir](cx - x, cy - y)
+      if (along < 4) continue
+      if (across <= along && along + across * 2 < score) {
+        score = along + across * 2
+        best = el
+      }
+      if (across > along && across <= along * 3 && along + across * 3 < looseScore) {
+        looseScore = along + across * 3
+        loose = el
+      }
     }
-    if (across > along && across <= along * 3 && along + across * 3 < looseScore) {
-      looseScore = along + across * 3
-      loose = el
-    }
+    return best ?? loose
   }
 
-  const target = best ?? loose
+  // In a scrolling list the cursor stays in it while it has items that way, even scrolled out of view (they
+  // scroll in on focus); things outside the list, though closer on screen, come after its end.
+  const inList = from?.closest<HTMLElement>('[data-nav-scroll]')
+  const target = (inList && pick(list.filter((el) => inList.contains(el)))) || pick(list)
   if (target) {
     focus(target)
     return

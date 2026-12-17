@@ -1,6 +1,6 @@
 // Background music. Each track in content/music.json plays in certain scenes (menu, garage, race);
 // when the scene changes to one with a different track, the music crossfades to it.
-// Browsers only play sound after the player has done something, so it starts on the first click or key.
+// It starts straight away where allowed (the desktop app), otherwise on the first click, key or controller button.
 import { type Scene } from './scene'
 import { type Track } from './track'
 

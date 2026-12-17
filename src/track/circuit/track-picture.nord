@@ -1,0 +1,44 @@
+import { html, mounted } from '@grainular/nord'
+import { type TrackDef } from '../../game/defs/track-def'
+import { type Weather } from '../../game/defs/weather-type'
+import { ART } from './art'
+import { type Brush } from './brush'
+import { buildPath } from './build-path'
+import { paintRoad } from './paint-road'
+import { type SectionColours } from './section-colours'
+import './track-view.css'
+
+type TrackPictureProps = {
+  track: TrackDef
+  weather: Weather
+  /** Colours each stretch of the circuit by section. */
+  sections?: SectionColours
+}
+
+/**
+ * A still picture of a circuit, with no cars: drawn once, at the screen's own resolution, and shown as an image.
+ * For lists that scroll, where a live canvas per item would be redrawn every frame (and WebKit leaves parts of a
+ * scrolling list unpainted around them).
+ */
+export const TrackPicture = ({ track, weather, sections }: TrackPictureProps) => {
+  const draw = mounted<HTMLImageElement>((img) => {
+    // Sized once laid out: the picture fills its frame, limited by whichever side is shorter for its shape.
+    const frame = requestAnimationFrame(() => {
+      const box = img.getBoundingClientRect()
+      const width = Math.max(ART.W, Math.round(Math.min(box.width, (box.height * ART.W) / ART.H) * devicePixelRatio))
+      const height = Math.round((width * ART.H) / ART.W)
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const g = canvas.getContext('2d')!
+      g.imageSmoothingEnabled = false
+      const scale = width / ART.W
+      const brush: Brush = { g, width, height, scale, unit: Math.max(1, Math.round(scale)), px: (v) => Math.round(v * scale), time: 0 }
+      paintRoad(brush, buildPath(track.path), weather, sections)
+      img.src = canvas.toDataURL()
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
+  return html`<img class="track" alt="" ${draw} />`
+}
