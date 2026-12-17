@@ -11,6 +11,7 @@ import { carOf, kindOf, trackOf, weatherOf, type Run, type SessionResult } from 
 import { aiChoose } from '../game/session/ai-choose'
 import { drawHand, shuffle } from '../game/session/hand'
 import { resolveSection, type SectionResult } from '../game/session/resolve-section'
+import { seeded } from '../game/session/rng'
 import { createSession, isOver, orderOf, sectionsDone } from '../game/session/session'
 import { buzz, sfx } from '../fx/sfx'
 import { settings } from '../settings'
@@ -57,6 +58,9 @@ const SOUND: Record<Step['tone'], (i: number) => void> = {
   info: () => sfx.info(),
 }
 
+/** How far before the section line your car waits while you choose, as a fraction of a lap. */
+const WAIT_BEFORE_LINE = 0.008
+
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(Math.round(n * 100) / 100)}`
 const times = (n: number) => `×${Math.round(n * 100) / 100}`
 
@@ -70,16 +74,21 @@ export const createRace = (start: Run) => {
   const holds = createHolds()
 
   let alive = true
-  let pile = shuffle(start.deck)
+  // Separate streams, so the cards you draw do not depend on what you or the rivals played before.
+  const seed = [start.seed, start.weekend, start.sessionIdx] as const
+  const deckRng = seeded(...seed, 'deck')
+  const pickRng = seeded(...seed, 'picks')
+  const paceRng = seeded(...seed, 'pace')
+  let pile = shuffle(start.deck, deckRng)
   const deal = () => {
-    const drawn = drawHand(pile, start.deck, handSize(live().crew))
+    const drawn = drawHand(pile, start.deck, handSize(live().crew), deckRng)
     pile = drawn.pile
     return drawn.hand
   }
 
   const session = grain(createSession(kind, weather, track.sections, start.alive, start.lastOrder, start.refPace))
   /** The card each rival has picked for the section on screen. */
-  const rivals = grain(aiChoose(session()))
+  const rivals = grain(aiChoose(session(), pickRng))
   const phase = grain<Phase>('choose')
   const hand = grain<string[]>(deal())
   /** What you played on each section of the lap on screen. */
@@ -239,7 +248,7 @@ export const createRace = (start: Run) => {
       played.set(track.sections.map(() => null))
     }
     at.set({ lap: s.lap, sec: s.sec })
-    rivals.set(aiChoose(s))
+    rivals.set(aiChoose(s, pickRng))
     condition.update((c) => ({ value: c.value, wear: null }))
     phase.set('choose')
   }
@@ -248,7 +257,7 @@ export const createRace = (start: Run) => {
   const play = async (i: number) => {
     const card = hand()[i]
     if (phase() !== 'choose' || !alive || !card) return
-    const outcome = resolveSection(session(), carOf(live()), start.weekend, card, rivals())
+    const outcome = resolveSection(session(), carOf(live()), start.weekend, card, rivals(), paceRng)
 
     sfx.go()
     hand.update((h) => h.filter((_, k) => k !== i))
@@ -273,7 +282,11 @@ export const createRace = (start: Run) => {
     advance()
   }
 
-  /** Where every car is on the circuit, for the frame being drawn. */
+  /**
+   * Where every car is on the circuit, for the frame being drawn. The field is placed around you, not the
+   * leader: while you choose, your car waits just before the line of the section that is up, cars ahead
+   * of you are already into it and cars behind trail. During the count you drive the section.
+   */
   const cars = (): CarDot[] => {
     const now = session()
     const outcome = phase() === 'scoring' ? result() : null
@@ -281,10 +294,14 @@ export const createRace = (start: Run) => {
     const to = outcome ? gaps(outcome.session) : from
     const along = outcome ? progress() : 0
     const done = sectionsDone(now)
+    const behind = (id: string) => from[id] + (to[id] - from[id]) * along
+    const you = behind(PLAYER_ID)
+    // The same small gap before the line at both ends of the count, so nothing jumps when the next section comes up.
+    const line = (done + along) / perLap - WAIT_BEFORE_LINE
     return now.entrants.map((e) => ({
       id: e.id,
       color: DRIVER[e.id].color,
-      target: (done + along) / perLap - (from[e.id] + (to[e.id] - from[e.id]) * along),
+      target: line - (behind(e.id) - you),
     }))
   }
 

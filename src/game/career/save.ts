@@ -17,7 +17,7 @@ const LEGACY = 'fast.knowledge.v1'
 const validRun = (r: Run | null): Run | null => {
   try {
     if (!r || (r.stage !== 'shop' && r.stage !== 'overview')) return null
-    const ok = r.parts.every((p) => PART[p.defId]) && r.crew.every((c) => CREW[c]) && Array.isArray(r.deck) && r.deck.every((c) => CARD[c]) && Array.isArray(r.shop.cards)
+    const ok = typeof r.seed === 'number' && r.parts.every((p) => PART[p.defId]) && r.crew.every((c) => CREW[c]) && Array.isArray(r.deck) && r.deck.every((c) => CARD[c]) && Array.isArray(r.shop.cards)
       && r.schedule.every((w) => TRACK[w.trackId] && w.weather.RACE.length === TRACK[w.trackId].laps) && r.shop.parts.every((p) => !p || PART[p.defId])
     return ok ? r : null
   } catch { return null }

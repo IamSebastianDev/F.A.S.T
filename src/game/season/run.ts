@@ -7,6 +7,7 @@ import { K } from '../career/profile'
 import { type SessionKind } from '../session/session'
 import { buildSchedule, type Weekend } from './schedule'
 import { rollShop, type Shop } from './shop'
+import { newSeed } from '../session/rng'
 
 /** overview → shop → session → results → overview. */
 export type Stage = 'overview' | 'shop' | 'session' | 'results' | 'over' | 'champion'
@@ -42,6 +43,8 @@ export type Run = {
   lastOrder: string[]
   refPace: number
   summary: Summary | null
+  /** Seeds every session's card draws, rival picks and pace, so restarting a session replays the same luck. */
+  seed: number
 }
 
 /** What a finished session hands back. `totals` is each driver's summed pace, for the timing sheet. */
@@ -60,6 +63,6 @@ export const newRun = (): Run => {
   return {
     weekend: 1, sessionIdx: 0, stage: 'overview', money: RULES.startMoney, parts: [], crew: [], deck: [...STARTER_DECK],
     alive, schedule: buildSchedule(), shop: rollShop(1, [], K.isUnlocked), lastOrder: [...alive].reverse().concat(PLAYER_ID),
-    refPace: RULES.startPace, summary: null,
+    refPace: RULES.startPace, summary: null, seed: newSeed(),
   }
 }

@@ -43,7 +43,16 @@ export const buildPath = (corners: Point[]) => {
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
   }
 
-  return { pts, at }
+  /** The point at or just before a fraction of a lap, by distance. */
+  const indexAt = (lap: number) => {
+    if (lap >= 1) return pts.length
+    const d = lap * total
+    let i = 0
+    while (i + 1 < pts.length && len[i + 1] <= d) i++
+    return i
+  }
+
+  return { pts, at, indexAt }
 }
 
 export type Path = ReturnType<typeof buildPath>

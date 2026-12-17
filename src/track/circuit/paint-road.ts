@@ -39,14 +39,17 @@ const kerbs = ({ g, time }: Brush, path: Path, sections: SectionColours | undefi
     trace(g, path.pts, 0, path.pts.length)
     return
   }
-  const per = path.pts.length / sections.colors.length
+  // Sections are equal shares of the lap's distance, the same measure the cars move by.
+  const n = sections.colors.length
   sections.colors.forEach((color, k) => {
     const live = k === sections.now
     g.lineWidth = live ? LIVE_KERB_WIDTH + Math.sin(time * 6) * 1.5 : KERB_WIDTH
     g.strokeStyle = color
     g.globalAlpha = live || sections.now < 0 ? 1 : 0.6
     g.setLineDash(live ? [] : [4, 4])
-    trace(g, path.pts, Math.floor(k * per), Math.ceil((k + 1) * per))
+    const from = path.indexAt(k / n)
+    const to = path.indexAt((k + 1) / n)
+    trace(g, path.pts, from, to + (to <= from ? path.pts.length : 0) + 1)
   })
   g.globalAlpha = 1
 }
