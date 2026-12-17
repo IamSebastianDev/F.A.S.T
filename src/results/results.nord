@@ -1,62 +1,124 @@
 import { grain } from '@grainular/grains'
 import { html, mounted } from '@grainular/nord'
+import { PLAYER_ID, WEEKENDS } from '../game/constants'
 import { CREW } from '../game/defs/crew'
 import { PART } from '../game/defs/parts'
-import { type Run, type Summary } from '../game/season/run'
-import { sfx } from '../fx/sfx'
+import { trackOf, type Run, type Summary } from '../game/season/run'
+import { buzz, sfx } from '../fx/sfx'
 import { modalOpen } from '../state/overlays'
+import { shake } from '../state/shake'
+import { big } from '../ui/big'
 import { Button } from '../ui/button.nord'
 import { Dialog } from '../ui/dialog.nord'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
 import { sprite } from '../ui/sprite'
-import { Classification } from './classification.nord'
+import { Confetti } from './confetti.nord'
+import { MEDAL, onPodium } from './medal'
+import { Podium } from './podium.nord'
+import { TimingSheet } from './timing-sheet.nord'
 import './results.css'
 
-/** Pause before the first line of the payslip, then between lines. */
-const FIRST_LINE_MS = 500
+// The reveal, in milliseconds from opening: chequered flag, podium rising, the position stamped, the rest
+// of the field, then the payslip line by line and the bank counting up.
+const STAMP_AT = 1150
+const LIST_AT = 1450
+const CASH_AT = 1900
 const LINE_MS = 300
+const COUNT_MS = 600
 
-const FANFARE: Record<Summary['outcome'], (won: boolean) => void> = {
-  over: () => sfx.lose(),
-  champion: () => sfx.win(),
-  continue: (won) => sfx.total(won),
-}
+/** Beats of the reveal. Payslip lines follow from PAYSLIP on, one beat each. */
+const STAMPED = 1
+const LISTED = 2
+const PAYSLIP = 3
 
 const signed = (amount: number) => `${amount < 0 ? '−' : '+'}$${Math.abs(amount)}`
 
+/** The headline next to your position. */
+const verdict = ({ pos, eliminated, outcome }: Summary) => {
+  if (outcome === 'champion') return 'CHAMPION'
+  if (eliminated === PLAYER_ID) return 'ELIMINATED'
+  if (pos === 0) return 'WINNER'
+  return onPodium(pos) ? 'PODIUM' : 'FINISHED'
+}
+
+/** How your place compares with where you started. */
+const movement = ({ grid, pos }: Summary) => {
+  const start = grid?.indexOf(PLAYER_ID) ?? -1
+  if (start < 0) return ''
+  const gained = start - pos
+  if (gained > 0) return `▲ ${gained} from P${start + 1}`
+  if (gained < 0) return `▼ ${-gained} from P${start + 1}`
+  return `Held P${start + 1}`
+}
+
+/** The fanfare when your position lands. A win shakes the screen. */
+const fanfare = (s: Summary) => {
+  if (s.outcome === 'over') return sfx.lose()
+  if (s.outcome === 'champion' || s.pos === 0) {
+    sfx.win()
+    return shake(true)
+  }
+  sfx.total(onPodium(s.pos))
+  buzz(onPodium(s.pos) ? [30, 30, 60] : 20)
+}
+
 export type ResultsProps = { run: Run; onContinue: () => void }
 
-/** The dialog after a session: the classification, then the prize money counted out line by line. */
+/** The dialog after a session: a staged reveal of where you finished and what it paid. */
 export const Results = ({ run, onContinue }: ResultsProps) => {
   const summary = run.summary!
   const lines = summary.lines.length
-  /** How many payslip lines are showing; one past the end once the bank total is in. */
-  const shown = grain(0)
-  const done = pick(shown, (n) => n > lines)
-  let alive = true
+  const out = summary.eliminated === PLAYER_ID
+  const podium = onPodium(summary.pos) && !out
+  const last = PAYSLIP + lines + 1
 
-  const count = () => {
-    if (!alive || shown() > lines) return
-    const n = shown()
-    setTimeout(() => {
-      // A press that skipped the count has moved `shown` on; leave it there.
-      if (!alive || shown() !== n) return
-      shown.set(n + 1)
-      if (n < lines) sfx.coin(n)
-      else FANFARE[summary.outcome](summary.pos === 0)
-      count()
-    }, n === 0 ? FIRST_LINE_MS : LINE_MS)
+  const beat = grain(0)
+  const shown = pick(beat, (b) => Math.max(0, b - PAYSLIP))
+  const done = pick(beat, (b) => b >= last)
+  const bank = grain(run.money - summary.total)
+  const instant = grain(false)
+  const timers: number[] = []
+  const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
+
+  const countBank = () => {
+    const from = bank()
+    const began = performance.now()
+    const tick = (now: number) => {
+      const f = Math.min(1, (now - began) / COUNT_MS)
+      bank.set(Math.round(from + (run.money - from) * f))
+      if (f < 1 && !instant()) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
   }
 
-  /** The first press finishes the count; the next one moves on. */
+  const play = () => {
+    sfx.go()
+    at(STAMP_AT, () => {
+      beat.set(STAMPED)
+      fanfare(summary)
+    })
+    at(LIST_AT, () => beat.set(LISTED))
+    for (let i = 0; i <= lines; i++) {
+      at(CASH_AT + i * LINE_MS, () => {
+        beat.set(PAYSLIP + i + 1)
+        if (i < lines) return sfx.coin(i)
+        countBank()
+      })
+    }
+  }
+
+  /** The first press shows everything at once; the next one moves on. */
   const proceed = () => {
-    if (!done()) return shown.set(lines + 1)
-    onContinue()
+    if (done()) return onContinue()
+    timers.forEach(clearTimeout)
+    instant.set(true)
+    beat.set(last)
+    bank.set(run.money)
   }
 
   const life = mounted(() => {
-    count()
+    play()
     const key = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || modalOpen()) return
       e.preventDefault()
@@ -64,7 +126,7 @@ export const Results = ({ run, onContinue }: ResultsProps) => {
     }
     window.addEventListener('keydown', key)
     return () => {
-      alive = false
+      timers.forEach(clearTimeout)
       window.removeEventListener('keydown', key)
     }
   })
@@ -78,27 +140,42 @@ export const Results = ({ run, onContinue }: ResultsProps) => {
       : html``,
   )
 
+  const medal = podium ? MEDAL[summary.pos] : out ? 'var(--red)' : 'var(--text)'
+  const stage = pick(beat, (b) => `${b >= STAMPED ? 'stamped' : ''} ${b >= LISTED ? 'listed' : ''}`)
+
   return html`
-    <Dialog>
-      <div class="panel sheet" ${life}>
+    <Dialog layer=${podium ? html`<Confetti />` : ''}>
+      <div class="panel sheet results ${podium ? 'on-podium' : ''} ${out ? 'knocked-out' : ''} ${stage} ${pick(instant, (i) => (i ? 'instant' : ''))}" ${life}>
+        <div class="finish-flag"></div>
         <div class="sheet-head">
-          <span class="sheet-title">${summary.kind} RESULT</span>
-          <span class="sheet-pos p${summary.pos + 1}">P${summary.pos + 1}</span>
+          <div class="result-title">
+            <span class="sheet-title">${summary.kind} RESULT</span>
+            <small>${trackOf(run).name} · Weekend ${run.weekend}/${WEEKENDS}</small>
+          </div>
+          <div class="result-stamp" style="--medal:${medal}">
+            <b>P${summary.pos + 1}</b>
+            <div><span>${verdict(summary)}</span><small>${movement(summary)}</small></div>
+          </div>
         </div>
         <div class="sheet-body">
-          <Classification order=${summary.order} eliminated=${summary.eliminated} />
+          <div class="result-field">
+            <span class="plate-title">Classification</span>
+            <Podium order=${summary.order} totals=${summary.totals} />
+            <TimingSheet order=${summary.order} grid=${summary.grid} totals=${summary.totals} eliminated=${summary.eliminated} from=${3} delay=${LIST_AT} />
+          </div>
           <div class="sheet-cash">
+            <span class="plate-title">Prize money</span>
             ${summary.lines.map((line, i) => html`
               <div class="cash-row ${pick(shown, (n) => (i < n ? 'in' : ''))}">
                 <span>${line.label}</span>
                 <b class="${line.amount < 0 ? 'neg' : ''}">${signed(line.amount)}</b>
               </div>
             `)}
-            <div class="cash-total ${pick(done, (d) => (d ? 'in' : ''))}"><span>Bank</span><b>$${run.money}</b></div>
+            <div class="cash-total ${pick(done, (d) => (d ? 'in' : ''))}"><span>Bank</span><b>$${pick(bank, big)}</b><small>${signed(summary.total)} this session</small></div>
             ${notes}
           </div>
         </div>
-        <Button variant="go" size="xl" onClick=${proceed}>CONTINUE</Button>
+        <Button variant="go" size="xl" onClick=${proceed}>${pick(done, (d) => (d ? 'CONTINUE' : 'SKIP'))}</Button>
       </div>
     </Dialog>
   `

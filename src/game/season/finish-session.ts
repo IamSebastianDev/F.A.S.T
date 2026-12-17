@@ -46,6 +46,6 @@ export const finishSession = (run: Run, r: SessionResult): Run => {
     stage: 'results',
     lastOrder: r.order,
     refPace: r.avgPace || run.refPace,
-    summary: { kind, order: r.order, pos, lines, total: money - run.money, eliminated, quit, unlocked, outcome },
+    summary: { kind, order: r.order, totals: r.totals, grid: run.lastOrder.filter((id) => r.order.includes(id)), pos, lines, total: money - run.money, eliminated, quit, unlocked, outcome },
   }
 }

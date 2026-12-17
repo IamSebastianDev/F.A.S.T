@@ -103,3 +103,198 @@
 .ov-last .sheet-cash {
   min-height: 0;
 }
+
+/* Sunk into its panel. */
+.sheet-cash {
+  box-shadow: var(--recessed);
+}
+
+/* ───────── the staged reveal ───────── */
+.sheet.results {
+  width: 900px;
+  overflow: hidden;
+}
+
+/* A chequered band sweeps across the top as the dialog opens. */
+.finish-flag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  background: repeating-conic-gradient(var(--text) 0 25%, var(--ink) 0 50%) 0 0 / 14px 14px;
+  animation: flag-sweep .7s cubic-bezier(.3, 0, .2, 1) both;
+}
+
+@keyframes flag-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.results .sheet-head {
+  margin-top: 8px;
+}
+
+/* Your finishing position: hidden until the podium is up, then stamped on. */
+.result-stamp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+}
+
+.results.stamped .result-stamp {
+  opacity: 1;
+  animation: result-stamp .35s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+
+.result-stamp b {
+  font-size: 64px;
+  line-height: .9;
+  padding: 2px 18px 6px;
+  color: var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--medal) 80%, white), var(--medal) 45%, color-mix(in srgb, var(--medal) 70%, black));
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(0, 0, 0, .3);
+  clip-path: var(--cut);
+  font-weight: normal;
+}
+
+.result-stamp span {
+  display: block;
+  font-size: 30px;
+  letter-spacing: 3px;
+  color: var(--medal);
+}
+
+.result-stamp small {
+  font-size: 18px;
+  color: var(--mute);
+}
+
+@keyframes result-stamp {
+  from {
+    transform: scale(2.4) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+.result-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-field .so-row {
+  font-size: 20px;
+  padding: 3px 8px;
+}
+
+/* On the podium, the panel takes a gold frame once the stamp lands. */
+.results.on-podium.stamped {
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
+  transition: border-color .3s;
+}
+
+/* Knocked out: the frame flashes red. */
+.results.knocked-out.stamped {
+  border-color: var(--red);
+  animation: knocked .4s steps(2) 3;
+}
+
+@keyframes knocked {
+  50% {
+    border-color: var(--line);
+  }
+}
+
+/* Skipped: everything is simply there. */
+.results.instant,
+.results.instant * {
+  animation-delay: 0s !important;
+  animation-duration: .01s !important;
+}
+
+/* ───────── detail ───────── */
+.result-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.result-title small {
+  font-family: var(--f2);
+  font-size: 17px;
+  color: var(--mute);
+  letter-spacing: 1px;
+}
+
+.results .plate-title {
+  font-size: 17px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  align-self: flex-start;
+  margin-left: 0;
+}
+
+.results .sheet-body {
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.results .sheet-cash {
+  padding: 0 12px 12px;
+  gap: 6px;
+}
+
+.results .sheet-cash .plate-title {
+  margin: 0 0 6px -12px;
+}
+
+/* Payslip lines run to their amount along a dotted leader. */
+.results .cash-row {
+  font-size: 20px;
+  gap: 8px;
+}
+
+.results .cash-row span {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.results .cash-row span::after {
+  content: '';
+  flex: 1;
+  border-bottom: 2px dotted var(--line-2);
+}
+
+/* The bank: a recessed counter with the session's change under it. */
+.results .cash-total {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  border-top: 0;
+  margin-top: auto;
+  padding: 8px 12px 10px;
+  background: var(--panel-2);
+  box-shadow: var(--recessed);
+}
+
+.results .cash-total span {
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--mute);
+}
+
+.results .cash-total b {
+  font-size: 46px;
+  line-height: .9;
+}
+
+.results .cash-total small {
+  grid-column: 1 / -1;
+  text-align: right;
+  font-size: 16px;
+  color: var(--mute);
+}

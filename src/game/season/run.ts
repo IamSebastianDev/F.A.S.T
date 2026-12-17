@@ -14,6 +14,10 @@ export type Stage = 'overview' | 'shop' | 'session' | 'results' | 'over' | 'cham
 export type Summary = {
   kind: SessionKind
   order: string[]
+  /** The starting grid, to show places gained. */
+  grid?: string[]
+  /** Each driver's summed pace, to show the gaps. */
+  totals?: Record<string, number>
   pos: number
   lines: { label: string; amount: number }[]
   total: number
@@ -40,7 +44,8 @@ export type Run = {
   summary: Summary | null
 }
 
-export type SessionResult = { order: string[]; condition: number; avgPace: number; weather: Weather[] }
+/** What a finished session hands back. `totals` is each driver's summed pace, for the timing sheet. */
+export type SessionResult = { order: string[]; totals?: Record<string, number>; condition: number; avgPace: number; weather: Weather[] }
 
 export const kindOf = (run: Run): SessionKind => SESSIONS[run.sessionIdx]
 

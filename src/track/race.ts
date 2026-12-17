@@ -293,6 +293,7 @@ export const createRace = (start: Run) => {
     const s = session()
     return {
       order: orderOf(s),
+      totals: Object.fromEntries(s.entrants.map((e) => [e.id, e.total])),
       condition: s.condition,
       weather,
       avgPace: s.entrants.reduce((sum, e) => sum + e.total, 0) / s.entrants.length / (s.laps * perLap),

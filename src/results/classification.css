@@ -55,3 +55,12 @@
     opacity: 1;
   }
 }
+
+/* Sunk into its panel. */
+.so-row {
+  box-shadow: var(--recessed);
+}
+
+.so-row.you {
+  box-shadow: var(--raised);
+}

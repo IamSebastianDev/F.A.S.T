@@ -1,0 +1,25 @@
+import { html } from '@grainular/nord'
+import './confetti.css'
+
+const PIECES = 56
+const COLOURS = ['var(--gold)', 'var(--cyan)', 'var(--red)', 'var(--green)', 'var(--text)', 'var(--orange)']
+
+/** A small seeded random, so the same piece always falls the same way during one render. */
+const scatter = (i: number, salt: number) => {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
+
+/** Pixel confetti falling over the whole stage. */
+export const Confetti = () => html`
+  <div class="confetti">
+    ${Array.from({ length: PIECES }, (_, i) => {
+      const left = Math.round(scatter(i, 1) * 100)
+      const delay = (1.1 + scatter(i, 2) * 1.6).toFixed(2)
+      const fall = (1.8 + scatter(i, 3) * 1.6).toFixed(2)
+      const sway = Math.round((scatter(i, 4) - 0.5) * 160)
+      const size = 4 + Math.round(scatter(i, 5) * 2) * 2
+      return html`<i style="left:${left}%;--delay:${delay}s;--fall:${fall}s;--sway:${sway}px;--size:${size}px;background:${COLOURS[i % COLOURS.length]}"></i>`
+    })}
+  </div>
+`

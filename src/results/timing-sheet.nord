@@ -1,0 +1,54 @@
+import { html } from '@grainular/nord'
+import { PLAYER_ID } from '../game/constants'
+import { DRIVER } from '../game/defs/drivers'
+import { big } from '../ui/big'
+import './timing-sheet.css'
+
+const STAGGER_MS = 60
+
+export type TimingSheetProps = {
+  /** Finishing order, first place first. */
+  order: string[]
+  /** The starting grid, for places gained. */
+  grid?: string[]
+  /** Each driver's summed pace, for the gaps. */
+  totals?: Record<string, number>
+  eliminated?: string | null
+  /** Place of the first row shown (0-based), when the top of the order is on the podium. */
+  from?: number
+  /** Wait before the first row slides in, in milliseconds. */
+  delay?: number
+}
+
+/** Places gained or lost against the grid, as an arrow and a count. */
+const move = (id: string, place: number, grid?: string[]) => {
+  const start = grid?.indexOf(id) ?? -1
+  if (start < 0 || start === place) return html`<span class="ts-move held">–</span>`
+  const up = start > place
+  return html`<span class="ts-move ${up ? 'up' : 'down'}">${up ? '▲' : '▼'}${Math.abs(start - place)}</span>`
+}
+
+/** The rest of the field, as a timing sheet: place, driver, gap to the winner, and places gained. */
+export const TimingSheet = ({ order, grid, totals, eliminated = null, from = 0, delay = 0 }: TimingSheetProps) => {
+  const lead = totals ? totals[order[0]] : 0
+  return html`
+    <div class="timing-sheet">
+      ${order.slice(from).map((id, i) => {
+        const place = from + i
+        const driver = DRIVER[id]
+        const gap = totals ? `−${big(lead - totals[id])}` : ''
+        return html`
+          <div class="ts-row ${id === PLAYER_ID ? 'you' : ''} ${id === eliminated ? 'out' : ''}" style="--car:${driver.color};animation-delay:${delay + i * STAGGER_MS}ms">
+            <b class="ts-pos">${place + 1}</b>
+            <i class="ts-car"></i>
+            <span class="ts-code">${driver.code}</span>
+            <span class="ts-name">${driver.name}</span>
+            <span class="ts-gap">${gap}</span>
+            ${move(id, place, grid)}
+            ${id === eliminated ? html`<span class="stamp">OUT</span>` : ''}
+          </div>
+        `
+      })}
+    </div>
+  `
+}

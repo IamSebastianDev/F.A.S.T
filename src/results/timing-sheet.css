@@ -1,0 +1,100 @@
+.timing-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* One driver: a recessed row with a raised place plate, like the running order on track. */
+.ts-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 6px 40px 1fr auto 40px;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-right: 8px;
+  background: var(--inset);
+  box-shadow: var(--recessed);
+  font-size: 20px;
+  animation: ts-in .25s ease-out both;
+}
+
+.ts-pos {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-weight: normal;
+  background: var(--panel-2);
+  box-shadow: var(--raised);
+  color: var(--mute);
+}
+
+.ts-car {
+  height: 18px;
+  background: var(--car);
+}
+
+.ts-code {
+  letter-spacing: 2px;
+}
+
+.ts-name {
+  font-family: var(--f2);
+  font-size: 16px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ts-gap {
+  font-size: 17px;
+  color: var(--dim);
+}
+
+.ts-move {
+  font-size: 16px;
+  text-align: right;
+}
+
+.ts-move.up {
+  color: var(--green);
+}
+
+.ts-move.down {
+  color: var(--red);
+}
+
+.ts-move.held {
+  color: var(--dim);
+}
+
+/* Your row stands out of the sheet. */
+.ts-row.you {
+  background: var(--text);
+  color: var(--ink);
+  box-shadow: var(--raised);
+}
+
+.ts-row.you .ts-pos {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.ts-row.you .ts-name,
+.ts-row.you .ts-gap {
+  color: var(--line);
+}
+
+.ts-row.out .ts-name,
+.ts-row.out .ts-code {
+  text-decoration: line-through;
+  opacity: .6;
+}
+
+@keyframes ts-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}

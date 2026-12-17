@@ -1,0 +1,132 @@
+/* Three steps on a floor, rising one after the other: third, second, then the winner. */
+.podium {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 214px;
+  padding: 0 8px 8px;
+  background: radial-gradient(ellipse 70% 60% at 50% 100%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%);
+}
+
+.podium-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: var(--panel-2);
+  box-shadow: var(--raised);
+}
+
+.step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: step-rise .45s cubic-bezier(.2, 1.4, .4, 1) both;
+  animation-delay: calc(.65s + (2 - var(--i)) * .14s);
+}
+
+/* The name plate over each step: a small tile in the driver's colour. */
+.step-plate {
+  display: grid;
+  grid-template-columns: 10px auto;
+  grid-template-rows: auto auto;
+  column-gap: 7px;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 4px 10px 4px 4px;
+  background: var(--panel-2);
+  border: 2px solid var(--line-2);
+  box-shadow: var(--raised);
+}
+
+.step-plate i {
+  grid-row: span 2;
+  align-self: stretch;
+  background: var(--car);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3);
+}
+
+.step-plate b {
+  font-size: 22px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.step-plate small {
+  font-size: 15px;
+  color: var(--mute);
+}
+
+.step-trophy {
+  margin-bottom: 2px;
+  animation: trophy-bob 1.2s steps(2) infinite;
+}
+
+/* The step itself: medal metal, lit from above, with a fine brushed texture and its number on a plate. */
+.step-block {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, color-mix(in srgb, var(--medal) 85%, white), var(--medal) 40%, color-mix(in srgb, var(--medal) 60%, black));
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(0, 0, 0, .3), inset 3px 0 0 rgba(255, 255, 255, .15), inset -3px 0 0 rgba(0, 0, 0, .15);
+}
+
+.step-block span {
+  min-width: 44px;
+  padding: 0 8px 3px;
+  text-align: center;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--medal);
+  background: color-mix(in srgb, var(--ink) 85%, var(--medal));
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+.step.p1 .step-block {
+  height: 100px;
+}
+
+.step.p2 .step-block {
+  height: 72px;
+}
+
+.step.p3 .step-block {
+  height: 50px;
+}
+
+/* Your step: a white frame, and your plate blinks amber. */
+.step.you .step-block {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.step.you .step-plate {
+  border-color: var(--amber);
+}
+
+.step.you .step-plate b {
+  color: var(--amber);
+  animation: blink .6s steps(2) 3 both;
+  animation-delay: 1.3s;
+}
+
+@keyframes step-rise {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+
+@keyframes trophy-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}

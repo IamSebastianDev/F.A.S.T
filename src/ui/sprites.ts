@@ -128,6 +128,10 @@ export const SPRITES: Record<string, string[]> = {
     '............', '...dddddd...', '..dddddddd..', '..dffffffd..', '.adfdffdfda.', '.adffffffda.',
     '..dffffffd..', '...ffddff...', '....ffff....', '..aaaaaaaa..', '.aaaaaaaaaa.', '.aaaaaaaaaa.',
   ],
+  trophy: [
+    '............', '.yyyyyyyyyy.', 'yyywwyyyyyyy', 'y.ywyyyyyy.y', 'y.yyyyyyyy.y', '.yyyyyyyyyy.',
+    '..yyyyyyyy..', '....yyyy....', '.....yy.....', '....yyyy....', '...dddddd...', '...dddddd...',
+  ],
   lock: [
     '............', '....ssss....', '...ss..ss...', '...s....s...', '...s....s...', '..yyyyyyyy..',
     '..yyyddyyy..', '..yyyddyyy..', '..yyyydyyy..', '..yyyyyyyy..', '............', '............',
