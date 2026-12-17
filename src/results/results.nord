@@ -63,6 +63,8 @@ const fanfare = (s: Summary) => {
   buzz(onPodium(s.pos) ? [30, 30, 60] : 20)
 }
 
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
+
 export type ResultsProps = { run: Run; onContinue: () => void }
 
 /** The dialog after a session: a staged reveal of where you finished and what it paid. */
@@ -135,7 +137,14 @@ export const Results = ({ run, onContinue }: ResultsProps) => {
     d
       ? html`
           ${summary.quit.map((id) => html`<div class="note-bad">${CREW[id].name} quit: salary unpaid.</div>`)}
-          ${summary.unlocked.map((id) => html`<div class="note-unlock">${sprite('lock', 24)} <b>${PART[id].name}</b></div>`)}
+          ${summary.unlocked.map(
+            (id) => html`
+              <div class="note-unlock">
+                ${sprite('unlocked', 28)}
+                <div><em>UNLOCKED</em><b>${PART[id].name}</b><small>${capital(PART[id].rarity)} ${PART[id].category} part · now in the shop</small></div>
+              </div>
+            `,
+          )}
         `
       : html``,
   )

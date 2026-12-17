@@ -89,15 +89,40 @@
 }
 
 .note-unlock {
-  color: var(--cyan);
-  font-size: 20px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--inset);
+  border: 2px solid var(--amber);
+  box-shadow: var(--recessed);
+}
+
+.note-unlock div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.note-unlock em {
+  font-style: normal;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 1px 6px;
+  background: var(--amber);
+  color: var(--ink);
 }
 
 .note-unlock b {
+  font-size: 20px;
   color: var(--amber);
+}
+
+.note-unlock small {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  color: var(--mute);
 }
 
 .ov-last .sheet-cash {

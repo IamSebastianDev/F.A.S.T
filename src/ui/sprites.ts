@@ -132,6 +132,11 @@ export const SPRITES: Record<string, string[]> = {
     '............', '.yyyyyyyyyy.', 'yyywwyyyyyyy', 'y.ywyyyyyy.y', 'y.yyyyyyyy.y', '.yyyyyyyyyy.',
     '..yyyyyyyy..', '....yyyy....', '.....yy.....', '....yyyy....', '...dddddd...', '...dddddd...',
   ],
+  /** The padlock with its shackle lifted: something just opened up. */
+  unlocked: [
+    '...ssss.....', '..ss..ss....', '..s....s....', '..s....s....', '.......s....', '..yyyyyyyy..',
+    '..yyyddyyy..', '..yyyddyyy..', '..yyyydyyy..', '..yyyyyyyy..', '............', '............',
+  ],
   lock: [
     '............', '....ssss....', '...ss..ss...', '...s....s...', '...s....s...', '..yyyyyyyy..',
     '..yyyddyyy..', '..yyyddyyy..', '..yyyydyyy..', '..yyyyyyyy..', '............', '............',
