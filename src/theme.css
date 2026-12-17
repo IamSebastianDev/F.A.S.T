@@ -13,10 +13,18 @@
   --red: #ff4d5e;
   --green: #7be06a;
   --orange: #ff7a2f;
+  /* Podium colours. */
+  --gold: #ffc93d;
+  --silver: #cfd6e3;
+  --bronze: #d98a4a;
   --ink: #0d0f14;
   --f: 'Jersey 10', 'Jersey 15', ui-monospace, monospace;
   --f2: 'Jersey 15', 'Jersey 10', ui-monospace, monospace;
   --cut: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  /* Surfaces. Raised: lit from above. Recessed: sunk into what holds it. Plate: a frame line just inside the edge. */
+  --raised: inset 0 2px 0 rgba(255, 255, 255, .07), inset 0 -2px 0 rgba(0, 0, 0, .3);
+  --recessed: inset 0 2px 0 rgba(0, 0, 0, .4), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --plate: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .04);
 }
 
 * {

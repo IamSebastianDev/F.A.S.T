@@ -200,7 +200,7 @@
   flex: none;
 }
 
-.build-bays.n8 .tile.baytile .tile-name {
+.build-bays.many .tile.baytile .tile-name {
   font-size: 14px;
 }
 
@@ -248,9 +248,9 @@
   height: 38px;
 }
 
-.session-screen .build-bays.n8 .bay-empty,
-.session-screen .build-bays.n8 ~ .build-crew .bay-empty,
-.session-screen .build-bays.n8 ~ .build-crew .tile.crew {
+.session-screen .build-bays.many .bay-empty,
+.session-screen .build-bays.many ~ .build-crew .bay-empty,
+.session-screen .build-bays.many ~ .build-crew .tile.crew {
   height: 30px;
 }
 
@@ -304,4 +304,39 @@
 
 .tile-icon .sprite {
   filter: none;
+}
+
+/*
+ * Every tile has a bit of thickness: a dark edge underneath, drawn as its own layer so it stays crisp and
+ * leaves box-shadow free for states like selected or fitting.
+ */
+.tile::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -7px;
+  height: 5px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--line-2) 70%, var(--ink)), var(--ink));
+  pointer-events: none;
+}
+
+.tile-icon {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .25);
+}
+
+/* The name sits on a darker strip under the art. */
+.tile-name {
+  background: linear-gradient(180deg, rgba(0, 0, 0, .18), transparent 70%);
+}
+
+/* An empty slot is a hole, not a box. */
+.bay-empty {
+  box-shadow: var(--recessed);
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .02) 0 6px, transparent 6px 12px);
+}
+
+.bay-empty::after,
+.hidden-tile::after {
+  display: none;
 }

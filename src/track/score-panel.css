@@ -309,3 +309,8 @@
     filter: brightness(1.8);
   }
 }
+
+/* Sunk into its panel. */
+.gauge {
+  box-shadow: var(--recessed);
+}

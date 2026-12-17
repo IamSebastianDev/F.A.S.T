@@ -161,3 +161,32 @@
     box-shadow: 0 0 0 3px var(--green), 0 0 30px var(--green);
   }
 }
+
+/* A frame printed just inside the edge. */
+.tile.card::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  pointer-events: none;
+}
+
+/* The art sits in a soft pool of the card's colour. */
+.card-art {
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%);
+}
+
+/* The name is printed on a band across the card. */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 6px;
+  background: rgba(0, 0, 0, .28);
+  box-shadow: var(--recessed);
+}
+
+/* Section badges sit on the bottom edge. */
+.card-fits {
+  padding-top: 4px;
+}

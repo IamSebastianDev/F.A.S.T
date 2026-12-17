@@ -100,3 +100,13 @@
 .ov-track {
   position: relative;
 }
+
+/* Sunk into its panel. */
+.ov-fc {
+  box-shadow: var(--recessed);
+}
+
+/* Each section of the lap is a small raised plate. */
+.ov-sec {
+  box-shadow: var(--raised);
+}

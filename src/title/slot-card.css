@@ -69,3 +69,8 @@
   text-align: center;
   margin-top: 4px;
 }
+
+/* Sunk into its panel. */
+.slot-run {
+  box-shadow: var(--recessed);
+}

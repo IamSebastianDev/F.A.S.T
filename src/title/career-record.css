@@ -19,3 +19,8 @@
   font-size: 13px;
   line-height: 1.2;
 }
+
+/* Sunk into its panel. */
+.rec {
+  box-shadow: var(--recessed);
+}

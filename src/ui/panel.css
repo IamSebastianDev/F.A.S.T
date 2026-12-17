@@ -1,7 +1,8 @@
 .panel {
   position: relative;
-  background: var(--panel);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel) 120px);
   border: 2px solid var(--line);
+  box-shadow: var(--plate), var(--raised);
   padding: 12px;
   min-width: 0;
   min-height: 0;
@@ -142,4 +143,17 @@
 .market-head .label {
   margin-right: auto;
   font-size: 24px;
+}
+
+/* A panel's first label is its title: on a plate that runs in from the edge, with a slanted end. */
+.panel > .label:first-child,
+.panel > .market-head > .label,
+.plate-title {
+  display: inline-block;
+  margin-left: -12px;
+  padding: 3px 18px 4px 12px;
+  background: var(--inset);
+  color: var(--text);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  box-shadow: var(--recessed);
 }

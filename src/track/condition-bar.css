@@ -66,3 +66,8 @@
   letter-spacing: 1px;
   font-size: 17px;
 }
+
+/* Sunk into its panel. */
+.cond-bar {
+  box-shadow: var(--recessed);
+}

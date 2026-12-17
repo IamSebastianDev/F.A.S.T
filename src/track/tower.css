@@ -161,3 +161,13 @@
     transform: translateX(-14px);
   }
 }
+
+/* Sunk into its panel. */
+.t-row {
+  box-shadow: var(--recessed);
+}
+
+/* Your row stands up out of the list. */
+.t-row.you {
+  box-shadow: var(--raised);
+}

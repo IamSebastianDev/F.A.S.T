@@ -75,7 +75,7 @@
   margin-bottom: 1px;
 }
 
-.build-bays.n8 .baytile-traits {
+.build-bays.many .baytile-traits {
   font-size: 13px;
 }
 
@@ -92,7 +92,7 @@
   height: 38px;
 }
 
-.session-screen .build-bays.n8 .tile.baytile {
+.session-screen .build-bays.many .tile.baytile {
   height: 30px;
 }
 

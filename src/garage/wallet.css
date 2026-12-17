@@ -50,3 +50,8 @@
     filter: brightness(1.8);
   }
 }
+
+/* Sunk into its panel. */
+.wallet {
+  box-shadow: var(--recessed);
+}
