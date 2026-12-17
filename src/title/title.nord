@@ -1,5 +1,6 @@
 import { html } from '@grainular/nord'
 import { saves } from '../state/career'
+import { CAN_QUIT, quitGame } from '../platform/quit'
 import { settingsOpen } from '../state/overlays'
 import { Button } from '../ui/button.nord'
 import { region } from '../ui/region'
@@ -15,6 +16,7 @@ export const Title = () => html`
     <div class="slots">${region(saves, (all) => html`${all.map((save, index) => html`<SlotCard save=${save} index=${index} />`)}`)}</div>
     <div class="title-btns">
       <Button variant="ghost" onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
+      ${CAN_QUIT ? html`<Button variant="ghost" onClick=${quitGame}>QUIT</Button>` : ''}
     </div>
   </div>
 `

@@ -5,6 +5,11 @@ import { LogicalSize, currentMonitor, getCurrentWindow } from '@tauri-apps/api/w
 import { MIN_RESOLUTION_SCALE, RESOLUTIONS, WINDOW_START, type Resolution } from './constants'
 import { STAGE_W } from '../ui/constants'
 
+/** How long the window's fullscreen animation is given to finish before its mode is read. */
+const SETTLE_MS = 800
+let applying = false
+let lastApplied = 0
+
 /** Running inside the desktop app. */
 export const DESKTOP = isTauri()
 
@@ -42,8 +47,19 @@ export const applyDisplay = async (mode: DisplayMode, starting = false) => {
   if (!DESKTOP) return
   const win = getCurrentWindow()
   const fullscreen = mode === 'fullscreen'
-  if ((await win.isFullscreen()) !== fullscreen) await win.setFullscreen(fullscreen)
-  if (fullscreen || !starting) return
+  applying = true
+  try {
+    if ((await win.isFullscreen()) !== fullscreen) await win.setFullscreen(fullscreen)
+    if (fullscreen || !starting) return
+    await startingSize(win)
+  } finally {
+    lastApplied = performance.now()
+    applying = false
+  }
+}
+
+/** Set the window's opening size, making up for the title bar, and centre it. */
+const startingSize = async (win: ReturnType<typeof getCurrentWindow>) => {
   const { w, h } = WINDOW_START
   await win.setSize(new LogicalSize(w, h))
   // The game needs the whole size for itself. Where the title bar is taken out of it, grow the window by
@@ -52,6 +68,24 @@ export const applyDisplay = async (mode: DisplayMode, starting = false) => {
   const short = { w: w - window.innerWidth, h: h - window.innerHeight }
   if (short.w > 0 || short.h > 0) await win.setSize(new LogicalSize(w + Math.max(0, short.w), h + Math.max(0, short.h)))
   await win.center()
+}
+
+/**
+ * Calls `changed` with the window's mode whenever it enters or leaves fullscreen by other means than the
+ * settings, such as the green window button, so the setting can follow.
+ */
+export const watchFullscreen = (changed: (mode: DisplayMode) => void) => {
+  if (!DESKTOP) return
+  const win = getCurrentWindow()
+  let timer = 0
+  window.addEventListener('resize', () => {
+    clearTimeout(timer)
+    // Wait for the window's animation to finish, and leave changes the settings made alone.
+    timer = window.setTimeout(() => {
+      if (applying || performance.now() - lastApplied < SETTLE_MS) return
+      void win.isFullscreen().then((on) => changed(on ? 'fullscreen' : 'windowed'))
+    }, SETTLE_MS)
+  })
 }
 
 const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))

@@ -8,6 +8,7 @@ import { region } from '../ui/region'
 import { CareerRecord } from './career-record.nord'
 import { seasonText } from './career-text'
 import { Streaks } from './streaks.nord'
+import { CAN_QUIT, quitGame } from '../platform/quit'
 import './hq.css'
 
 const start = () => {
@@ -36,6 +37,7 @@ export const Hq = () => html`
         <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
         <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
         <Button variant="ghost" wide onClick=${closeSlot}>CHANGE CAREER</Button>
+        ${CAN_QUIT ? html`<Button variant="ghost" wide onClick=${quitGame}>QUIT GAME</Button>` : ''}
       </nav>
       <div class="panel hq-record">
         <div class="label">Career record</div>

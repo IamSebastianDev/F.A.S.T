@@ -1,4 +1,5 @@
 import { toggleFullscreen } from '../shell/toggle-fullscreen'
+import { splashShowing } from '../state/splash'
 import { ARROW_KEYS } from './constants'
 import { clearCursor, cursorTarget, moveCursor, pressCursor, setCursorRoot } from './cursor'
 import { padMode, startGamepads } from './gamepad'
@@ -13,7 +14,13 @@ export const initInput = (stage: HTMLElement) => {
   setCursorRoot(stage)
 
   const key = (e: KeyboardEvent) => {
-    if (e.code === 'Escape') return pause()
+    // The studio splash takes the first key to skip itself.
+    if (splashShowing()) return
+    // Esc belongs to the game: claimed here, it no longer reaches the window, which would leave fullscreen.
+    if (e.code === 'Escape') {
+      e.preventDefault()
+      return pause()
+    }
     if (e.code === 'F11' || (e.code === 'KeyF' && e.ctrlKey && e.metaKey)) {
       e.preventDefault()
       return toggleFullscreen()
