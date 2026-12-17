@@ -1,0 +1,145 @@
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  padding: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 14px;
+  height: 14px;
+  border-left: 3px solid var(--amber);
+  border-top: 3px solid var(--amber);
+  pointer-events: none;
+}
+
+.label {
+  font-size: 19px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 7px;
+  white-space: nowrap;
+}
+
+.label small {
+  color: var(--dim);
+  letter-spacing: 1px;
+  text-transform: none;
+  font-family: var(--f2);
+  font-size: 16px;
+  margin-left: 6px;
+}
+
+.label b {
+  color: var(--text);
+}
+
+.label i {
+  color: var(--red);
+}
+
+.strategy .sheet-title {
+  margin-right: auto;
+}
+
+.market-head .label {
+  margin: 0;
+}
+
+.cond .label {
+  margin-bottom: 5px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.sheet-title {
+  font-size: 40px;
+  letter-spacing: 3px;
+}
+
+.hq-menu .label {
+  margin: 0 0 6px;
+}
+
+.menu .sheet-title {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.archive .sheet-title {
+  margin-right: auto;
+}
+
+.archive .label {
+  margin: 0;
+}
+
+.plain-font .label small {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.build .label {
+  margin-bottom: 5px;
+}
+
+.perf .label {
+  margin-bottom: 0;
+}
+
+.frame .tower .label {
+  margin-bottom: 4px;
+}
+
+.build .label {
+  margin-bottom: 4px;
+}
+
+.strat-open-text .label {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.ov-next .sheet-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-next .sheet-title em {
+  font-style: normal;
+  color: var(--ink);
+  background: var(--cyan);
+  padding: 0 12px 2px;
+  margin-right: 10px;
+  clip-path: var(--cut);
+}
+
+.hud .cond .label {
+  margin: 0;
+  font-size: 17px;
+}
+
+.garage-side .strat-open-text .label {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.market-head .label {
+  margin-right: auto;
+  font-size: 24px;
+}

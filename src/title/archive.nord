@@ -1,0 +1,54 @@
+import { html } from '@grainular/nord'
+import { K } from '../game/career/profile'
+import { CATEGORY_COLOR, RARITY_COLOR } from '../game/constants'
+import { PARTS, type PartDef } from '../game/defs/parts'
+import { describeTrait, traitHint } from '../game/trait-text'
+import { archiveOpen } from '../state/overlays'
+import { Button } from '../ui/button.nord'
+import { Dialog } from '../ui/dialog.nord'
+import { sprite } from '../ui/sprite'
+import { TRAIT_TOTAL } from './career-text'
+import './archive.css'
+
+const LOCKED_COLOR = '#262c3b'
+
+type ArchiveItemProps = { part: PartDef }
+
+/** One part in the archive: what is known of its traits, or how to unlock it. */
+const ArchiveItem = ({ part }: ArchiveItemProps) => {
+  const locked = !!part.unlock && !K.isUnlocked(part.id)
+  const lines = locked
+    ? html`<small>${part.unlock!.hint}</small>`
+    : part.traits.map((trait, i) =>
+        K.knows(part.id, i) ? html`<small>${describeTrait(trait)}</small>` : html`<small class="arch-unknown">Unknown · ${traitHint(trait)}</small>`,
+      )
+
+  return html`
+    <div class="arch-item ${locked ? 'locked' : ''}" style="--r:${RARITY_COLOR[part.rarity]}">
+      <span class="arch-art" style="--c:${locked ? LOCKED_COLOR : CATEGORY_COLOR[part.category]}">${sprite(locked ? 'lock' : part.category, 36)}</span>
+      <div>
+        <b>${locked ? '? ? ?' : part.name}</b>
+        ${lines}
+      </div>
+    </div>
+  `
+}
+
+/** Every part in the game and what this career has learned about it. */
+export const Archive = () => {
+  const close = () => archiveOpen.set(false)
+  const known = PARTS.reduce((n, part) => n + part.traits.filter((_, i) => K.knows(part.id, i)).length, 0)
+
+  return html`
+    <Dialog top onClose=${close}>
+      <div class="panel archive">
+        <div class="sheet-head">
+          <span class="sheet-title">TECH ARCHIVE</span>
+          <span class="label">${known}/${TRAIT_TOTAL} traits understood</span>
+          <Button size="sm" onClick=${close}>CLOSE</Button>
+        </div>
+        <div class="arch-grid">${PARTS.map((part) => html`<ArchiveItem part=${part} />`)}</div>
+      </div>
+    </Dialog>
+  `
+}

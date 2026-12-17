@@ -1,0 +1,31 @@
+.pad-hints {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-family: var(--f2);
+  font-size: 18px;
+  color: var(--mute);
+  z-index: 95;
+  pointer-events: none;
+}
+
+.pad-hints span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pad-hints b {
+  font-family: var(--f);
+  font-size: 17px;
+  min-width: 24px;
+  text-align: center;
+  padding: 1px 6px 2px;
+  background: var(--text);
+  color: var(--ink);
+  letter-spacing: 1px;
+}

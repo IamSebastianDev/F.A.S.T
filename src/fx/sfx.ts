@@ -1,11 +1,14 @@
 // Tiny chiptune synth + haptics. No assets.
 let ctx: AudioContext | null = null
-let muted = localStorage.getItem('fast.muted') === '1'
+let master: GainNode | null = null
+let volume = 0.7
+let haptics = true
 
 function ac(): AudioContext | null {
-  if (muted) return null
+  if (volume <= 0) return null
   try {
-    ctx ??= new AudioContext()
+    if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.connect(ctx.destination) }
+    master!.gain.value = volume / 0.7
     if (ctx.state === 'suspended') void ctx.resume()
     return ctx
   } catch { return null }
@@ -22,7 +25,7 @@ function tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur)
   g.gain.setValueAtTime(vol, t)
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  o.connect(g).connect(a.destination)
+  o.connect(g).connect(master!)
   o.start(t)
   o.stop(t + dur + 0.02)
 }
@@ -38,13 +41,18 @@ function noise(dur: number, vol = 0.05, delay = 0) {
   const g = a.createGain()
   src.buffer = buf
   g.gain.value = vol
-  src.connect(g).connect(a.destination)
+  src.connect(g).connect(master!)
   src.start(a.currentTime + delay)
 }
 
+let padRumble: (ms: number) => void = () => {}
+/** Controllers get the same haptic cues as phones. */
+export const setRumble = (fn: (ms: number) => void) => { padRumble = fn }
+
 export function buzz(pattern: number | number[]) {
+  if (haptics) padRumble(typeof pattern === 'number' ? pattern : pattern.reduce((a, b) => a + b, 0))
   // Browsers block vibration until the user has interacted with the page.
-  if (!navigator.userActivation?.hasBeenActive) return
+  if (!haptics || !navigator.userActivation?.hasBeenActive) return
   try { navigator.vibrate?.(pattern) } catch { /* unsupported */ }
 }
 
@@ -63,6 +71,8 @@ export const sfx = {
   xmult: () => { tone(220, 0.22, 'sawtooth', 0.06, 660); noise(0.15, 0.04); buzz([15, 20, 30]) },
   bad: () => { tone(180, 0.14, 'sawtooth', 0.05, -80); buzz(25) },
   info: () => tone(700, 0.05, 'triangle', 0.04),
+  tick: () => tone(420, 0.03, 'triangle', 0.025),
+  radio: () => { tone(1250, 0.05, 'square', 0.03); setTimeout(() => tone(1650, 0.07, 'square', 0.03), 70) },
   discover: () => { [0, 7, 12, 19].forEach((n, i) => tone(660 * semi(n), 0.09, 'triangle', 0.06, 0, i * 0.045)); buzz([10, 30, 10]) },
   total: (big: boolean) => {
     const notes = big ? [0, 4, 7, 12, 16] : [0, 7, 12]
@@ -76,6 +86,5 @@ export const sfx = {
   coin: (i: number) => { tone(988 * semi(i % 5), 0.05, 'square', 0.04); tone(1319 * semi(i % 5), 0.09, 'square', 0.04, 0, 0.05); buzz(6) },
   win: () => { [0, 4, 7, 12, 7, 12, 16, 19].forEach((n, i) => tone(523 * semi(n), 0.16, 'square', 0.05, 0, i * 0.11)); buzz([40, 40, 40, 40, 120]) },
   lose: () => { [7, 5, 3, 0, -5].forEach((n, i) => tone(294 * semi(n), 0.25, 'sawtooth', 0.05, 0, i * 0.18)); buzz(300) },
-  isMuted: () => muted,
-  toggleMute: () => { muted = !muted; localStorage.setItem('fast.muted', muted ? '1' : '0'); return muted },
+  configure: (v: number, h: boolean) => { volume = v; haptics = h },
 }

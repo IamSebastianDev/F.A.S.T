@@ -1,0 +1,27 @@
+import { html } from '@grainular/nord'
+import { CARD } from '../game/defs/cards'
+import { bindTile } from './bind-tile'
+import { CardFace } from './card-face.nord'
+import { type TileProps } from './tile-props'
+import './hand-card.css'
+
+export type HandCardProps = TileProps & {
+  id: string
+  /** Fan position: rotation, sink and deal order as CSS variables. */
+  style: string
+}
+
+/**
+ * A driving card held in the hand. The slot takes the pointer and never moves;
+ * only the face inside it lifts and turns, so hovering cannot flicker.
+ */
+export const HandCard = (props: HandCardProps) => {
+  const { id, style, state = '' } = props
+  const { sel, grab, reg, enter, leave } = bindTile(props)
+
+  return html`
+    <div class="hand-slot ${sel} ${state}" style="${style}" ${grab} ${reg} ${enter} ${leave}>
+      <div class="tile card in-hand" style="--c:${CARD[id].color}"><CardFace id=${id} /></div>
+    </div>
+  `
+}

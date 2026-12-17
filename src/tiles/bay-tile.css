@@ -1,0 +1,135 @@
+.cap-base {
+  color: var(--cyan);
+}
+
+.cap-boost {
+  color: var(--amber);
+}
+
+.cap-money {
+  color: var(--green);
+}
+
+.cap-bad {
+  color: var(--red);
+}
+
+.cap-info {
+  color: var(--text);
+}
+
+.cap-unknown {
+  color: var(--dim);
+}
+
+.tile.baytile {
+  width: 100%;
+  height: 126px;
+  display: flex;
+  flex-direction: column;
+  border-top-width: 5px;
+  overflow: visible;
+}
+
+.tile.baytile.r-common {
+  border-top-color: #8f98ab;
+}
+
+.tile.baytile.r-uncommon {
+  border-top-color: var(--green);
+}
+
+.tile.baytile.r-rare {
+  border-top-color: var(--orange);
+}
+
+.tile.baytile.off {
+  border-color: var(--red);
+}
+
+.baytile-top {
+  position: relative;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  border-bottom: 2px solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 6px);
+}
+
+.baytile-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 3px 5px 0;
+  font-size: 15px;
+  line-height: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.baytile-traits span {
+  padding-left: 4px;
+  border-left: 3px solid currentColor;
+  margin-bottom: 1px;
+}
+
+.build-bays.n8 .baytile-traits {
+  font-size: 13px;
+}
+
+.session-screen .tile.baytile {
+  height: 108px;
+}
+
+.session-screen .baytile-top {
+  height: 32px;
+}
+
+.session-screen .tile.baytile {
+  width: 100%;
+  height: 38px;
+}
+
+.session-screen .build-bays.n8 .tile.baytile {
+  height: 30px;
+}
+
+.session-screen .tile.baytile {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border-top-width: 2px;
+  border-left-width: 5px;
+  cursor: default;
+}
+
+.session-screen .tile.baytile.r-common {
+  border-left-color: #8f98ab;
+}
+
+.session-screen .tile.baytile.r-uncommon {
+  border-left-color: var(--green);
+}
+
+.session-screen .tile.baytile.r-rare {
+  border-left-color: var(--orange);
+}
+
+.session-screen .baytile-top {
+  width: 42px;
+  height: 100%;
+  flex: none;
+  border-bottom: 0;
+  border-right: 2px solid var(--ink);
+}
+
+.session-screen .baytile-top .sprite {
+  width: 24px;
+  height: 24px;
+}
+
+.session-screen .baytile-traits {
+  display: none;
+}

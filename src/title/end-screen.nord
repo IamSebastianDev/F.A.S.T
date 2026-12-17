@@ -1,0 +1,32 @@
+import { html } from '@grainular/nord'
+import { CATEGORY_COLOR, RARITY_COLOR, WEEKENDS } from '../game/constants'
+import { PART } from '../game/defs/parts'
+import { type Run } from '../game/season/run'
+import { sfx } from '../fx/sfx'
+import { quitToHq, startSeason } from '../state/career'
+import { Button } from '../ui/button.nord'
+import { sprite } from '../ui/sprite'
+import './end-screen.css'
+
+export type EndScreenProps = { run: Run; won: boolean }
+
+/** The season is over: champion or eliminated, with the car that got there. */
+export const EndScreen = ({ run, won }: EndScreenProps) => {
+  const tagline = won ? 'You outlasted all seven rivals.' : `Knocked out in weekend ${run.weekend} of ${WEEKENDS}. Discovered traits are kept.`
+  const build = run.parts.map(({ defId }) => {
+    const { category, rarity } = PART[defId]
+    return html`<span class="end-part" style="--c:${CATEGORY_COLOR[category]};--r:${RARITY_COLOR[rarity]}">${sprite(category, 36)}</span>`
+  })
+
+  return html`
+    <div class="screen title-screen">
+      <div class="logo ${won ? 'gold' : 'grey'}">${won ? 'CHAMPION' : 'ELIMINATED'}</div>
+      <div class="tagline">${tagline}</div>
+      <div class="end-build">${build}</div>
+      <div class="title-btns">
+        <Button variant="go" size="xl" sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>
+        <Button size="xl" onClick=${quitToHq}>TEAM HQ</Button>
+      </div>
+    </div>
+  `
+}

@@ -1,0 +1,13 @@
+import { html } from '@grainular/nord'
+import { type Profile } from '../game/career/profile'
+import { TRAIT_TOTAL, bestText } from './career-text'
+import './career-record.css'
+
+export type CareerRecordProps = { profile: Profile }
+
+/** The three lines that sum up a career. */
+export const CareerRecord = ({ profile }: CareerRecordProps) => html`
+  <div class="rec"><span>Best result</span><b>${bestText(profile)}</b></div>
+  <div class="rec"><span>Traits understood</span><b>${Math.min(profile.traits.length, TRAIT_TOTAL)}/${TRAIT_TOTAL}</b></div>
+  <div class="rec"><span>Seasons started</span><b>${profile.seasons}</b></div>
+`

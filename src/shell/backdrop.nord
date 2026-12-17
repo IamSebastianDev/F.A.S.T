@@ -1,0 +1,20 @@
+import { html } from '@grainular/nord'
+import { type Stage } from '../game/season/run'
+import { run } from '../state/run'
+import { pick } from '../ui/pick'
+import './backdrop.css'
+
+/** The glow behind the stage takes its colour from where the player is. */
+const MOOD: Record<Stage, string> = {
+  overview: 'garage',
+  shop: 'garage',
+  session: 'track',
+  results: 'track',
+  over: 'over',
+  champion: 'champion',
+}
+
+export const Backdrop = () => {
+  const mood = pick(run, (r) => (r ? MOOD[r.stage] : 'title'))
+  return html`<div class="backdrop mood-${mood}"><div class="grid"></div></div>`
+}

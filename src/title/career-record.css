@@ -1,0 +1,21 @@
+.rec {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 20px;
+  padding: 2px 0;
+}
+
+.rec span {
+  font-family: var(--f2);
+  color: var(--mute);
+}
+
+.rec b {
+  color: var(--text);
+}
+
+.plain-font .rec span {
+  font-size: 13px;
+  line-height: 1.2;
+}

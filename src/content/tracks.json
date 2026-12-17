@@ -1,0 +1,7 @@
+[
+  { "id": "rettifilo", "name": "Rettifilo Royale", "laps": 3, "sections": ["straight", "climb", "straight", "chicane"], "weather": ["hot", "wind", "wind"], "path": [[30,34],[150,24],[290,34],[302,66],[286,102],[204,106],[172,84],[140,106],[40,102],[18,66]] },
+  { "id": "tornante", "name": "Monte Tornante", "laps": 3, "sections": ["hairpin", "climb", "hairpin", "sweeper"], "weather": ["rain", "cold", "rain"], "path": [[28,30],[88,20],[122,52],[160,22],[212,30],[232,62],[290,50],[302,96],[240,110],[200,84],[150,110],[92,94],[58,112],[20,84]] },
+  { "id": "nebelring", "name": "Nebelring", "laps": 3, "sections": ["climb", "sweeper", "chicane", "straight"], "weather": ["cold", "rain", "wind", "hot"], "path": [[40,26],[140,36],[200,18],[282,30],[302,70],[252,80],[272,110],[160,108],[120,80],[70,110],[20,80]] },
+  { "id": "dune", "name": "Dune Oval", "laps": 3, "sections": ["straight", "sweeper", "straight", "sweeper"], "weather": ["hot", "hot", "wind", "storm"], "path": [[60,24],[260,24],[302,66],[260,108],[60,108],[18,66]] },
+  { "id": "voltage", "name": "Voltage Bay", "laps": 3, "sections": ["chicane", "hairpin", "chicane", "straight"], "weather": ["storm", "storm", "rain"], "path": [[28,24],[118,24],[126,60],[198,60],[206,24],[292,24],[298,106],[212,106],[160,86],[108,106],[28,106]] }
+]

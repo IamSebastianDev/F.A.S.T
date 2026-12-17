@@ -1,0 +1,104 @@
+import { combined, derived } from '@grainular/grains'
+import { html, mounted, on } from '@grainular/nord'
+import { coachLine, say } from '../coach/coach'
+import { knownIn } from '../game/season/known-in'
+import { type Run, type SessionResult } from '../game/season/run'
+import { sfx } from '../fx/sfx'
+import { onPad, type Hint, type PadHandler } from '../input/registry'
+import { setSetting, settings } from '../settings'
+import { BuildRow } from '../shell/build-row.nord'
+import { Hud } from '../shell/hud.nord'
+import { modalOpen } from '../state/overlays'
+import { run as liveRun } from '../state/run'
+import { Tooltip } from '../tiles/tooltip.nord'
+import { Button } from '../ui/button.nord'
+import { pick } from '../ui/pick'
+import { CircuitStage } from './circuit-stage.nord'
+import { ConditionBar } from './condition-bar.nord'
+import { fireClass, scorePop } from './firing.nord'
+import { Hand } from './hand.nord'
+import { createRace } from './race'
+import { ScorePanel } from './score-panel.nord'
+import { Tower } from './tower.nord'
+import './session.css'
+
+const MAX_SPEED = 4
+/** The start lights take this long; Gus shows how to play a card once they are out. */
+const LIGHTS_MS = 1700
+const HINTS: Hint[] = [
+  { btn: 'A', text: 'Play card' },
+  { btn: 'Y', text: 'Speed' },
+]
+
+const cycleSpeed = () => setSetting('speed', settings().speed >= MAX_SPEED ? 1 : settings().speed * 2)
+
+export type SessionProps = { run: Run; onFinish: (result: SessionResult) => void }
+
+/** A qualifying session or a race: the circuit in the middle, the car down the left, the score and the order on the right, your hand below. */
+export const Session = ({ run, onFinish }: SessionProps) => {
+  const race = createRace(run)
+  const { beat, passing, phase } = race
+  const known = derived(pick(liveRun, (r) => r?.parts), () => knownIn(liveRun() ?? run))
+
+  const finish = () => {
+    if (phase() !== 'done' || liveRun()?.stage !== 'session') return
+    onFinish(race.summary())
+  }
+
+  const life = mounted(() => {
+    const hint = setTimeout(() => {
+      if (phase() === 'choose' && !coachLine()) say('play')
+    }, LIGHTS_MS)
+    const key = (e: KeyboardEvent) => {
+      if ((e.code !== 'Space' && e.code !== 'Enter') || modalOpen()) return
+      e.preventDefault()
+      finish()
+    }
+    window.addEventListener('keydown', key)
+    return () => {
+      clearTimeout(hint)
+      race.dispose()
+      window.removeEventListener('keydown', key)
+    }
+  })
+
+  const pad: PadHandler = (btn) => {
+    if (btn !== 'y') return false
+    sfx.select()
+    cycleSpeed()
+    return true
+  }
+  // A click anywhere but a button skips the count.
+  const skip = on('pointerdown', (e) => {
+    if (!(e.target as HTMLElement).closest('button')) race.skip()
+  })
+
+  /** A bay lights up when the count reaches it, and ticks when the count passes it by. */
+  const partState = (uid: string) =>
+    pick(combined([passing, beat]), ([pass, b]) => {
+      if (pass === uid) return 'tick'
+      const firing = b && b.step.target.kind === 'part' && b.step.target.uid === uid
+      return firing ? `fire fire-${b.step.tone} fire-${b.i % 2}` : ''
+    })
+
+  return html`
+    <div class="screen frame session-screen" ${life} ${skip} ${onPad(pad, HINTS)}>
+      <Hud
+        run=${run} at=${race.at} middle=${html`<ConditionBar race=${race} />`}
+        tools=${html`<Button size="sm" sound=${sfx.select} onClick=${cycleSpeed}>${pick(settings, (s) => s.speed)}× SPEED</Button>`}
+      />
+      <BuildRow
+        partState=${partState} partPop=${(uid: string) => scorePop(beat, (t) => t.kind === 'part' && t.uid === uid)}
+        crewState=${(id: string) => fireClass(beat, (t) => t.kind === 'crew' && t.id === id)}
+        crewPop=${(id: string) => scorePop(beat, (t) => t.kind === 'crew' && t.id === id)}
+      />
+      <CircuitStage race=${race} />
+      <aside class="race-side">
+        <ScorePanel race=${race} />
+        <Tower race=${race} />
+      </aside>
+      <Hand race=${race} onFinish=${finish} />
+      <Tooltip known=${known} />
+    </div>
+  `
+}

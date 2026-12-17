@@ -1,0 +1,26 @@
+.screen.overview {
+  grid-template-columns: 540px minmax(0, 1fr);
+  grid-template-rows: 54px minmax(0, 1fr) 64px;
+  grid-template-areas: 'head head' 'last next' 'foot foot';
+}
+
+.ov-last {
+  grid-area: last;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  min-height: 0;
+}
+
+.ov-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.screen.overview {
+  grid-template-columns: 340px minmax(0, 1fr);
+}

@@ -1,0 +1,8 @@
+{
+  "power": { "name": "Power", "short": "PWR", "base": 30 },
+  "accel": { "name": "Accel", "short": "ACC", "base": 30 },
+  "top": { "name": "Top Speed", "short": "TOP", "base": 30 },
+  "handling": { "name": "Handling", "short": "HDL", "base": 30 },
+  "braking": { "name": "Braking", "short": "BRK", "base": 30 },
+  "reliability": { "name": "Reliability", "short": "REL", "base": 30 }
+}

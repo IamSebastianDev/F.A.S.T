@@ -1,0 +1,19 @@
+.strat-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 0 30px;
+  cursor: pointer;
+  transition: border-color .1s;
+}
+
+.strat-open:hover {
+  border-color: var(--text);
+}
+
+.garage-side .strat-open {
+  flex: none;
+  gap: 14px;
+  padding: 12px 14px;
+}

@@ -1,0 +1,98 @@
+.offers {
+  display: flex;
+  gap: 34px;
+  align-items: flex-start;
+}
+
+.offer-group {
+  display: flex;
+  gap: 10px;
+}
+
+.market-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sell-veil {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  background: color-mix(in srgb, var(--red) 82%, transparent);
+  color: var(--ink);
+  font-size: 40px;
+  letter-spacing: 4px;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.shop {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.shop.drop-ok {
+  outline-color: var(--red);
+}
+
+.shop.drop-ok .sell-veil {
+  display: grid;
+}
+
+.shop.drop-over .sell-veil {
+  background: var(--red);
+}
+
+.shop .offers {
+  gap: 22px;
+}
+
+.shop .offer-group {
+  gap: 8px;
+}
+
+.shop .offers {
+  gap: 30px;
+  justify-content: center;
+}
+
+.shop .offer-group {
+  gap: 10px;
+}
+
+.garage-screen .shop {
+  padding: 12px 14px 14px;
+  flex: 1;
+  justify-content: flex-start;
+}
+
+.garage-screen .shop .offers {
+  flex: 1;
+  align-items: center;
+  gap: 44px;
+}
+
+.market-head {
+  gap: 16px;
+}
+
+.btn.restock {
+  font-size: 24px;
+  padding: 10px 22px 11px;
+}
+
+.btn.restock b {
+  font-weight: normal;
+  margin-left: 6px;
+}
+
+.btn.restock:hover {
+  background: var(--amber);
+  color: var(--ink);
+}

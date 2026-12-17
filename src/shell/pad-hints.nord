@@ -1,0 +1,25 @@
+import { combined } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { hints, padSeen, type Hint } from '../input/registry'
+import { region } from '../ui/region'
+import './pad-hints.css'
+
+const KEYBOARD: Hint[] = [
+  { btn: 'ARROWS', text: 'Move' },
+  { btn: 'ENTER', text: 'Select' },
+  { btn: 'ESC', text: 'Menu' },
+]
+const ALWAYS: Hint[] = [
+  { btn: 'B', text: 'Back' },
+  { btn: 'START', text: 'Menu' },
+]
+
+/** The strip along the bottom that says what the buttons do on this screen. */
+export const PadHints = () => html`
+  <div class="pad-hints">
+    ${region(combined([hints, padSeen]), ([screen, pad]) => {
+      const all = pad ? [...screen, ...ALWAYS] : KEYBOARD
+      return html`${all.map((h) => html`<span><b>${h.btn}</b>${h.text}</span>`)}`
+    })}
+  </div>
+`

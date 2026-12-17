@@ -1,0 +1,18 @@
+import { html, on, type Fragment } from '@grainular/nord'
+import './dialog.css'
+
+export type DialogProps = {
+  /** Sits above other dialogs, such as settings opened from the pause menu. */
+  top?: boolean
+  /** Called when the dimmed area around the dialog is clicked. Leave out for a dialog that must be answered. */
+  onClose?: () => void
+  children?: Fragment
+}
+
+/** A dimmed layer over the stage with its content centred. */
+export const Dialog = ({ top = false, onClose, children }: DialogProps) => {
+  const backdrop = (e: Event) => {
+    if (e.target === e.currentTarget) onClose?.()
+  }
+  return html`<div class="overlay ${top ? 'top' : ''}" ${on('click', backdrop)}>${children ?? ''}</div>`
+}

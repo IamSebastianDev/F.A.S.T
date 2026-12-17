@@ -1,0 +1,57 @@
+.sheet-order {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.so-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px 6px 1fr;
+  gap: 8px;
+  align-items: center;
+  background: var(--inset);
+  padding: 4px 8px;
+  font-size: 22px;
+  border-left: 3px solid var(--line);
+  animation: feed-in .25s both;
+}
+
+.so-row.you {
+  background: var(--text);
+  color: var(--ink);
+  border-left-color: var(--amber);
+}
+
+.so-row.out .so-name {
+  text-decoration: line-through;
+  opacity: .55;
+}
+
+.stamp {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  background: var(--red);
+  color: var(--ink);
+  padding: 0 10px 1px;
+  font-size: 20px;
+  letter-spacing: 3px;
+  animation: stamp .3s 1s both ease-out;
+}
+
+.ov-last .so-row {
+  font-size: 24px;
+  padding: 6px 10px;
+}
+
+@keyframes stamp {
+  from {
+    transform: translateY(-50%) scale(2.6);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(-50%) rotate(-4deg);
+    opacity: 1;
+  }
+}

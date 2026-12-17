@@ -1,0 +1,77 @@
+:root {
+  --bg: #0b0d12;
+  --panel: #151923;
+  --panel-2: #1c2130;
+  --inset: #0f1219;
+  --line: #2c3447;
+  --line-2: #414b63;
+  --text: #f2f0e6;
+  --mute: #aab3c5;
+  --dim: #7c879f;
+  --amber: #ffb000;
+  --cyan: #3fd0ff;
+  --red: #ff4d5e;
+  --green: #7be06a;
+  --orange: #ff7a2f;
+  --ink: #0d0f14;
+  --f: 'Jersey 10', 'Jersey 15', ui-monospace, monospace;
+  --f2: 'Jersey 15', 'Jersey 10', ui-monospace, monospace;
+  --cut: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  font-family: var(--f);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+b {
+  font-weight: normal;
+}
+
+small {
+  font-size: .8em;
+}
+
+i {
+  font-style: normal;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: .01s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01s !important;
+}
+
+.plain-font {
+  --f2: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.sprite {
+  display: block;
+  shape-rendering: crispEdges;
+}

@@ -1,0 +1,9 @@
+[
+  { "id": "engineer", "name": "Test Engineer", "role": "Reveals", "cost": 6, "salary": 1, "hue": "#73eff7", "text": "Reveals every trait and defect on parts you own and parts in the shop.", "reveal": true },
+  { "id": "meteo", "name": "Meteorologist", "role": "Weather", "cost": 7, "salary": 2, "hue": "#41a6f6", "text": "+0.75 Boost on every non-Dry lap. Your car ignores weather penalties.", "traits": [{ "effect": { "kind": "mult", "amount": 0.75 }, "when": { "weather": ["hot", "cold", "rain", "wind", "storm"] }},{ "effect": { "kind": "weatherproof" }}] },
+  { "id": "fabricator", "name": "Fabricator", "role": "Slots", "cost": 8, "salary": 2, "hue": "#ef7d57", "text": "+2 part slots.", "partSlots": 2 },
+  { "id": "strategist", "name": "Strategy Specialist", "role": "Cards", "cost": 6, "salary": 1, "hue": "#a7f070", "text": "Draw 1 extra card each lap.", "handSize": 1 },
+  { "id": "mechanic", "name": "Pit Mechanic", "role": "Repairs", "cost": 5, "salary": 1, "hue": "#ffcd75", "text": "Restores 4 condition after every section.", "repair": 4 },
+  { "id": "spotter", "name": "Spotter", "role": "Chase", "cost": 5, "salary": 1, "hue": "#b13e53", "text": "+0.5 Boost while you are not leading.", "traits": [{ "effect": { "kind": "mult", "amount": 0.5 }, "when": { "pos": "chase" }}] },
+  { "id": "accountant", "name": "Accountant", "role": "Money", "cost": 5, "salary": 1, "hue": "#38b764", "text": "+$2 every session. Interest cap raised to $10.", "income": 2, "interestCap": 5 }
+]

@@ -1,0 +1,108 @@
+.btn {
+  background: var(--panel-2);
+  border: 0;
+  padding: 9px 20px;
+  font-size: 22px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  clip-path: var(--cut);
+  box-shadow: inset 0 0 0 2px var(--line-2);
+  transition: transform .06s, filter .1s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  filter: brightness(1.25);
+}
+
+.btn:active {
+  transform: translateY(3px) scale(.97);
+  filter: brightness(.85);
+}
+
+.btn.go {
+  background: var(--amber);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.btn.amber {
+  background: transparent;
+  color: var(--amber);
+  box-shadow: inset 0 0 0 2px var(--amber);
+}
+
+.btn.danger {
+  background: var(--red);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--mute);
+}
+
+.btn small {
+  font-size: 14px;
+  color: var(--dim);
+  margin-left: 4px;
+}
+
+.btn.wide {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.btn.wide small {
+  display: block;
+  margin: 3px 0 0;
+  font-family: var(--f2);
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: inherit;
+  opacity: .75;
+}
+
+.btn.switch {
+  min-width: 62px;
+  color: var(--mute);
+}
+
+.btn.switch.on {
+  background: var(--cyan);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.btn.sm {
+  font-size: 17px;
+  padding: 5px 13px;
+  letter-spacing: 1px;
+}
+
+.btn.xl {
+  font-size: 30px;
+  padding: 13px 30px;
+}
+
+.btn.off {
+  opacity: .3;
+  pointer-events: none;
+}
+
+.ov-foot .btn {
+  margin-left: auto;
+  min-width: 300px;
+}
+
+.garage-side > .btn.go {
+  animation: go-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes go-pulse {
+  50% {
+    box-shadow: 0 0 26px color-mix(in srgb, var(--amber) 70%, transparent);
+  }
+}

@@ -1,0 +1,8 @@
+import { html } from '@grainular/nord'
+import './tile.css'
+
+export type EmptyBayProps = { label?: string; no?: number }
+
+/** A dashed placeholder where a part, crew member or shop item would be. */
+export const EmptyBay = ({ label = '', no }: EmptyBayProps) =>
+  html`<div class="bay-empty">${no == null ? '' : html`<span class="bay-no">${no}</span>`}${label}</div>`

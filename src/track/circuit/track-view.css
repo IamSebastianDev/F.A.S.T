@@ -1,0 +1,21 @@
+.track {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+
+canvas.track {
+  image-rendering: auto;
+}
+
+.ov-track canvas.track,
+.frame .race-stage .track-frame canvas.track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}

@@ -1,0 +1,63 @@
+import { html, on } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { setSetting, settings, type Settings } from '../settings'
+import { settingsOpen } from '../state/overlays'
+import { Button } from '../ui/button.nord'
+import { type Content } from '../ui/content'
+import { Dialog } from '../ui/dialog.nord'
+import { pick } from '../ui/pick'
+import './settings-panel.css'
+
+const SPEEDS = [1, 2, 4]
+const VOLUME_STEPS = 10
+
+type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
+
+type RowProps = { name: string; note?: string; children?: Content }
+const Row = ({ name, note = '', children = '' }: RowProps) => html`
+  <div class="set-row"><div><b>${name}</b><small>${note}</small></div><div class="set-ctl">${children}</div></div>
+`
+
+type ToggleProps = { flag: Flag }
+const Toggle = ({ flag }: ToggleProps) => html`
+  <Button size="sm" sound=${sfx.select} state=${pick(settings, (s) => (s[flag] ? 'switch on' : 'switch'))} onClick=${() => setSetting(flag, !settings()[flag])}>
+    ${pick(settings, (s) => (s[flag] ? 'ON' : 'OFF'))}
+  </Button>
+`
+
+const setVolume = (v: number) => setSetting('volume', Math.max(0, Math.min(VOLUME_STEPS, v)))
+
+const toggleFullscreen = () => {
+  if (document.fullscreenElement) return void document.exitFullscreen()
+  void document.documentElement.requestFullscreen?.().catch(() => {})
+}
+
+export const SettingsPanel = () => {
+  const close = () => settingsOpen.set(false)
+  const pips = Array.from({ length: VOLUME_STEPS }, (_, i) => html`
+    <i class="${pick(settings, (s) => (i < s.volume ? 'on' : ''))}" ${on('click', () => { setVolume(i + 1); sfx.buy() })}></i>
+  `)
+  const speeds = SPEEDS.map((v) => html`
+    <Button size="sm" sound=${sfx.select} state=${pick(settings, (s) => (s.speed === v ? 'switch on' : 'switch'))} onClick=${() => setSetting('speed', v)}>${v}×</Button>
+  `)
+
+  return html`
+    <Dialog top onClose=${close}>
+      <div class="panel settings">
+        <div class="sheet-head"><span class="sheet-title">SETTINGS</span><Button size="sm" onClick=${close}>DONE</Button></div>
+        <Row name="Volume">
+          <Button size="sm" sound=${sfx.buy} onClick=${() => setVolume(settings().volume - 1)}>−</Button>
+          <div class="vol">${pips}</div>
+          <Button size="sm" sound=${sfx.buy} onClick=${() => setVolume(settings().volume + 1)}>+</Button>
+        </Row>
+        <Row name="Lap speed">${speeds}</Row>
+        <Row name="Haptics" note="Vibration on phones and tablets"><Toggle flag="haptics" /></Row>
+        <Row name="Screen shake"><Toggle flag="shake" /></Row>
+        <Row name="Reduce motion" note="Turns off animations and shake"><Toggle flag="reduceMotion" /></Row>
+        <Row name="Plain text font" note="Use a regular font for small text"><Toggle flag="plainFont" /></Row>
+        <Row name="Crew chief hints" note="Gus explains each thing once per career"><Toggle flag="hints" /></Row>
+        <Row name="Fullscreen"><Button size="sm" onClick=${toggleFullscreen}>TOGGLE</Button></Row>
+      </div>
+    </Dialog>
+  `
+}

@@ -1,0 +1,52 @@
+import { type Car } from '../car/car'
+import { PLAYER_ID } from '../constants'
+import { CARD, cardFits } from '../defs/cards'
+import { SECTION } from '../defs/sections'
+import { scoreSection, type Score } from '../scoring/score-section'
+import { aiPace } from './ai-pace'
+import { type Rng } from './rng'
+import { orderOf, type Entrant, type Session } from './session'
+
+export type SectionResult = { session: Session; score: Score; blockedBy: string | null }
+
+export const resolveSection = (s: Session, car: Car, weekend: number, playerCard: string, aiCards: Record<string, string>, rng: Rng = Math.random): SectionResult => {
+  const order = orderOf(s)
+  const weather = s.weather[s.lap - 1]
+  const section = s.sections[s.sec]
+  let score!: Score
+  const next: Entrant[] = s.entrants.map((e) => {
+    const pos = order.indexOf(e.id) + 1
+    if (e.id === PLAYER_ID) {
+      score = scoreSection(car, {
+        weather, lap: s.lap, laps: s.laps, section, perLap: s.sections.length, pos, field: order.length,
+        condition: s.condition, card: playerCard, streak: s.streak,
+      })
+      return { ...e, total: e.total + score.pace, last: score.pace, played: playerCard, matched: score.match, blocked: false }
+    }
+    const card = aiCards[e.id] ?? SECTION[section].rivalCard
+    const pace = aiPace(e.id, weekend, section, card, pos === 1, weather, rng)
+    return { ...e, total: e.total + pace, last: pace, played: card, matched: cardFits(card, section), blocked: false }
+  })
+  // Defend: anyone who started the section behind a defender cannot finish it ahead of them.
+  let blockedBy: string | null = null
+  const before = Object.fromEntries(s.entrants.map((e) => [e.id, e.total]))
+  for (const id of order) {
+    const d = next.find((e) => e.id === id)!
+    if (!d.played || !CARD[d.played].block) continue
+    for (const x of next) {
+      if (before[x.id] < before[d.id] && x.total >= d.total) {
+        x.total = d.total - 1
+        x.blocked = true
+        if (x.id === PLAYER_ID) blockedBy = d.id
+      }
+    }
+  }
+  const lapEnds = s.sec + 1 >= s.sections.length
+  return {
+    session: {
+      ...s, entrants: next, condition: score.conditionAfter,
+      lap: lapEnds ? s.lap + 1 : s.lap, sec: lapEnds ? 0 : s.sec + 1, streak: lapEnds ? 0 : s.streak + (score.match ? 1 : 0),
+    },
+    score, blockedBy,
+  }
+}

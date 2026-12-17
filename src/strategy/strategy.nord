@@ -1,0 +1,83 @@
+import { grain } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { MIN_DECK, RULES } from '../game/constants'
+import { CARDS, cardFits } from '../game/defs/cards'
+import { SECTION, type SectionType } from '../game/defs/sections'
+import { sfx } from '../fx/sfx'
+import { removeCard } from '../garage/moves'
+import { strategyView } from '../state/overlays'
+import { run } from '../state/run'
+import { CardTile } from '../tiles/card-tile.nord'
+import { SecBadge } from '../tiles/sec-badge.nord'
+import { Button } from '../ui/button.nord'
+import { Dialog } from '../ui/dialog.nord'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import './strategy.css'
+
+const SECTIONS = Object.keys(SECTION) as SectionType[]
+/** Cards are shown in the order they are defined, not the order they were bought. */
+const RANK = Object.fromEntries(CARDS.map((card, i) => [card.id, i]))
+
+type View = NonNullable<ReturnType<typeof strategyView>>
+
+/** Every card with its place in the deck, sorted, and whether a copy of it is still in the pile. */
+const layOut = ({ deck, pile }: View) => {
+  const left: Record<string, number> = {}
+  for (const id of pile ?? deck) left[id] = (left[id] ?? 0) + 1
+  return deck
+    .map((id, idx) => ({ id, idx }))
+    .sort((a, b) => RANK[a.id] - RANK[b.id])
+    .map((card) => {
+      const lit = (left[card.id] ?? 0) > 0
+      if (lit) left[card.id] -= 1
+      return { ...card, lit }
+    })
+}
+
+/** Every card in the race strategy, one face per card. On track, cards already drawn are dimmed; in the garage one can be removed. */
+export const Strategy = () => {
+  const close = () => strategyView.set(null)
+  const picked = grain<number | null>(null)
+
+  const remove = () => {
+    const idx = picked()
+    if (idx == null) return
+    picked.set(null)
+    if (removeCard(idx)) strategyView.set({ deck: run()!.deck, edit: true })
+  }
+
+  const sheet = (view: View) => {
+    const pickCard = (idx: number) => () => {
+      if (!view.edit) return
+      sfx.select()
+      picked.set(picked() === idx ? null : idx)
+    }
+    const cards = layOut(view).map(({ id, idx, lit }) => html`
+      <div class="strat-item ${lit ? '' : 'gone'}">
+        <CardTile id=${id} subject=${{ kind: 'card', id, owned: true, idx }} onTap=${pickCard(idx)} state=${pick(picked, (p) => (p === idx ? 'sel' : ''))} />
+      </div>
+    `)
+    const count = view.pile ? `${view.pile.length} of ${view.deck.length} left to draw` : `${view.deck.length} cards · hand of ${RULES.handSize}`
+    const locked = pick(picked, (p) => (p == null || view.deck.length <= MIN_DECK ? 'off' : ''))
+
+    return html`
+      <div class="panel strategy">
+        <div class="sheet-head">
+          <span class="sheet-title">RACE STRATEGY</span>
+          <div class="strat-cover">
+            ${SECTIONS.map((sec) => html`<span class="strat-sec"><SecBadge sec=${sec} size=${22} /><b>${view.deck.filter((id) => cardFits(id, sec)).length}</b></span>`)}
+          </div>
+          <Button size="sm" onClick=${close}>CLOSE</Button>
+        </div>
+        <div class="strat-grid">${cards}</div>
+        <div class="strat-foot">
+          <span>${count}</span>
+          ${view.edit ? html`<Button size="sm" variant="danger" state=${locked} sound=${() => {}} onClick=${remove}>REMOVE +$${RULES.cardSellValue}</Button>` : ''}
+        </div>
+      </div>
+    `
+  }
+
+  return html`<Dialog top onClose=${close}>${region(strategyView, (view) => (view ? sheet(view) : html``))}</Dialog>`
+}

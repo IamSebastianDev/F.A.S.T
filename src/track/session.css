@@ -1,0 +1,28 @@
+.session-screen {
+  grid-template-columns: 300px minmax(0, 1fr) 300px;
+  grid-template-rows: 52px minmax(0, 1fr) 208px;
+  grid-template-areas: 'top top top' 'tele center right' 'tele hand right';
+}
+
+.session-screen.frame {
+  grid-template-rows: 46px 150px minmax(0, 1fr) 208px;
+  grid-template-areas: 'hud hud' 'build side' 'board side' 'hand hand';
+}
+
+.race-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.session-screen.frame {
+  grid-template-columns: 206px minmax(0, 1fr) 296px;
+  grid-template-rows: 46px minmax(0, 1fr) 208px;
+  grid-template-areas: 'hud hud hud' 'build stage side' 'hand hand hand';
+}
+
+.session-screen .race-side {
+  gap: 8px;
+}

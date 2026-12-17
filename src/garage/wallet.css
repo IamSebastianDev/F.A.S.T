@@ -1,0 +1,52 @@
+.wallet {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 2px 16px 4px;
+  background: var(--inset);
+  border-left: 5px solid var(--green);
+}
+
+.wallet b {
+  font-size: 52px;
+  line-height: .95;
+  color: var(--green);
+  font-weight: normal;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.wallet small {
+  font-family: var(--f2);
+  font-size: 17px;
+  color: var(--green);
+  opacity: .8;
+}
+
+.wallet.changed b {
+  animation: wallet-hit .35s ease-out;
+}
+
+.wallet-delta {
+  position: absolute;
+  left: 14px;
+  top: -14px;
+  font-size: 24px;
+  padding: 0 8px 2px;
+  background: var(--green);
+  color: var(--ink);
+  animation: gdelta 1s ease-out both;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.wallet-delta.neg {
+  background: var(--red);
+}
+
+@keyframes wallet-hit {
+  30% {
+    transform: scale(1.25);
+    filter: brightness(1.8);
+  }
+}

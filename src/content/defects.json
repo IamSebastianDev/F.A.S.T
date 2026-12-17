@@ -1,0 +1,12 @@
+[
+  { "id": "thermal", "name": "Thermal Instability", "trait": { "effect": { "kind": "mult", "amount": -0.6 }, "when": { "weather": ["cold"] }}, "counter": "Avoid the cold, or hire a Meteorologist." },
+  { "id": "overheat", "name": "Overheating", "trait": { "effect": { "kind": "mult", "amount": -0.5 }, "when": { "lap": "late" }}, "counter": "Worst in long races." },
+  { "id": "hungry", "name": "Power Hungry", "trait": { "effect": { "kind": "wear", "amount": 8 }}, "counter": "Stack Reliability, or bring a Mechanic." },
+  { "id": "loose", "name": "Loose Fit", "trait": { "effect": { "kind": "stat", "stat": "handling", "amount": -10 }}, "counter": "Irrelevant on power tracks." },
+  { "id": "heavy", "name": "Overweight", "trait": { "effect": { "kind": "stat", "stat": "accel", "amount": -10 }}, "counter": "Irrelevant on flowing tracks." },
+  { "id": "draggy", "name": "Draggy", "trait": { "effect": { "kind": "stat", "stat": "top", "amount": -10 }}, "counter": "Irrelevant on twisty tracks." },
+  { "id": "hydro", "name": "Hydrophobic", "trait": { "effect": { "kind": "mult", "amount": -0.6 }, "when": { "weather": ["rain"] }}, "counter": "A Wet Line card ignores it for a section." },
+  { "id": "fragile", "name": "Fragile", "trait": { "effect": { "kind": "mult", "amount": -0.8 }, "when": { "state": "damaged" }}, "counter": "Stay above 50% condition." },
+  { "id": "shy", "name": "Stage Fright", "trait": { "effect": { "kind": "mult", "amount": -0.5 }, "when": { "pos": "lead" }}, "counter": "" },
+  { "id": "pricey", "name": "Expensive Taste", "trait": { "effect": { "kind": "money", "amount": -1 }}, "counter": "" }
+]

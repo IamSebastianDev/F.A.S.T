@@ -1,0 +1,101 @@
+.wordmark {
+  font-size: 44px;
+  letter-spacing: 3px;
+  color: var(--amber);
+  transform: skewX(-10deg);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.bank {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+}
+
+.bank small {
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: var(--mute);
+}
+
+.bank b {
+  font-size: 40px;
+  color: var(--green);
+}
+
+.ov-head .wordmark {
+  margin-right: 8px;
+}
+
+.ov-head .bank {
+  margin-left: auto;
+}
+
+.hud {
+  grid-area: hud;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hud .wordmark {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.hud-kind {
+  font-size: 26px;
+  letter-spacing: 2px;
+  padding: 2px 14px 4px;
+  background: var(--cyan);
+  color: var(--ink);
+  clip-path: var(--cut);
+}
+
+.hud-track {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hud-track b {
+  font-size: 24px;
+  font-weight: normal;
+}
+
+.hud-track small {
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--mute);
+}
+
+.hud-secs {
+  display: flex;
+  gap: 4px;
+}
+
+.hud-laps {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 8px;
+}
+
+.hud-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+}
+
+.hud .bank b {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.garage-screen .hud .bank {
+  display: none;
+}

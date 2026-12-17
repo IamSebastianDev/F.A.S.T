@@ -1,0 +1,96 @@
+.pile {
+  position: absolute;
+  left: 0;
+  bottom: 30px;
+  width: 74px;
+  height: 98px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+}
+
+.pile i {
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  width: 58px;
+  height: 78px;
+  background: linear-gradient(#262d40, #171b27);
+  border: 3px solid var(--line-2);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.pile i:nth-child(2) {
+  transform: translate(4px, -4px);
+}
+
+.pile i:nth-child(3) {
+  transform: translate(8px, -8px);
+}
+
+.pile b {
+  position: absolute;
+  left: 14px;
+  top: -4px;
+  width: 58px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  color: var(--amber);
+}
+
+.pile:hover i {
+  border-color: var(--text);
+}
+
+.pile.big {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  flex: none;
+  width: 104px;
+  height: 132px;
+  pointer-events: none;
+}
+
+.pile.big i {
+  width: 84px;
+  height: 112px;
+}
+
+.pile.big b {
+  width: 84px;
+  height: 112px;
+  font-size: 52px;
+}
+
+.session-screen .pile {
+  left: 20px;
+}
+
+.garage-side .pile.big {
+  width: 74px;
+  height: 94px;
+}
+
+.garage-side .pile.big i,
+.garage-side .pile.big b {
+  width: 58px;
+  height: 78px;
+}
+
+.garage-side .pile.big b {
+  font-size: 36px;
+}
+
+.garage-side .strat-open:hover .pile.big {
+  transform: translateY(-4px) rotate(-3deg);
+}
+
+.pile.big {
+  transition: transform .12s;
+}

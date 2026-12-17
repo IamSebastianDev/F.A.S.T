@@ -1,0 +1,71 @@
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  cursor: pointer;
+  transition: transform .1s, border-color .1s;
+  min-height: 236px;
+}
+
+.slot:hover {
+  transform: translateY(-4px);
+  border-color: var(--amber);
+}
+
+.slot.empty {
+  border-style: dashed;
+}
+
+.slot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 30px;
+}
+
+.slot-no {
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: var(--amber);
+}
+
+.slot-blank {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  letter-spacing: 6px;
+  color: var(--dim);
+}
+
+.slot-run {
+  margin-top: auto;
+  background: var(--inset);
+  padding: 6px 8px;
+  font-size: 20px;
+  color: var(--mute);
+  border-left: 4px solid var(--line-2);
+}
+
+.slot-run small {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin-bottom: 2px;
+}
+
+.slot-run.live {
+  color: var(--text);
+  border-left-color: var(--amber);
+}
+
+.slot-run.live small {
+  color: var(--amber);
+}
+
+.slot-go {
+  text-align: center;
+  margin-top: 4px;
+}

@@ -1,0 +1,7 @@
+{
+  "straight": { "icon": "sec-straight", "name": "Straight", "short": "STR", "stat": "top", "color": "#41a6f6", "rivalCard": "flat" },
+  "climb": { "icon": "sec-climb", "name": "Climb", "short": "CLB", "stat": "power", "color": "#ef7d57", "rivalCard": "flat" },
+  "sweeper": { "icon": "sec-sweeper", "name": "Sweeper", "short": "SWP", "stat": "handling", "color": "#a7f070", "rivalCard": "line" },
+  "hairpin": { "icon": "sec-hairpin", "name": "Hairpin", "short": "HPN", "stat": "braking", "color": "#c58aff", "rivalCard": "brake" },
+  "chicane": { "icon": "sec-chicane", "name": "Chicane", "short": "CHI", "stat": "accel", "color": "#ffcd75", "rivalCard": "brake" }
+}

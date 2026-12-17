@@ -1,0 +1,129 @@
+.tip {
+  position: absolute;
+  width: 310px;
+  z-index: 95;
+  pointer-events: none;
+  background: var(--panel);
+  border: 2px solid var(--text);
+  padding: 10px 12px;
+  box-shadow: 6px 8px 0 rgba(0,0,0,.5);
+  animation: tip-in .1s ease-out;
+}
+
+.tip.pinned {
+  pointer-events: auto;
+  border-color: var(--amber);
+}
+
+.tip > .in-line:first-child {
+  margin-top: 0;
+}
+
+.tip .in-title {
+  font-size: 26px;
+}
+
+.tip .in-sub {
+  margin-bottom: 6px;
+}
+
+.in-title {
+  font-size: 28px;
+}
+
+.in-sub {
+  font-size: 17px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 2px 0 8px;
+}
+
+.in-line {
+  font-family: var(--f2);
+  font-size: 19px;
+  line-height: 1.05;
+  padding: 4px 8px;
+  margin-top: 4px;
+  background: var(--inset);
+  border-left: 4px solid var(--line-2);
+}
+
+.t-base {
+  border-left-color: var(--cyan);
+  color: #c9f1ff;
+}
+
+.t-boost {
+  border-left-color: var(--amber);
+  color: #ffe2a0;
+}
+
+.t-money {
+  border-left-color: var(--green);
+  color: var(--green);
+}
+
+.t-bad {
+  border-left-color: var(--red);
+  color: #ffb3bb;
+}
+
+.t-unknown {
+  color: var(--mute);
+  border-left-style: dashed;
+}
+
+.in-defect {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 2px dashed var(--red);
+  font-family: var(--f2);
+  font-size: 17px;
+  line-height: 1.05;
+  color: #ffb3bb;
+}
+
+.in-defect b {
+  display: block;
+  color: var(--red);
+  font-family: var(--f);
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.in-defect small {
+  display: block;
+  color: var(--mute);
+  margin-top: 3px;
+}
+
+.in-note {
+  font-family: var(--f2);
+  font-size: 17px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+
+.in-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.plain-font .in-line {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.plain-font .in-note {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}

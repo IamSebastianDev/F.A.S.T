@@ -1,0 +1,22 @@
+import { html, type Subscribable } from '@grainular/nord'
+import { WEATHER, type Weather } from '../game/defs/weather'
+import { sprite } from '../ui/sprite'
+import { hoverable } from './bind-tile'
+import './wx-chip.css'
+
+export type WxChipProps = {
+  weather: Weather
+  /** `now` or `done` while a session is running. */
+  state?: Subscribable<string> | string
+  /** Lap number, shown under the chip. */
+  lap?: number
+}
+
+export const WxChip = ({ weather, state = '', lap }: WxChipProps) => {
+  const { enter, leave } = hoverable({ kind: 'weather', weather })
+  return html`
+    <div class="wx ${state}" style="--wx:${WEATHER[weather].color}" ${enter} ${leave}>
+      ${sprite(weather, 24)} ${lap == null ? '' : html`<span class="wx-lap">L${lap}</span>`}
+    </div>
+  `
+}

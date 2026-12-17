@@ -1,0 +1,56 @@
+.settings {
+  width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  animation: sheet-in .2s ease-out;
+}
+
+.set-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: var(--inset);
+  padding: 8px 12px;
+  min-height: 52px;
+}
+
+.set-row b {
+  font-size: 24px;
+  display: block;
+}
+
+.set-row small {
+  font-family: var(--f2);
+  font-size: 17px;
+  color: var(--mute);
+}
+
+.set-ctl {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.vol {
+  display: flex;
+  gap: 3px;
+}
+
+.vol i {
+  width: 14px;
+  height: 26px;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.vol i.on {
+  background: var(--cyan);
+}
+
+.plain-font .set-row small {
+  font-size: 13px;
+  line-height: 1.2;
+}

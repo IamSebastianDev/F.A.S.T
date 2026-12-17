@@ -1,0 +1,40 @@
+import { grain } from '@grainular/grains'
+import { html, on } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { CONFIRM_MS } from './constants'
+import { pick } from './pick'
+
+export type ConfirmButtonProps = {
+  label: string
+  /** Shown after the first press, until the second press or the timeout. */
+  sure: string
+  size?: 'sm'
+  variant?: 'ghost'
+  wide?: boolean
+  onConfirm: () => void
+}
+
+/** A button that asks once more before doing something you cannot undo. */
+export const ConfirmButton = ({ label, sure, size, variant, wide = false, onConfirm }: ConfirmButtonProps) => {
+  const armed = grain(false)
+  let timer = 0
+
+  const click = (e: Event) => {
+    e.stopPropagation()
+    clearTimeout(timer)
+    if (armed()) {
+      armed.set(false)
+      onConfirm()
+      return
+    }
+    sfx.select()
+    armed.set(true)
+    timer = window.setTimeout(() => armed.set(false), CONFIRM_MS)
+  }
+
+  return html`
+    <button class="btn ${size ?? ''} ${variant ?? ''} ${wide ? 'wide' : ''} ${pick(armed, (a) => (a ? 'danger' : ''))}" ${on('click', click)}>
+      ${pick(armed, (a) => (a ? sure : label))}
+    </button>
+  `
+}

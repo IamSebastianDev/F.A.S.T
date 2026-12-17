@@ -1,0 +1,48 @@
+import { ARROW_KEYS } from './constants'
+import { clearCursor, cursorTarget, moveCursor, pressCursor, setCursorRoot } from './cursor'
+import { padMode, startGamepads } from './gamepad'
+import { pause } from './pause'
+import { usingPad } from './registry'
+
+/** Pointer movement smaller than this is jitter, not the player reaching for the mouse. */
+const POINTER_JITTER = 3
+
+/** Call once with the stage element. Returns the cleanup. */
+export const initInput = (stage: HTMLElement) => {
+  setCursorRoot(stage)
+
+  const key = (e: KeyboardEvent) => {
+    if (e.code === 'Escape') return pause()
+    const dir = ARROW_KEYS[e.code as keyof typeof ARROW_KEYS]
+    if (dir) {
+      e.preventDefault()
+      padMode(true)
+      moveCursor(dir)
+      return
+    }
+    // Enter acts on the cursor; Space stays the "next" key.
+    if (e.code !== 'Enter' || !usingPad() || !cursorTarget()) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    pressCursor('a')
+  }
+
+  // The mouse takes over from the controller as soon as it is really used.
+  const pointer = (e: PointerEvent) => {
+    const jitter = e.type === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < POINTER_JITTER
+    if (!usingPad() || jitter) return
+    padMode(false)
+    clearCursor()
+  }
+
+  window.addEventListener('keydown', key, true)
+  window.addEventListener('pointermove', pointer)
+  window.addEventListener('pointerdown', pointer)
+  startGamepads()
+
+  return () => {
+    window.removeEventListener('keydown', key, true)
+    window.removeEventListener('pointermove', pointer)
+    window.removeEventListener('pointerdown', pointer)
+  }
+}

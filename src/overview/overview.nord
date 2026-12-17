@@ -1,0 +1,35 @@
+import { html, mounted } from '@grainular/nord'
+import { say } from '../coach/coach'
+import { PLAYER_ID } from '../game/constants'
+import { kindOf, type Run } from '../game/season/run'
+import { Classification } from '../results/classification.nord'
+import { Button } from '../ui/button.nord'
+import { NextSession } from './next-session.nord'
+import { SeasonHeader } from './season-header.nord'
+import './overview.css'
+
+/** Gus speaks once the screen has settled. */
+const GREETING_MS = 500
+
+export type OverviewProps = { run: Run; onContinue: () => void }
+
+/** The screen before the garage: the session that comes next, and the grid it starts from. */
+export const Overview = ({ run, onContinue }: OverviewProps) => {
+  const grid = run.lastOrder.filter((id) => id === PLAYER_ID || run.alive.includes(id))
+  const greet = mounted(() => {
+    const timer = setTimeout(() => say(kindOf(run) === 'RACE' ? 'race' : 'hello'), GREETING_MS)
+    return () => clearTimeout(timer)
+  })
+
+  return html`
+    <div class="screen overview" ${greet}>
+      <SeasonHeader run=${run} />
+      <section class="panel ov-last">
+        <div class="sheet-head"><span class="sheet-title">GRID</span></div>
+        <Classification order=${grid} />
+      </section>
+      <NextSession run=${run} />
+      <footer class="ov-foot"><Button variant="go" size="xl" onClick=${onContinue}>GARAGE</Button></footer>
+    </div>
+  `
+}

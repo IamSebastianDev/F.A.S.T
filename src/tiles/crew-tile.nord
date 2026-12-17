@@ -1,0 +1,22 @@
+import { html } from '@grainular/nord'
+import { CREW } from '../game/defs/crew'
+import { sprite } from '../ui/sprite'
+import { bindTile } from './bind-tile'
+import { type TileProps } from './tile-props'
+import './tile.css'
+
+export type CrewTileProps = TileProps & { id: string }
+
+export const CrewTile = (props: CrewTileProps) => {
+  const { id, state = '', pop = '' } = props
+  const crew = CREW[id]
+  const { sel, grab, reg, enter, leave } = bindTile(props)
+
+  return html`
+    <div class="tile crew ${sel} ${state}" ${grab} ${reg} ${enter} ${leave}>
+      <div class="tile-icon" style="--c:#262c3b">${sprite('crew', 44, crew.hue)}</div>
+      <div class="tile-name">${crew.name}</div>
+      ${pop}
+    </div>
+  `
+}

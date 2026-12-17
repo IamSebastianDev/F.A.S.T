@@ -1,0 +1,40 @@
+.drag-ghost {
+  position: fixed !important;
+  z-index: 1000;
+  pointer-events: none;
+  margin: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--ghost-scale, 1)) rotate(5deg) !important;
+  box-shadow: 10px 14px 0 rgba(0,0,0,.45);
+  border-color: var(--amber) !important;
+  opacity: .96;
+  animation: none !important;
+}
+
+.drag-src {
+  opacity: .25;
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+}
+
+.drop-ok {
+  outline: 2px dashed var(--cyan);
+  outline-offset: 2px;
+  animation: beckon .7s steps(2) infinite;
+}
+
+.drop-over {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+  animation: none;
+}
+
+@keyframes beckon {
+  50% {
+    outline-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+  }
+}

@@ -1,0 +1,32 @@
+import { html } from '@grainular/nord'
+import { abandonSeason, quitToHq } from '../state/career'
+import { archiveOpen, menuOpen, settingsOpen } from '../state/overlays'
+import { run } from '../state/run'
+import { Button } from '../ui/button.nord'
+import { ConfirmButton } from '../ui/confirm-button.nord'
+import { Dialog } from '../ui/dialog.nord'
+import './menu.css'
+
+/** The pause menu. */
+export const Menu = () => {
+  const close = () => menuOpen.set(false)
+  const leave = (then: () => void) => () => {
+    close()
+    then()
+  }
+  const note = run()?.stage === 'session' ? 'This session is not saved. You will resume in the garage before it.' : 'Your garage is saved automatically.'
+
+  return html`
+    <Dialog onClose=${close}>
+      <div class="panel menu">
+        <div class="sheet-title">PAUSED</div>
+        <Button variant="go" wide onClick=${close}>RESUME</Button>
+        <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
+        <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
+        <Button wide onClick=${leave(quitToHq)}>SAVE &amp; QUIT TO HQ</Button>
+        <div class="menu-note">${note}</div>
+        <ConfirmButton label="ABANDON SEASON" sure="REALLY ABANDON IT?" variant="ghost" wide onConfirm=${leave(abandonSeason)} />
+      </div>
+    </Dialog>
+  `
+}

@@ -1,0 +1,22 @@
+.menu {
+  width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  animation: sheet-in .2s ease-out;
+}
+
+.menu-note {
+  font-family: var(--f2);
+  font-size: 17px;
+  color: var(--mute);
+  line-height: 1.1;
+  text-align: center;
+  padding: 0 8px 8px;
+}
+
+.plain-font .menu-note {
+  font-size: 13px;
+  line-height: 1.2;
+}

@@ -1,0 +1,44 @@
+import { html } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { career, closeSlot, continueSeason, slot, startSeason } from '../state/career'
+import { archiveOpen, settingsOpen } from '../state/overlays'
+import { Button } from '../ui/button.nord'
+import { ConfirmButton } from '../ui/confirm-button.nord'
+import { region } from '../ui/region'
+import { CareerRecord } from './career-record.nord'
+import { seasonText } from './career-text'
+import { Streaks } from './streaks.nord'
+import './hq.css'
+
+const start = () => {
+  sfx.go()
+  startSeason()
+}
+
+/** Team HQ: the main menu of an open career. */
+export const Hq = () => html`
+  <div class="screen hq-screen">
+    <Streaks />
+    <div class="hq-menu">
+      <div class="logo hq-logo">F.A.S.T.</div>
+      <div class="label">Career ${(slot() ?? 0) + 1} · Team HQ</div>
+      ${region(career, (c) =>
+        c?.run
+          ? html`
+              <Button variant="go" size="xl" wide sound=${sfx.go} onClick=${continueSeason}>CONTINUE SEASON<small>${seasonText(c.run)}</small></Button>
+              <ConfirmButton label="NEW SEASON" sure="ABANDON THE CURRENT ONE?" wide onConfirm=${start} />
+            `
+          : html`<Button variant="go" size="xl" wide sound=${sfx.go} onClick=${startSeason}>NEW SEASON</Button>`,
+      )}
+      <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
+      <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
+      <Button variant="ghost" wide onClick=${closeSlot}>CHANGE CAREER</Button>
+    </div>
+    <div class="hq-side">
+      <div class="panel">
+        <div class="label">Career record</div>
+        ${region(career, (c) => (c ? html`<CareerRecord profile=${c.profile} />` : html``))}
+      </div>
+    </div>
+  </div>
+`

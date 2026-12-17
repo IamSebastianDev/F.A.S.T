@@ -1,0 +1,77 @@
+import { derived } from '@grainular/grains'
+import { html, mounted, on } from '@grainular/nord'
+import { say } from '../coach/coach'
+import { displayStats } from '../game/car/display-stats'
+import { knownIn } from '../game/season/known-in'
+import { carOf, kindOf, type Run } from '../game/season/run'
+import { sfx } from '../fx/sfx'
+import { onPad } from '../input/registry'
+import { BuildRow } from '../shell/build-row.nord'
+import { Hud } from '../shell/hud.nord'
+import { run as liveRun } from '../state/run'
+import { selected } from '../state/subject'
+import { Tooltip } from '../tiles/tooltip.nord'
+import { Button } from '../ui/button.nord'
+import { drop } from '../ui/drag/drop'
+import { pick } from '../ui/pick'
+import { sameList } from '../ui/same-list'
+import { buyPartAt, hire, justLanded, moveTo } from './moves'
+import { GARAGE_HINTS, garagePad } from './pad-actions'
+import { Radar } from './radar.nord'
+import { Shop } from './shop.nord'
+import { StrategyPile } from './strategy-pile.nord'
+import { tileActions } from './tile-actions.nord'
+import './garage.css'
+
+/** Gus explains the shop once the offers have been dealt. */
+const SHOP_HINT_MS = 700
+
+/** A shop part dropped on a bay is bought into it; a fitted part dropped on a bay moves there. */
+const bayDrop = (bay: number) =>
+  drop(
+    (p) => p.kind === 'shop-part' || p.kind === 'part',
+    (p) => {
+      if (p.kind === 'shop-part') buyPartAt(p.i, bay)
+      if (p.kind === 'part') moveTo(p.uid, bay)
+    },
+  )
+const crewDrop = drop((p) => p.kind === 'shop-crew', hire)
+
+export type GarageProps = { run: Run; onStart: () => void; onOverview: () => void }
+
+/** Between sessions: buy parts, crew and cards, and arrange the car. */
+export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
+  const kind = kindOf(run)
+  const live = () => liveRun() ?? run
+  const carKey = pick(liveRun, (r) => (r ? [r.parts, r.crew, r.shop.parts] : []), sameList)
+  const known = derived(carKey, () => knownIn(live()))
+  const stats = derived(carKey, () => displayStats(carOf(live()), knownIn(live())))
+
+  const hint = mounted(() => {
+    const timer = setTimeout(() => {
+      if (!live().parts.length) say('shop')
+    }, SHOP_HINT_MS)
+    return () => clearTimeout(timer)
+  })
+  // A press on empty space puts the selection away.
+  const deselect = on('pointerdown', (e) => {
+    if (selected() && !(e.target as HTMLElement).closest('.tile, .tip')) selected.set(null)
+  })
+
+  return html`
+    <div class="screen frame garage-screen" ${onPad(garagePad, GARAGE_HINTS)} ${hint} ${deselect}>
+      <Hud run=${run} tools=${html`<Button size="sm" onClick=${onOverview}>OVERVIEW</Button>`} />
+      <BuildRow editable bayDrop=${bayDrop} crewDrop=${crewDrop} landed=${justLanded} />
+      <section class="center"><Shop /></section>
+      <aside class="garage-side">
+        <div class="panel perf">
+          <div class="label">Performance</div>
+          <Radar stats=${stats} />
+        </div>
+        <StrategyPile />
+        <Button variant="go" size="xl" wide sound=${sfx.click} onClick=${onStart}>${kind === 'RACE' ? 'START RACE' : `START ${kind}`}</Button>
+      </aside>
+      <Tooltip known=${known} actions=${tileActions} />
+    </div>
+  `
+}

@@ -1,0 +1,65 @@
+.garage-screen {
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr) 232px;
+  grid-template-areas: 'top top' 'brief machine' 'brief market';
+}
+
+.center {
+  grid-area: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.frame .center {
+  grid-area: center;
+  flex-direction: row;
+  gap: 12px;
+}
+
+.perf {
+  flex: none;
+  width: 258px;
+  overflow: hidden;
+}
+
+.perf svg {
+  width: 232px;
+  height: 232px;
+  margin: -8px 0 0 0;
+}
+
+.garage-screen .center {
+  grid-row: 2 / 4;
+  flex-direction: column;
+}
+
+.garage-screen.frame {
+  grid-template-rows: 46px 170px minmax(0, 1fr);
+  grid-template-areas: 'hud hud' 'build build' 'center side';
+}
+
+.garage-screen .center {
+  grid-row: auto;
+}
+
+.garage-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.garage-side .perf {
+  flex: 1;
+  width: auto;
+}
+
+.garage-side .perf svg {
+  width: 190px;
+  height: 190px;
+  margin: -12px 0 0 38px;
+}

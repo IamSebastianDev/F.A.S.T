@@ -1,0 +1,10 @@
+[
+  { "id": "you", "name": "You", "code": "YOU", "color": "#f4f4f4", "profile": { "power": 30, "accel": 30, "top": 30, "handling": 30, "braking": 30 }, "strength": 1 },
+  { "id": "krank", "name": "Otto Krank", "code": "KRA", "color": "#94b0c2", "strength": 0.9, "profile": { "power": 30, "accel": 30, "top": 30, "handling": 30, "braking": 30 }},
+  { "id": "flux", "name": "Mina Flux", "code": "FLX", "color": "#a7f070", "strength": 0.95, "profile": { "power": 24, "accel": 36, "top": 22, "handling": 38, "braking": 30 }},
+  { "id": "okoye", "name": "Dash Okoye", "code": "OKO", "color": "#ffcd75", "strength": 1, "profile": { "power": 36, "accel": 26, "top": 40, "handling": 24, "braking": 24 }},
+  { "id": "vandal", "name": "Ilse Vandal", "code": "VAN", "color": "#ef7d57", "strength": 1.04, "profile": { "power": 28, "accel": 34, "top": 26, "handling": 30, "braking": 36 }},
+  { "id": "torque", "name": "Bruno Torque", "code": "TOR", "color": "#b13e53", "strength": 1.08, "profile": { "power": 40, "accel": 30, "top": 34, "handling": 22, "braking": 24 }},
+  { "id": "tanaka", "name": "Suki Tanaka", "code": "TAN", "color": "#73eff7", "strength": 1.12, "profile": { "power": 26, "accel": 32, "top": 28, "handling": 40, "braking": 28 }},
+  { "id": "blitz", "name": "Vera Blitz", "code": "BLZ", "color": "#c58aff", "strength": 1.16, "profile": { "power": 32, "accel": 32, "top": 32, "handling": 32, "braking": 32 }}
+]

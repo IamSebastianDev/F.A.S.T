@@ -1,0 +1,7 @@
+import { $each, html } from '@grainular/nord'
+import { toasts } from '../state/toasts'
+import './toasts.css'
+
+export const Toasts = () => html`
+  <div class="toasts">${$each(toasts).$withKey((t) => t.id).$as((t) => html`<div class="toast">${t.text}</div>`)}</div>
+`

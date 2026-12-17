@@ -1,0 +1,45 @@
+import { html, on } from '@grainular/nord'
+import { type Save } from '../game/career/save'
+import { sfx } from '../fx/sfx'
+import { deleteSlot, openSlot } from '../state/career'
+import { ConfirmButton } from '../ui/confirm-button.nord'
+import { CareerRecord } from './career-record.nord'
+import { seasonText } from './career-text'
+import './slot-card.css'
+
+export type SlotCardProps = { save: Save | null; index: number }
+
+/** One of the three careers on the title screen. The whole card opens it. */
+export const SlotCard = ({ save, index }: SlotCardProps) => {
+  const open = () => {
+    sfx.go()
+    openSlot(index)
+  }
+  const erase = () => {
+    sfx.sell()
+    deleteSlot(index)
+  }
+
+  const body = save
+    ? html`
+        <CareerRecord profile=${save.profile} />
+        <div class="slot-run ${save.run ? 'live' : ''}">
+          ${save.run ? html`<small>SEASON IN PROGRESS</small>${seasonText(save.run)}` : html`<small>NO SEASON IN PROGRESS</small>`}
+        </div>
+        <div class="btn go slot-go">${save.run ? 'CONTINUE' : 'OPEN'}</div>
+      `
+    : html`
+        <div class="slot-blank">EMPTY</div>
+        <div class="btn amber slot-go">NEW CAREER</div>
+      `
+
+  return html`
+    <div class="panel slot ${save ? '' : 'empty'}" ${on('click', open)}>
+      <div class="slot-head">
+        <span class="slot-no">CAREER ${index + 1}</span>
+        ${save ? html`<ConfirmButton label="DELETE" sure="REALLY DELETE?" size="sm" variant="ghost" onConfirm=${erase} />` : ''}
+      </div>
+      ${body}
+    </div>
+  `
+}

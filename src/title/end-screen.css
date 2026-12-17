@@ -1,0 +1,14 @@
+.end-build {
+  display: flex;
+  gap: 8px;
+}
+
+.end-part {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  border: 2px solid var(--ink);
+  border-top: 5px solid var(--r);
+}

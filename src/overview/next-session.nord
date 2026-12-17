@@ -1,0 +1,43 @@
+import { html } from '@grainular/nord'
+import { SESSIONS } from '../game/constants'
+import { SECTION } from '../game/defs/sections'
+import { STAT_NAME } from '../game/defs/stats'
+import { kindOf, trackOf, weatherOf, type Run } from '../game/season/run'
+import { SecBadge } from '../tiles/sec-badge.nord'
+import { WxChip } from '../tiles/wx-chip.nord'
+import { TrackView } from '../track/circuit/track-view.nord'
+import './next-session.css'
+
+export type NextSessionProps = { run: Run }
+
+/** The session that comes next: its circuit, the four sections of a lap, and the weekend's forecast. */
+export const NextSession = ({ run }: NextSessionProps) => {
+  const kind = kindOf(run)
+  const track = trackOf(run)
+  const colours = () => ({ colors: track.sections.map((sec) => SECTION[sec].color), now: -1 })
+
+  const sections = track.sections.map((sec) => html`
+    <div class="ov-sec" style="--s:${SECTION[sec].color}">
+      <SecBadge sec=${sec} size=${34} />
+      <div><b>${SECTION[sec].name}</b><span>${STAT_NAME[SECTION[sec].stat]}</span></div>
+    </div>
+  `)
+  const forecast = SESSIONS.map((session, i) => html`
+    <div class="ov-fc ${i === run.sessionIdx ? 'now' : i < run.sessionIdx ? 'done' : ''}">
+      <b>${session}</b>
+      <div class="fc-icons">${weatherOf(run, session).map((weather) => html`<WxChip weather=${weather} />`)}</div>
+    </div>
+  `)
+
+  return html`
+    <section class="panel ov-next">
+      <div class="sheet-head">
+        <span class="sheet-title"><em>${kind}</em> ${track.name}</span>
+        ${kind === 'RACE' ? html`<span class="ov-out">LAST IS OUT</span>` : ''}
+      </div>
+      <div class="ov-track"><TrackView track=${track} cars=${() => []} weather=${() => weatherOf(run)[0]} sections=${colours} /></div>
+      <div class="ov-secs">${sections}</div>
+      <div class="ov-forecast">${forecast}</div>
+    </section>
+  `
+}

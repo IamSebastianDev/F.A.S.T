@@ -1,0 +1,80 @@
+import { html, type Fragment } from '@grainular/nord'
+import { MISS_FACTOR, RARITY_COLOR } from '../game/constants'
+import { CARD } from '../game/defs/cards'
+import { CREW } from '../game/defs/crew'
+import { DEFECT } from '../game/defs/defects'
+import { PART } from '../game/defs/parts'
+import { SECTION } from '../game/defs/sections'
+import { type Trait } from '../game/defs/traits'
+import { WEATHER } from '../game/defs/weather'
+import { describeTrait, traitHint } from '../game/trait-text'
+import { type Subject } from '../state/subject'
+import { type Known } from './tile-props'
+
+type Of<K extends Subject['kind']> = Extract<Subject, { kind: K }>
+
+/** Colour class for a trait line: what it adds to, or red when it costs something. */
+const traitClass = ({ effect }: Trait): string => {
+  if (effect.kind === 'wear') return 't-bad'
+  if (effect.kind === 'weatherproof') return ''
+  if (effect.amount < 0) return 't-bad'
+  if (effect.kind === 'money') return 't-money'
+  if (effect.kind === 'stat') return 't-base'
+  return 't-boost'
+}
+
+const weather = ({ weather }: Of<'weather'>) => {
+  const w = WEATHER[weather]
+  return html`
+    <div class="in-title" style="color:${w.color}">${w.name}</div>
+    <div class="in-sub">Track condition</div>
+    <div class="in-line">${w.rule}</div>
+  `
+}
+
+const crew = ({ id }: Of<'crew'>) => {
+  const c = CREW[id]
+  return html`
+    <div class="in-title">${c.name}</div>
+    <div class="in-sub">Crew · ${c.role}</div>
+    <div class="in-line">${c.text}</div>
+    <div class="in-note">Salary $${c.salary} after every race</div>
+  `
+}
+
+const card = ({ id }: Of<'card'>) => {
+  const c = CARD[id]
+  const any = c.fits === 'any'
+  const fits = any ? 'Fits any section.' : `Fits ${(c.fits as string[]).map((f) => SECTION[f as keyof typeof SECTION].name).join(' and ')} sections.`
+  return html`
+    <div class="in-title">${c.name}</div>
+    <div class="in-sub">Driving card</div>
+    <div class="in-line">${fits}</div>
+    <div class="in-line t-boost">${c.text}</div>
+    ${any ? '' : html`<div class="in-line t-bad">On any other section: ×${MISS_FACTOR} Boost.</div>`}
+  `
+}
+
+const part = ({ part }: Of<'part'>, known: Known) => {
+  const def = PART[part.defId]
+  const defect = part.defect && known({ uid: part.uid, trait: 'defect' }) ? DEFECT[part.defect] : null
+  const lines = def.traits.map((trait, i) =>
+    known({ uid: part.uid, trait: i })
+      ? html`<div class="in-line ${traitClass(trait)}">${describeTrait(trait)}</div>`
+      : html`<div class="in-line t-unknown">??? <small>· affects ${traitHint(trait)}</small></div>`,
+  )
+  return html`
+    <div class="in-title">${def.name}</div>
+    <div class="in-sub"><span style="color:${RARITY_COLOR[def.rarity]}">${def.rarity}</span> · ${def.category}</div>
+    ${lines}
+    ${defect ? html`<div class="in-defect"><b>Defect · ${defect.name}</b>${describeTrait(defect.trait)}<small>${defect.counter}</small></div>` : ''}
+  `
+}
+
+const DETAIL: { [K in Subject['kind']]: (s: Of<K>, known: Known) => Fragment } = { weather, crew, card, part }
+
+export type SubjectDetailProps = { subject: Subject; known: Known }
+
+/** Everything the player knows about a part, crew member, card or weather. */
+export const SubjectDetail = ({ subject, known }: SubjectDetailProps) =>
+  (DETAIL[subject.kind] as (s: Subject, known: Known) => Fragment)(subject, known)

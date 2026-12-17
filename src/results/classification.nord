@@ -1,0 +1,27 @@
+import { html } from '@grainular/nord'
+import { PLAYER_ID } from '../game/constants'
+import { DRIVER } from '../game/defs/drivers'
+import './classification.css'
+
+const STAGGER_MS = 50
+
+export type ClassificationProps = {
+  /** Driver ids, first place first. */
+  order: string[]
+  /** The driver knocked out by this result, if any. */
+  eliminated?: string | null
+}
+
+/** Drivers in finishing (or starting) order. */
+export const Classification = ({ order, eliminated = null }: ClassificationProps) => html`
+  <div class="sheet-order">
+    ${order.map((id, i) => html`
+      <div class="so-row ${id === PLAYER_ID ? 'you' : ''} ${id === eliminated ? 'out' : ''}" style="animation-delay:${i * STAGGER_MS}ms">
+        <span class="t-pos">${i + 1}</span>
+        <i class="t-color" style="background:${DRIVER[id].color}"></i>
+        <span class="so-name">${DRIVER[id].name}</span>
+        ${id === eliminated ? html`<span class="stamp">OUT</span>` : ''}
+      </div>
+    `)}
+  </div>
+`

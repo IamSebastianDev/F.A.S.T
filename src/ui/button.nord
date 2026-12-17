@@ -1,0 +1,24 @@
+import { html, on, type Subscribable } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { type Content } from './content'
+import './button.css'
+
+export type ButtonProps = {
+  variant?: 'go' | 'amber' | 'ghost' | 'danger'
+  size?: 'sm' | 'xl'
+  wide?: boolean
+  /** Extra reactive classes, such as `on` for a switch. */
+  state?: Subscribable<string> | string
+  /** Played on click; pass a different one for a button that starts or sells something. */
+  sound?: () => void
+  onClick: (e: Event) => void
+  children?: Content
+}
+
+export const Button = ({ variant, size, wide = false, state = '', sound = sfx.click, onClick, children = '' }: ButtonProps) => {
+  const click = (e: Event) => {
+    sound()
+    onClick(e)
+  }
+  return html`<button class="btn ${variant ?? ''} ${size ?? ''} ${wide ? 'wide' : ''} ${state}" ${on('click', click)}>${children}</button>`
+}

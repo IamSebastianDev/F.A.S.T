@@ -1,0 +1,27 @@
+.hq-screen {
+  grid-template-columns: 400px 520px;
+  place-content: center;
+  align-items: center;
+  gap: 40px;
+  overflow: hidden;
+}
+
+.hq-menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logo.hq-logo {
+  font-size: 120px;
+  text-shadow: 6px 6px 0 var(--ink), 10px 10px 0 var(--red);
+  margin-bottom: 6px;
+}
+
+.hq-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

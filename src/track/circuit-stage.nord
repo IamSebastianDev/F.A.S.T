@@ -1,0 +1,58 @@
+import { combined } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { SECTION } from '../game/defs/sections'
+import { STAT_NAME } from '../game/defs/stats'
+import { SecBadge } from '../tiles/sec-badge.nord'
+import { big } from '../ui/big'
+import { drop } from '../ui/drag/drop'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { TrackView } from './circuit/track-view.nord'
+import { type Race } from './race'
+import './circuit-stage.css'
+
+export type CircuitStageProps = { race: Race }
+
+/** The circuit, large. Cards are dropped on it; it names the section that is up and keeps the lap's score. */
+export const CircuitStage = ({ race }: CircuitStageProps) => {
+  const { track, phase, at, played } = race
+  const sections = track.sections
+  const upNext = pick(combined([at, phase]), ([a, p]) => (p === 'done' ? -1 : a.sec))
+
+  // A card from the hand dropped anywhere on the circuit is played.
+  const playZone = drop(
+    (p) => p.kind === 'hand' && phase() === 'choose',
+    (p) => {
+      if (p.kind === 'hand') void race.play(p.i)
+    },
+  )
+
+  const banner = region(upNext, (i) => {
+    if (i < 0) return html``
+    const sec = SECTION[sections[i]]
+    return html`<div class="sec-now" style="--s:${sec.color}"><SecBadge sec=${sections[i]} size=${26} /><b>${sec.name}</b><small>${STAT_NAME[sec.stat]}</small></div>`
+  })
+
+  const chip = (i: number) => {
+    const state = pick(combined([at, phase]), ([a, p]) => (p === 'done' || i < a.sec ? 'done' : i === a.sec ? 'now' : ''))
+    return html`
+      <div class="lap-chip ${state}" style="--s:${SECTION[sections[i]].color}">
+        <SecBadge sec=${sections[i]} size=${18} />
+        ${region(pick(played, (list) => list[i]), (p) => (p ? html`<b class="${p.match ? '' : 'miss'}">${big(p.pace)}</b>` : html``))}
+      </div>
+    `
+  }
+
+  const colours = () => ({ colors: sections.map((sec) => SECTION[sec].color), now: upNext() })
+
+  return html`
+    <section class="race-stage">
+      <div class="track-frame" ${playZone}>
+        <TrackView track=${track} cars=${race.cars} weather=${race.currentWeather} sections=${colours} />
+        ${banner}
+        <div class="lights"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="lap-chips">${sections.map((_, i) => chip(i))}</div>
+      </div>
+    </section>
+  `
+}

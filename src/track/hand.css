@@ -1,0 +1,41 @@
+.handband {
+  grid-area: hand;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-width: 0;
+  z-index: 4;
+  padding-left: 90px;
+}
+
+.fan {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.frame .handband {
+  grid-area: bottom;
+}
+
+.session-screen .handband {
+  padding-left: 0;
+}
+
+.session-screen.frame .handband {
+  grid-area: hand;
+}
+
+.hand-done {
+  align-self: center;
+  min-width: 320px;
+  animation: sheet-in .25s ease-out, go-pulse 1.8s .3s ease-in-out infinite;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

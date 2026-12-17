@@ -1,0 +1,43 @@
+import { type Grain } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { WEEKENDS } from '../game/constants'
+import { kindOf, trackOf, weatherOf, type Run } from '../game/season/run'
+import { menuOpen } from '../state/overlays'
+import { run as liveRun } from '../state/run'
+import { SecBadge } from '../tiles/sec-badge.nord'
+import { WxChip } from '../tiles/wx-chip.nord'
+import { Button } from '../ui/button.nord'
+import { type Content } from '../ui/content'
+import { pick } from '../ui/pick'
+import './hud.css'
+
+export type HudProps = {
+  run: Run
+  /** Set on track: marks the lap being driven. Without it the lap's sections are shown instead. */
+  at?: Grain<{ lap: number; sec: number }>
+  /** Screen-specific block: car condition on track. */
+  middle?: Content
+  /** Buttons before MENU. */
+  tools?: Content
+}
+
+/** Top bar of the garage and the track: the session, its laps and weather, and the bank. */
+export const Hud = ({ run, at, middle = '', tools = '' }: HudProps) => {
+  const track = trackOf(run)
+  const money = pick(liveRun, (r) => r?.money ?? 0)
+  const lapState = (lap: number) => (at ? pick(at, (a) => (lap === a.lap ? 'now' : lap < a.lap ? 'done' : '')) : '')
+
+  return html`
+    <header class="hud">
+      <div class="wordmark">F.A.S.T.</div>
+      <span class="hud-kind">${kindOf(run)}</span>
+      <div class="hud-track"><b>${track.name}</b><small>WEEKEND ${run.weekend}/${WEEKENDS}</small></div>
+      ${at ? '' : html`<div class="hud-secs">${track.sections.map((sec) => html`<SecBadge sec=${sec} />`)}</div>`}
+      <div class="hud-laps">${weatherOf(run).map((weather, i) => html`<WxChip weather=${weather} state=${lapState(i + 1)} lap=${i + 1} />`)}</div>
+      <div class="hud-mid">${middle}</div>
+      <div class="bank"><small>BANK</small><b>$${money}</b></div>
+      ${tools}
+      <Button size="sm" onClick=${() => menuOpen.set(true)}>MENU</Button>
+    </header>
+  `
+}

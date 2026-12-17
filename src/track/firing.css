@@ -1,0 +1,206 @@
+.fire-0 {
+  animation: fire-a .3s ease-out;
+}
+
+.fire-1 {
+  animation: fire-b .3s ease-out;
+}
+
+.fire {
+  z-index: 6;
+}
+
+.fire-chips {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 2px var(--cyan), 0 0 18px var(--cyan);
+}
+
+.fire-mult,
+.fire-xmult {
+  border-color: var(--amber) !important;
+  box-shadow: 0 0 0 2px var(--amber), 0 0 18px var(--amber);
+}
+
+.fire-bad {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+.fire-info {
+  border-color: var(--text) !important;
+}
+
+.pop {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 40;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 22px;
+  padding: 2px 9px 3px;
+  color: var(--ink);
+  animation: pop .7s ease-out both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pop-chips {
+  background: var(--cyan);
+}
+
+.pop-mult {
+  background: var(--amber);
+}
+
+.pop-xmult {
+  background: var(--amber);
+  font-size: 28px;
+}
+
+.pop-bad {
+  background: var(--red);
+}
+
+.pop-info {
+  background: var(--text);
+}
+
+.pop-fresh {
+  animation-duration: 1.4s;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--text), 0 0 22px var(--text);
+}
+
+.pop-new {
+  font-size: 16px;
+  letter-spacing: 3px;
+  animation: blink .25s steps(2) infinite;
+}
+
+.build .pop {
+  top: auto;
+  bottom: -12px;
+  animation-name: pop-down;
+}
+
+.session-screen .build .pop {
+  left: 100%;
+  top: 50%;
+  bottom: auto;
+  animation-name: pop-right;
+}
+
+.session-screen .build .fire-0 {
+  animation: fire-xa .3s ease-out;
+}
+
+.session-screen .build .fire-1 {
+  animation: fire-xb .3s ease-out;
+}
+
+.session-screen .build .tick {
+  border-color: var(--mute) !important;
+  filter: brightness(1.35);
+  transform: translateX(4px);
+}
+
+.handband > .pop {
+  font-size: 28px;
+  top: 4px;
+  padding: 3px 14px 5px;
+}
+
+.session-screen .build .fire-0,
+.session-screen .build .fire-1 {
+  animation-duration: .45s;
+}
+
+.session-screen .build .fire {
+  transform: translateX(8px);
+}
+
+@keyframes fire-a {
+  30% {
+    transform: translateY(-9px) scale(1.1);
+    filter: brightness(1.7);
+  }
+}
+
+@keyframes fire-b {
+  30% {
+    transform: translateY(-9px) scale(1.1);
+    filter: brightness(1.7);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: translate(-50%, 0) scale(.4);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -100%) scale(1.1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -108%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -125%);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-down {
+  0% {
+    transform: translate(-50%, 60%) scale(.4);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, 100%) scale(1.1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, 108%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 125%);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-right {
+  0% {
+    transform: translate(-40%, -50%) scale(.4);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(6px, -50%) scale(1.1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(12px, -50%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(26px, -50%);
+    opacity: 0;
+  }
+}
+
+@keyframes fire-xa {
+  30% {
+    transform: translateX(12px) scale(1.06);
+    filter: brightness(1.7);
+  }
+}
+
+@keyframes fire-xb {
+  30% {
+    transform: translateX(12px) scale(1.06);
+    filter: brightness(1.7);
+  }
+}

@@ -1,0 +1,41 @@
+.hand-slot.pad-focus {
+  z-index: 40;
+  outline: none !important;
+  animation: none;
+}
+
+.pad-focus {
+  outline: 3px solid var(--text) !important;
+  outline-offset: 3px;
+  z-index: 6;
+  animation: pad-pulse 1s steps(2) infinite;
+}
+
+.tile.pad-focus {
+  transform: translateY(-3px);
+}
+
+.btn.pad-focus {
+  box-shadow: inset 0 0 0 4px var(--text) !important;
+  background: var(--line-2);
+  color: var(--text);
+  animation: pad-btn .8s steps(2) infinite;
+}
+
+.btn.go.pad-focus {
+  background: var(--text);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 4px var(--amber) !important;
+}
+
+@keyframes pad-pulse {
+  50% {
+    outline-color: var(--amber);
+  }
+}
+
+@keyframes pad-btn {
+  50% {
+    box-shadow: inset 0 0 0 4px var(--amber);
+  }
+}

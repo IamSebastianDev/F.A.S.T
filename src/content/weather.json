@@ -1,0 +1,8 @@
+{
+  "dry": { "name": "Dry", "rule": "No effect.", "w": {}, "wear": 1, "color": "#ffcd75" },
+  "hot": { "name": "Hot", "rule": "Wear ×2.", "w": {}, "wear": 2, "color": "#ef7d57" },
+  "cold": { "name": "Cold", "rule": "Climbs ×1.5 · Sweepers ×½", "w": { "power": 1.5, "handling": 0.5 }, "wear": 1, "color": "#73eff7" },
+  "rain": { "name": "Rain", "rule": "Sweepers ×2 · Straights ×½", "w": { "handling": 2, "top": 0.5 }, "wear": 1, "color": "#41a6f6" },
+  "wind": { "name": "Wind", "rule": "Straights ×2 · Hairpins ×½", "w": { "top": 2, "braking": 0.5 }, "wear": 1, "color": "#94b0c2" },
+  "storm": { "name": "EM Storm", "rule": "All +Boost doubled · Wear ×2", "w": {}, "wear": 2, "color": "#a7f070", "boost": 2 }
+}

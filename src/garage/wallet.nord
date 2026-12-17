@@ -1,0 +1,27 @@
+import { html } from '@grainular/nord'
+import { interest } from '../game/car/crew-perks'
+import { run } from '../state/run'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { sameList } from '../ui/same-list'
+import './wallet.css'
+
+const signed = (amount: number) => `${amount < 0 ? '−' : '+'}$${Math.abs(amount)}`
+
+/** The bank, large, with what the last purchase or sale changed and the interest the balance will earn. */
+export const Wallet = () => {
+  let last = run()?.money ?? 0
+  const balance = pick(run, (r) => (r ? [r.money, interest(r.money, r.crew)] : [0, 0]), sameList)
+
+  return region(balance, ([money, earns]) => {
+    const change = money - last
+    last = money
+    return html`
+      <div class="wallet ${change ? 'changed' : ''}">
+        <b>$${money}</b>
+        ${change ? html`<span class="wallet-delta ${change < 0 ? 'neg' : ''}">${signed(change)}</span>` : ''}
+        <small>+$${earns} interest</small>
+      </div>
+    `
+  })
+}

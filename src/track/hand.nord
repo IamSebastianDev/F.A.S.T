@@ -1,0 +1,67 @@
+import { combined } from '@grainular/grains'
+import { html, on } from '@grainular/nord'
+import { cardFits } from '../game/defs/cards'
+import { sfx } from '../fx/sfx'
+import { strategyView } from '../state/overlays'
+import { HandCard } from '../tiles/hand-card.nord'
+import { Button } from '../ui/button.nord'
+import { CARD_W, HAND_W } from '../ui/constants'
+import { region } from '../ui/region'
+import { scorePop } from './firing.nord'
+import { type Race } from './race'
+import '../strategy/pile.css'
+import './hand.css'
+
+/** Degrees each card turns away from the one in the middle, and how far it sinks (per step, squared). */
+const FAN_TURN = 3.5
+const FAN_SINK = 2.5
+const MIN_OVERLAP = 10
+
+/** Cards overlap more when the hand is larger, so it always fits the band. */
+const overlap = (n: number) => (n > 1 ? Math.max(MIN_OVERLAP, Math.ceil((n * CARD_W - HAND_W) / (n - 1))) : 0)
+
+export type HandProps = { race: Race; onFinish: () => void }
+
+/** Your hand, fanned, with the strategy pile beside it. When the session is over it gives way to the RESULTS button. */
+export const Hand = ({ race, onFinish }: HandProps) => {
+  const { hand, phase, at, track, start, beat } = race
+
+  const fan = region(combined([hand, phase, at]), ([cards, p, a]) => {
+    if (p === 'done') return html`<Button variant="go" size="xl" state="hand-done" onClick=${onFinish}>RESULTS</Button>`
+
+    const mid = (cards.length - 1) / 2
+    const section = track.sections[a.sec]
+    // A hand is dealt in only at the start of a lap.
+    const dealt = p === 'choose' && a.sec === 0
+    const state = (id: string, i: number) => `${p !== 'choose' ? 'spent' : cardFits(id, section) ? 'fit' : 'unfit'} ${i === 0 ? 'pad-first' : ''}`
+    const place = (i: number) => `--rot:${(i - mid) * FAN_TURN}deg;--sink:${Math.round((i - mid) ** 2 * FAN_SINK)}px;--i:${i}`
+
+    return html`
+      <div class="fan ${dealt ? 'dealt' : ''}" style="--overlap:${overlap(cards.length)}px">
+        ${cards.map((id, i) => html`
+          <HandCard
+            id=${id} style=${place(i)} state=${state(id, i)}
+            subject=${{ kind: 'card', id, owned: true, idx: i }} payload=${{ kind: 'hand', i }}
+            canDrag=${() => phase() === 'choose'} onTap=${() => void race.play(i)}
+          />
+        `)}
+      </div>
+    `
+  })
+
+  const openPile = () => {
+    sfx.click()
+    strategyView.set({ deck: start.deck, pile: race.pile() })
+  }
+
+  return html`
+    <section class="handband">
+      <button class="pile" ${on('click', openPile)}>
+        <i></i><i></i><i></i>
+        <b>${region(combined([hand, at]), () => html`${race.pile().length}`)}</b>
+      </button>
+      ${fan}
+      ${scorePop(beat, (t) => t.kind === 'card')}
+    </section>
+  `
+}

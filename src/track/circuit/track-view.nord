@@ -1,0 +1,59 @@
+import { html, mounted } from '@grainular/nord'
+import { type TrackDef } from '../../game/defs/tracks'
+import { type Weather } from '../../game/defs/weather'
+import { type Brush } from './brush'
+import { buildPath } from './build-path'
+import { ART_H, ART_W } from './constants'
+import { paintCars, type CarDot, type CarPositions } from './paint-cars'
+import { paintRoad, type SectionColours } from './paint-road'
+import { paintWeather } from './paint-weather'
+import './track-view.css'
+
+export type TrackViewProps = {
+  track: TrackDef
+  /** Read every frame. */
+  cars: () => CarDot[]
+  weather: () => Weather
+  /** Colours each stretch of the circuit by section. */
+  sections?: () => SectionColours
+}
+
+/**
+ * The circuit, with the cars on it. It is drawn at the screen's own resolution, on a grid of whole device
+ * pixels, so nothing is scaled up afterwards.
+ */
+export const TrackView = ({ track, cars, weather, sections }: TrackViewProps) => {
+  const path = buildPath(track.path)
+  const positions: CarPositions = {}
+
+  const paint = mounted<HTMLCanvasElement>((canvas) => {
+    const g = canvas.getContext('2d')!
+    let frame = 0
+
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw)
+
+      // The canvas fills its frame and letterboxes the picture, so size the picture by whichever side limits it.
+      const box = canvas.getBoundingClientRect()
+      const width = Math.max(ART_W, Math.round(Math.min(box.width, (box.height * ART_W) / ART_H) * devicePixelRatio))
+      const height = Math.round((width * ART_H) / ART_W)
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width
+        canvas.height = height
+      }
+
+      const scale = width / ART_W
+      const brush: Brush = { g, width, height, scale, unit: Math.max(1, Math.round(scale)), px: (v) => Math.round(v * scale), time: now / 1000 }
+      g.imageSmoothingEnabled = false
+
+      paintRoad(brush, path, weather(), sections?.())
+      paintCars(brush, path, cars(), positions)
+      paintWeather(brush, weather())
+    }
+
+    frame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(frame)
+  })
+
+  return html`<canvas class="track" width="${ART_W}" height="${ART_H}" ${paint}></canvas>`
+}

@@ -1,0 +1,21 @@
+import { type Grain } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { type StepTarget } from '../game/scoring/score-section'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { type Beat } from './race'
+import './firing.css'
+
+type Match = (target: StepTarget) => boolean
+
+/** Classes for an element while the count is on it. The alternating number restarts the animation on back-to-back steps. */
+export const fireClass = (beat: Grain<Beat | null>, match: Match) =>
+  pick(beat, (b) => (b && match(b.step.target) ? `fire fire-${b.step.tone} fire-${b.i % 2}` : ''))
+
+/** The amount a step adds, popping out of the element it came from. */
+export const scorePop = (beat: Grain<Beat | null>, match: Match) =>
+  region(pick(beat, (b) => (b && match(b.step.target) ? b : null)), (b) =>
+    b
+      ? html`<div class="pop pop-${b.step.tone} ${b.fresh ? 'pop-fresh' : ''}">${b.fresh ? html`<span class="pop-new">DISCOVERED</span>` : ''}${b.step.label}</div>`
+      : html``,
+  )

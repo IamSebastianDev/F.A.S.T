@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --runExternalCode -p tsconfig.app.json && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "tsc --runExternalCode -p tsconfig.app.json && oxlint"
   },
   "dependencies": {
     "@fontsource/jersey-10": "^5.3.1",
@@ -16,9 +17,10 @@
     "@grainular/nord": "^2.6.0"
   },
   "devDependencies": {
+    "@grainular/preprocessor": "0.1.0",
     "@types/node": "^24.13.3",
     "oxlint": "^1.75.0",
-    "typescript": "~6.0.2",
+    "typescript": "7.1.1-rc",
     "vite": "^8.2.0"
   }
 }

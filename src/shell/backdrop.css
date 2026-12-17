@@ -1,0 +1,47 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  --glow: var(--cyan);
+  background: radial-gradient(ellipse 90% 60% at 50% -10%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%), var(--bg);
+}
+
+.backdrop.mood-title {
+  --glow: var(--amber);
+}
+
+.backdrop.mood-garage {
+  --glow: var(--cyan);
+}
+
+.backdrop.mood-track {
+  --glow: var(--orange);
+}
+
+.backdrop.mood-over {
+  --glow: var(--dim);
+}
+
+.backdrop.mood-champion {
+  --glow: var(--amber);
+}
+
+.grid {
+  position: absolute;
+  inset: -64px;
+  opacity: .5;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: drift 14s linear infinite;
+  mask-image: linear-gradient(#000, transparent 85%);
+}
+
+.reduce-motion .grid {
+  animation: none;
+  display: none;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(64px, 64px);
+  }
+}

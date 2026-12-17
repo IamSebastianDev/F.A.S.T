@@ -1,0 +1,23 @@
+import { html } from '@grainular/nord'
+import { SESSIONS, WEEKENDS } from '../game/constants'
+import { type Run } from '../game/season/run'
+import { menuOpen } from '../state/overlays'
+import { Button } from '../ui/button.nord'
+import './season-header.css'
+
+/** `done`, `now` or nothing, for a step at `i` when the season is at `at`. */
+const progress = (i: number, at: number) => (i < at ? 'done' : i === at ? 'now' : '')
+
+export type SeasonHeaderProps = { run: Run }
+
+/** Where the season stands: weekends as pips, the weekend's three sessions, and the bank. */
+export const SeasonHeader = ({ run }: SeasonHeaderProps) => html`
+  <header class="ov-head">
+    <div class="wordmark">F.A.S.T.</div>
+    <div class="pips">${Array.from({ length: WEEKENDS }, (_, i) => html`<i class="pip ${progress(i + 1, run.weekend)}"></i>`)}</div>
+    <span class="crumb">WEEKEND ${run.weekend}/${WEEKENDS}</span>
+    <div class="steps">${SESSIONS.map((kind, i) => html`<span class="${progress(i, run.sessionIdx)}">${kind}</span>`)}</div>
+    <div class="bank"><small>BANK</small><b>$${run.money}</b></div>
+    <Button size="sm" onClick=${() => menuOpen.set(true)}>MENU</Button>
+  </header>
+`

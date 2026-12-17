@@ -1,0 +1,19 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11,13,18,.86);
+  display: grid;
+  place-items: center;
+  z-index: 70;
+  animation: fade .2s;
+}
+
+.overlay.top {
+  z-index: 80;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

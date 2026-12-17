@@ -1,0 +1,52 @@
+import { combined, derived } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { PLAYER_ID } from '../game/constants'
+import { DRIVER } from '../game/defs/drivers'
+import { orderOf } from '../game/session/session'
+import { big } from '../ui/big'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { type Bump, type Race } from './race'
+import './score-panel.css'
+
+export type ScorePanelProps = { race: Race }
+
+/** BASE × BOOST = PACE for the section being scored, with what each step added, and what it did to your position. */
+export const ScorePanel = ({ race }: ScorePanelProps) => {
+  const { readout, bump, pace, played, phase, session, at, prevOrder, result } = race
+
+  /** The amount the last step added, floating on the gauge it changed. */
+  const delta = (gauge: keyof Omit<Bump, 'n'>) =>
+    region(bump, (b) => (b[gauge] ? html`<span class="gauge-delta ${b[gauge]!.startsWith('−') ? 'neg' : ''}">${b[gauge]}</span>` : html``))
+  const bumped = (gauge: keyof Omit<Bump, 'n'>) => pick(bump, (b) => (b[gauge] ? `bump-${b.n % 2}` : ''))
+
+  /** Whether the card just played fitted its section. */
+  const fit = region(played, (list) => {
+    const last = list.reduce<(typeof list)[number]>((found, p) => p ?? found, null)
+    return last ? html`<i class="fit-tag ${last.match ? 'ok' : 'miss'}">${last.match ? 'FIT' : 'MISS'}</i>` : html``
+  })
+
+  const verdict = region(combined([phase, session, at]), ([p]) => {
+    const pos = race.position()
+    if (p === 'done') return html`<b>Chequered flag.</b> P${pos + 1} of ${orderOf(session()).length}.`
+    if (p !== 'settle') return html``
+    const blocker = result()?.blockedBy
+    if (blocker) return html`<span class="msg-bad">Blocked by ${DRIVER[blocker].name}'s Defend!</span>`
+    const was = prevOrder()?.indexOf(PLAYER_ID) ?? pos
+    if (pos < was) return html`<span class="msg-good">▲ Up to P${pos + 1}</span>`
+    if (pos > was) return html`<span class="msg-bad">▼ Down to P${pos + 1}</span>`
+    return html`Holding P${pos + 1}.`
+  })
+
+  return html`
+    <div class="panel score">
+      <div class="score-mult">
+        <div class="gauge base ${bumped('base')}"><small>BASE</small><b>${derived(readout, (r) => big(r.base))}</b>${delta('base')}</div>
+        <span class="op">×</span>
+        <div class="gauge boost ${bumped('boost')}"><small>BOOST</small><b>${derived(readout, (r) => r.boost)}</b>${delta('boost')}</div>
+      </div>
+      <div class="gauge lap ${pick(readout, (r) => (r.total ? 'boom' : ''))}"><small>PACE ${fit}</small><b>${derived(pace, big)}</b></div>
+      <div class="msg">${verdict}</div>
+    </div>
+  `
+}

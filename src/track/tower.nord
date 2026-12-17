@@ -1,0 +1,70 @@
+import { combined, derived } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { PLAYER_ID } from '../game/constants'
+import { CARD, cardFits } from '../game/defs/cards'
+import { DRIVER } from '../game/defs/drivers'
+import { orderOf, sectionsDone } from '../game/session/session'
+import { big } from '../ui/big'
+import { TOWER_ROW } from '../ui/constants'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { type Race } from './race'
+import './tower.css'
+
+type RowProps = { race: Race; id: string }
+
+/**
+ * One driver in the running order. Rows are absolutely placed and slide to their new place.
+ * Cars ahead of you commit their card first, so you see theirs before you play; cars behind show "?".
+ */
+const Row = ({ race, id }: RowProps) => {
+  const { session, phase, rivals, at, track, prevOrder } = race
+  const driver = DRIVER[id]
+  const you = id === PLAYER_ID
+  const place = pick(session, (s) => orderOf(s).indexOf(id))
+  const lastInRace = pick(session, (s) => (race.kind === 'RACE' && orderOf(s).indexOf(id) === s.entrants.length - 1 ? 'danger' : ''))
+
+  const detail = region(combined([phase, session, rivals]), ([p, s, picks]) => {
+    const order = orderOf(s)
+    const i = order.indexOf(id)
+    const entrant = s.entrants.find((e) => e.id === id)!
+    const lead = Math.max(...s.entrants.map((e) => e.total))
+    const pending = p === 'choose' || p === 'scoring'
+    const hidden = p === 'choose' && !you && i > order.indexOf(PLAYER_ID)
+    const shown = pending ? (you ? null : picks[id]) : entrant.played
+    const fits = !shown || (pending ? cardFits(shown, track.sections[at().sec]) : entrant.matched)
+    const was = prevOrder()?.indexOf(id) ?? i
+    const settled = p === 'settle' || p === 'done'
+
+    const card = hidden ? html`<em>?</em>` : shown ? html`<span class="t-card ${fits ? '' : 'miss'}" style="--c:${CARD[shown].color}">${CARD[shown].short}</span>` : ''
+    const gap = i === 0 ? (sectionsDone(s) > 0 ? big(entrant.total) : 'POLE') : `−${big(lead - entrant.total)}`
+    const moved = p !== 'settle' ? '' : entrant.blocked ? html`<span class="t-move down">BLOCKED</span>` : was === i ? '' : html`<span class="t-move ${i < was ? 'up' : 'down'}">${i < was ? '▲' : '▼'}${Math.abs(was - i)}</span>`
+
+    return html`
+      <span class="t-cmd">${card}</span>
+      <span class="t-gap">${settled && entrant.last > 0 ? html`<small>+${big(entrant.last)}</small>` : ''}${gap}</span>
+      ${moved}
+    `
+  })
+
+  return html`
+    <div class="t-row ${you ? 'you' : ''} ${lastInRace}" style="transform:translateY(${derived(place, (i) => i * TOWER_ROW)}px)">
+      <span class="t-pos">${derived(place, (i) => i + 1)}</span>
+      <i class="t-color" style="background:${driver.color}"></i>
+      <span class="t-name">${driver.code}</span>
+      ${detail}
+    </div>
+  `
+}
+
+export type TowerProps = { race: Race }
+
+/** The running order, with each rival's card for the section and the gap to the leader. */
+export const Tower = ({ race }: TowerProps) => {
+  const entrants = race.session().entrants
+  return html`
+    <div class="panel tower">
+      <div class="t-rows" style="height:${entrants.length * TOWER_ROW}px">${entrants.map((e) => html`<Row race=${race} id=${e.id} />`)}</div>
+    </div>
+  `
+}

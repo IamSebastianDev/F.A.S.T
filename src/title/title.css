@@ -1,0 +1,57 @@
+.title-screen {
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.logo {
+  position: relative;
+  font-size: 150px;
+  letter-spacing: 10px;
+  color: var(--amber);
+  transform: skewX(-12deg);
+  text-shadow: 8px 8px 0 var(--ink), 14px 14px 0 var(--red);
+  line-height: .9;
+  animation: rumble .12s steps(2) infinite;
+}
+
+.logo.grey {
+  font-size: 130px;
+  color: var(--mute);
+  text-shadow: 6px 6px 0 var(--ink), 10px 10px 0 var(--line);
+  animation: none;
+}
+
+.logo.gold {
+  font-size: 150px;
+}
+
+.tagline {
+  position: relative;
+  font-size: 28px;
+  max-width: 800px;
+  color: var(--text);
+}
+
+.title-btns {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.slots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 300px);
+  gap: 14px;
+  text-align: left;
+}
+
+@keyframes rumble {
+  50% {
+    transform: skewX(-12deg) translateY(-2px);
+  }
+}

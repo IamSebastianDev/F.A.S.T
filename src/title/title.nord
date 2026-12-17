@@ -1,0 +1,20 @@
+import { html } from '@grainular/nord'
+import { saves } from '../state/career'
+import { settingsOpen } from '../state/overlays'
+import { Button } from '../ui/button.nord'
+import { region } from '../ui/region'
+import { SlotCard } from './slot-card.nord'
+import { Streaks } from './streaks.nord'
+import './title.css'
+
+/** The first screen: pick a career. */
+export const Title = () => html`
+  <div class="screen title-screen">
+    <Streaks />
+    <div class="logo">F.A.S.T.</div>
+    <div class="slots">${region(saves, (all) => html`${all.map((save, index) => html`<SlotCard save=${save} index=${index} />`)}`)}</div>
+    <div class="title-btns">
+      <Button variant="ghost" onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
+    </div>
+  </div>
+`

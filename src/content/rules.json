@@ -1,0 +1,115 @@
+{
+  "weekends": 7,
+  "qualiLaps": 2,
+  "qualiPrize": [
+    5,
+    4,
+    3,
+    3,
+    2,
+    2,
+    1,
+    1
+  ],
+  "racePrize": [
+    12,
+    10,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3
+  ],
+  "startMoney": 10,
+  "startPace": 45,
+  "gridGap": 0.08,
+  "partSlots": 6,
+  "crewSlots": 2,
+  "handSize": 5,
+  "interestPer": 5,
+  "interestCap": 5,
+  "rerollCost": 2,
+  "starterDeck": [
+    "flat",
+    "flat",
+    "flat",
+    "brake",
+    "brake",
+    "brake",
+    "line",
+    "line",
+    "line",
+    "coast"
+  ],
+  "minDeck": 6,
+  "maxDeck": 16,
+  "cardSellValue": 1,
+  "missFactor": 0.75,
+  "wear": {
+    "base": 6,
+    "perReliability": 0.075,
+    "miss": 4
+  },
+  "condition": {
+    "damagedBelow": 50,
+    "damagedFactor": 0.75,
+    "brokenFactor": 0.4
+  },
+  "shop": {
+    "parts": 3,
+    "cards": 2,
+    "defectChance": 0.6,
+    "dryChance": 0.45,
+    "rarity": {
+      "common": [
+        62,
+        -5
+      ],
+      "uncommon": [
+        26,
+        1
+      ],
+      "rare": [
+        10,
+        2.5
+      ],
+      "legendary": [
+        2,
+        1.5
+      ]
+    }
+  },
+  "rivals": {
+    "base": 1.3,
+    "growth": 1.5,
+    "statGrowth": 0.2,
+    "spread": 0.12,
+    "skillBase": 0.45,
+    "skillPerStrength": 1.1,
+    "strengthFloor": 0.9,
+    "defendCard": "defend",
+    "defendChance": 0.07,
+    "draftCard": "slip",
+    "draftChance": 0.07,
+    "missCards": [
+      "flat",
+      "brake",
+      "line"
+    ]
+  },
+  "categoryColor": {
+    "Engine": "#b13e53",
+    "Aero": "#41a6f6",
+    "Tires": "#566c86",
+    "Chassis": "#ef7d57",
+    "Brakes": "#8a4fa8",
+    "Electronics": "#38b764"
+  },
+  "rarityColor": {
+    "common": "#94b0c2",
+    "uncommon": "#a7f070",
+    "rare": "#ef7d57",
+    "legendary": "#ffcd75"
+  }
+}

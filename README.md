@@ -1,6 +1,6 @@
 # F.A.S.T.
 
-Racing roguelike prototype. You don't drive — you bolt parts onto a car, hire crew, make pit calls, and survive a 7-weekend elimination season. Built with [Nørd](https://nordjs.dev) (`@grainular/nord` + `@grainular/grains`); no React.
+Racing roguelike prototype. You don't steer: you bolt parts onto a car, hire crew, build a race strategy out of driving cards, and play one card on each section of the track. Survive a 7-weekend elimination season. Built with [Nørd](https://nordjs.dev) (`@grainular/nord` + `@grainular/grains`).
 
 ```bash
 bun run dev
@@ -8,24 +8,58 @@ bun run dev
 
 ## How it plays
 
-- **Weekend** = shop → Q1 → shop → Q2 → shop → race. Last place in the race is eliminated; 8 drivers, 7 weekends, final is 1v1.
-- **Lap pace = BASE × BOOST.** Base is your stats weighted by the track. Bays fire in order, then crew, then your call, then car condition. Every step is logged in the telemetry feed.
+- **Careers.** Three save slots (localStorage, `fast.save.v1.N`). A career keeps what you have learned about parts, its unlocks and its record, plus one season in progress. The garage autosaves; a session in progress is not saved, so quitting mid-session returns to the garage before it. Settings (`fast.settings.v1`) are shared by all careers.
+- **Weekend** = shop → Q1 → shop → Q2 → shop → race. Q1 and Q2 are short races for prize money and grid position; nobody is eliminated. Last place in the race is out. 8 drivers, 7 weekends, final is 1v1.
+- **Sections.** A lap is a fixed sequence of sections. Each section type scores one stat: Straight (Top Speed), Climb (Power), Sweeper (Handling), Hairpin (Braking), Chicane (Accel).
+- **Driving cards.** You draw a hand each lap and play one card per section. A card that fits the section multiplies Boost; a card that does not costs Boost. Cards are bought in the shop and added to your race strategy (6 to 16 cards). VIEW in the garage, or the pile beside your hand on track, shows every card and how many are still to be drawn.
+- **Section pace = BASE × BOOST.** Base is the section's stat. Bays fire left to right, then crew, then the card, then car condition. Every step is logged in the telemetry feed.
+- **Rivals.** Every rival plays a card on every section too. Cars ahead of you commit first, so you see their cards before you play; cars behind are hidden until the section runs.
 - **Bay order matters.** Some traits only work in bay 1 or the last bay, directly after a given category, or scale with how many parts sit before or after them; an amplifier doubles the +Boost of the next bay; and `×Boost` multiplies whatever has been added so far. Tiles with a known positional trait show IN PLACE or WRONG BAY.
-- **Drag and drop.** Drag market items onto a bay to buy (dropping on an occupied bay inserts there), drag between bays to reorder, drag back onto the market to sell. In a race, drag a command into the call slot. Tapping selects instead, with buttons in the inspector.
-- **Discovery.** A part's traits are hidden until they fire on track; discovered traits are saved to the account (localStorage). Each install may carry a hidden defect that only applies to that copy.
-- **Condition.** Wear each lap depends on Reliability. Below 50% is Damaged (×0.75), 0% is Broken (×0.4).
-- **Turn order.** Leader commits first; you see the commands of everyone ahead of you.
+- **Drag and drop.** Drag shop items onto a bay or the race strategy to buy, drag between bays to reorder, drag back onto the shop to sell. Tapping selects instead, with buttons in the inspector. On track, tap a card to play it.
+- **Controller and keyboard.** `src/input.ts` polls the Gamepad API and moves a focus cursor between tiles and buttons (D-pad, left stick or arrow keys). A buys, selects or plays a card (Enter on keyboard), B goes back, X sells, LB/RB shift a fitted part, Y restocks in the garage and changes playback speed on track, Start opens the pause menu. Haptic cues also rumble the controller.
+- **Discovery.** A part's traits are hidden until they fire on track; discovered traits are saved to the career. Each install may carry a hidden defect that only applies to that copy.
+- **Condition.** Wear each section depends on Reliability. Below 50% is Damaged, 0% is Broken; both cost Boost.
+
+## Screen layout
+
+A season loops overview → garage → session → overview. The overview (`src/ui/overview.ts`) is its own screen: the last session's classification and prize money on the left, the next session's circuit, sections and forecast on the right.
+
+The garage and the track share one frame (`src/ui/frame.ts`): a thin bar across the top with the session, its laps and weather, and the bank, and the car's bays in a row under it. In the garage the centre is the shop, with the performance radar and the race strategy pile under it; on track the centre is the lap (one card slot per section), the scoring gauges and the running order, and the bottom is your hand. Section types have one glyph and colour each, used on the track slots, in the sidebar and on the cards that fit them.
+
+## Content
+
+All content is JSON in `src/content/` and contains no code. The engine reads every rule from it, so parts, cards, tracks and balance can be changed without touching TypeScript.
+
+| File | Holds |
+|---|---|
+| `parts.json` | Parts: category, rarity, cost, traits, and the unlock condition for hidden parts |
+| `defects.json` | Per-install defects (one trait each) |
+| `cards.json` | Driving cards: the sections they fit, Boost factor, wear, and flags such as `block` and `weatherproof` |
+| `crew.json` | Crew: cost, salary, traits, and perks such as `partSlots`, `handSize`, `repair`, `income`, `reveal` |
+| `tracks.json` | Tracks: the section sequence for one lap, lap count, weather pool, and the drawn path |
+| `sections.json` | Section types: the stat each scores, and the card a rival plays when they read it right |
+| `weather.json` | Weather: stat multipliers, wear multiplier, Boost multiplier |
+| `drivers.json` | The player and rivals: stat profile and strength |
+| `stats.json` | Stat names and base values |
+| `rules.json` | Everything numeric: prizes, slots, deck limits, wear, condition thresholds, shop odds, rival difficulty |
+
+A trait is `{ effect, when?, per?, cap? }`. `effect.kind` is one of `stat`, `mult`, `xmult`, `money`, `wear`, `weatherproof`, `amp`. `when` can test `weather`, `lap`, `pos`, `state`, `bay`, `after`, `section` and `match`. `per` scales the effect by a count (`engine`, `part`, `defect`, `dupe`, `money5`, `before`, `after`, `streak`). The types are in `src/game/data.ts`.
+
+Rival difficulty is `rivals.base`, `rivals.growth` and `rivals.statGrowth` in `rules.json`.
 
 ## Layout
 
-- `src/game/data.ts` — parts, defects, crew, commands, tracks, rivals. Trait text is generated from the data.
-- `src/game/engine.ts` — lap scoring, rival pace, sessions, shop rolls. Pure, no React.
-- `src/game/run.ts` — season state and transitions (buy, sell, finish session, unlocks).
-- `src/state.ts` — app-level grains (`run`, inspector selection, toasts) and `act()`.
-- `src/app.ts` — shell; one mounted screen per `screenKey`.
-- `src/ui/` — Nørd components: `garage.ts`, `session.ts`, `overlays.ts`, `tiles.ts`, `radar.ts`, `track.ts`; `dnd.ts` is the pointer drag/drop directive pair; `h.ts` has `pick` (deduped derived) and `region`.
+Code is grouped by domain, one exported concern per file, kebab-case. Components are `.nord` files (Nørd templates with component tags, via `@grainular/preprocessor`); plain logic is `.ts`. A component's styles sit beside it in a `.css` file of the same name.
+
+- `src/content/` — the game's content, as above.
+- `src/game/` — the rules, with no DOM code. `defs/` types and loads each kind of content, `car/` evaluates traits and perks, `scoring/` scores a section, `session/` runs a session and the rivals, `season/` holds the run and its transitions, `career/` is saves and career knowledge. Fixed values are in `constants.ts`.
+- `src/state/` — app-level grains: the run and `act()`, careers and autosave, open dialogs, the hovered and selected subject, toasts, screen shake.
+- `src/input/` — controller and keyboard: the focus cursor, gamepad polling, pause and back.
+- `src/ui/` — primitives any screen can use: `Button`, `ConfirmButton`, `Dialog`, drag and drop directives, sprites, and the `pick` and `region` helpers.
+- `src/tiles/` — parts, crew, cards, section badges and weather chips, and the tooltip that describes them.
+- `src/shell/` — what frames every screen: stage scaling, backdrop, top bar, bay row, pause menu, settings, toasts.
+- `src/title/`, `src/overview/`, `src/garage/`, `src/strategy/`, `src/track/`, `src/results/` — one folder per screen or dialog. `track/race.ts` is a session's state and scoring sequence; `track/circuit/` draws the circuit.
+- `src/coach/` — Gus: his lines' state, the radio card, and the rings and hand that point at things.
+- `src/theme.css` — design tokens and base element styles. `src/main.ts` loads shared styles before any component's own.
 - `src/fx/sfx.ts` — synth sound and haptics.
 - `scripts/sim.ts` — balance probe: `bun scripts/sim.ts` plays 400 seasons with a greedy bot.
-- `legacy/` — the earlier prototype, kept for reference; not built.
-
-Rival difficulty is three constants in `engine.ts`: `AI_BASE`, `AI_GROWTH` and `AI_STAT_GROWTH`.

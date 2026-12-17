@@ -1,0 +1,311 @@
+.gauge {
+  flex: 1;
+  background: var(--inset);
+  border-top: 4px solid var(--c);
+  padding: 4px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gauge small {
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: var(--c);
+}
+
+.gauge b {
+  font-size: 34px;
+  color: var(--c);
+  line-height: .9;
+}
+
+.gauge.base {
+  --c: var(--cyan);
+}
+
+.gauge.boost {
+  --c: var(--amber);
+  flex: .7;
+}
+
+.gauge.lap {
+  --c: var(--text);
+  flex: 1.3;
+}
+
+.gauge.lap.boom {
+  background: var(--text);
+  animation: boom .45s ease-out;
+}
+
+.gauge.lap.boom b,
+.gauge.lap.boom small {
+  color: var(--ink);
+}
+
+.op {
+  font-size: 34px;
+  align-self: center;
+  color: var(--dim);
+}
+
+.msg {
+  font-size: 21px;
+  color: var(--mute);
+  line-height: 1.05;
+}
+
+.msg b {
+  color: var(--text);
+}
+
+.msg-good {
+  color: var(--green);
+  font-size: 28px;
+}
+
+.msg-bad {
+  color: var(--red);
+  font-size: 26px;
+}
+
+.frame .gauge {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 3px 10px 5px;
+}
+
+.frame .gauge b {
+  font-size: 30px;
+}
+
+.frame .gauge small {
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.frame .op {
+  font-size: 26px;
+}
+
+.frame .msg {
+  font-size: 19px;
+  min-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.frame .msg-good,
+.frame .msg-bad {
+  font-size: 21px;
+}
+
+.lap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.frame .lap .gauge {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 4px 10px 6px;
+}
+
+.frame .lap .gauge b {
+  font-size: 36px;
+}
+
+.frame .lap .gauge small {
+  font-size: 14px;
+}
+
+.score {
+  flex: none;
+  width: 214px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.score-mult {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.frame .score .gauge {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 4px 10px 8px;
+}
+
+.frame .score .gauge b {
+  font-size: 38px;
+}
+
+.frame .score .gauge small {
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.frame .score .gauge.lap {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+}
+
+.frame .score .gauge.lap b {
+  font-size: 64px;
+}
+
+.frame .score .op {
+  font-size: 24px;
+}
+
+.frame .score .msg {
+  min-height: 24px;
+  text-align: center;
+  font-size: 21px;
+}
+
+.race-side .score {
+  width: auto;
+  padding: 8px;
+  gap: 6px;
+}
+
+.frame .race-side .score .gauge b {
+  font-size: 32px;
+}
+
+.frame .race-side .score .gauge.lap {
+  flex: none;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 12px 8px;
+}
+
+.frame .race-side .score .gauge.lap b {
+  font-size: 48px;
+}
+
+.frame .race-side .score .msg {
+  min-height: 22px;
+  font-size: 19px;
+}
+
+.frame .race-side .score .msg-good,
+.frame .race-side .score .msg-bad {
+  font-size: 21px;
+}
+
+.fit-tag {
+  font-style: normal;
+  font-size: 17px;
+  letter-spacing: 1px;
+  padding: 0 6px 1px;
+  margin-left: 6px;
+  color: var(--ink);
+  background: var(--green);
+}
+
+.fit-tag.miss {
+  background: var(--red);
+}
+
+.gauge {
+  position: relative;
+}
+
+.gauge-delta {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  font-size: 20px;
+  line-height: 1;
+  padding: 1px 6px 2px;
+  color: var(--ink);
+  background: var(--c);
+  animation: gdelta .7s ease-out both;
+  pointer-events: none;
+}
+
+.gauge-delta.neg {
+  background: var(--red);
+}
+
+.gauge.bump-0 {
+  animation: gbump-a .28s ease-out;
+  z-index: 2;
+}
+
+.gauge.bump-1 {
+  animation: gbump-b .28s ease-out;
+  z-index: 2;
+}
+
+.gauge-delta {
+  font-size: 24px;
+  right: 4px;
+  top: 3px;
+}
+
+.gauge.bump-0,
+.gauge.bump-1 {
+  animation-duration: .4s;
+}
+
+@keyframes boom {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gdelta {
+  0% {
+    transform: translateY(10px) scale(.5);
+    opacity: 0;
+  }
+  20% {
+    transform: translateY(0) scale(1.15);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+@keyframes gbump-a {
+  30% {
+    transform: scale(1.1);
+    filter: brightness(1.8);
+  }
+}
+
+@keyframes gbump-b {
+  30% {
+    transform: scale(1.1);
+    filter: brightness(1.8);
+  }
+}

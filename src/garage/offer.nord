@@ -1,0 +1,17 @@
+import { html, type Fragment } from '@grainular/nord'
+import { EmptyBay } from '../tiles/empty-bay.nord'
+import './offer.css'
+
+export type OfferProps = {
+  /** Leave out for an item that has been sold. */
+  price?: number
+  /** False when the player cannot pay for it. */
+  afford?: boolean
+  children?: Fragment
+}
+
+/** A shop item with its price underneath, or the gap it left. */
+export const Offer = ({ price, afford = true, children }: OfferProps) =>
+  price == null || !children
+    ? html`<div class="offer"><EmptyBay label="SOLD" /><div class="price none"></div></div>`
+    : html`<div class="offer">${children}<div class="price ${afford ? '' : 'broke'}">$${price}</div></div>`

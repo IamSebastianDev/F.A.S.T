@@ -1,0 +1,82 @@
+.radar {
+  overflow: visible;
+  display: block;
+  margin: -6px 0 0 -6px;
+}
+
+.radar .ring {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  opacity: .6;
+}
+
+.radar .ring-edge {
+  stroke: var(--mute);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  opacity: .9;
+}
+
+.radar .shape {
+  fill: rgba(63,208,255,.3);
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+  transition: all .45s cubic-bezier(.2, 1.6, .4, 1);
+  filter: drop-shadow(0 0 6px rgba(63,208,255,.6));
+}
+
+.radar .dot {
+  fill: var(--text);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  transition: all .45s cubic-bezier(.2, 1.6, .4, 1);
+}
+
+.radar.spicy .shape {
+  fill: rgba(255,176,0,.32);
+  stroke: var(--amber);
+  filter: drop-shadow(0 0 10px rgba(255,176,0,.8));
+}
+
+.radar.absurd .shape {
+  fill: rgba(255,77,94,.4);
+  stroke: var(--text);
+  animation: absurd 1.2s linear infinite;
+}
+
+.radar text {
+  font-family: var(--f);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+}
+
+.axis-name {
+  font-size: 19px;
+  fill: var(--mute);
+  letter-spacing: 1px;
+}
+
+.axis-val {
+  font-size: 22px;
+  fill: var(--text);
+}
+
+.axis.over .axis-val {
+  fill: var(--amber);
+}
+
+.axis.neg .axis-val {
+  fill: var(--red);
+}
+
+@keyframes absurd {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px var(--red));
+  }
+  50% {
+    filter: drop-shadow(0 0 28px var(--amber));
+  }
+}

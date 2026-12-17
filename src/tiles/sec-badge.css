@@ -1,0 +1,51 @@
+.sec-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  background: var(--s);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.sec-badge.any {
+  width: auto;
+  padding: 0 8px 1px;
+  background: var(--text);
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.strat-open .sec-badge {
+  width: 32px;
+  height: 32px;
+}
+
+.ov-sec .sec-badge {
+  width: 44px;
+  height: 44px;
+}
+
+.hud-secs .sec-badge {
+  width: 28px;
+  height: 28px;
+  box-shadow: none;
+}
+
+.garage-side .strat-open .sec-badge {
+  width: 24px;
+  height: 24px;
+}
+
+.sec-now .sec-badge {
+  width: 34px;
+  height: 34px;
+  box-shadow: none;
+}
+
+.lap-chip .sec-badge {
+  width: 22px;
+  height: 22px;
+  box-shadow: none;
+}

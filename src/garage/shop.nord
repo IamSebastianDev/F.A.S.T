@@ -1,0 +1,93 @@
+import { html } from '@grainular/nord'
+import { CARD } from '../game/defs/cards'
+import { CREW } from '../game/defs/crew'
+import { PART } from '../game/defs/parts'
+import { knownIn } from '../game/season/known-in'
+import { type Run } from '../game/season/run'
+import { run } from '../state/run'
+import { CardTile } from '../tiles/card-tile.nord'
+import { CrewTile } from '../tiles/crew-tile.nord'
+import { PartTile } from '../tiles/part-tile.nord'
+import { Button } from '../ui/button.nord'
+import { drop } from '../ui/drag/drop'
+import { type Payload } from '../ui/drag/payload'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { sameList } from '../ui/same-list'
+import { fire, removeCard, restock, sell } from './moves'
+import { Offer } from './offer.nord'
+import { Wallet } from './wallet.nord'
+import './shop.css'
+
+/** Anything owned can be dragged back onto the shop to sell it. */
+const SELLS: { [K in Payload['kind']]?: (p: Extract<Payload, { kind: K }>) => unknown } = {
+  part: (p) => sell(p.uid),
+  crew: (p) => fire(p.id),
+  card: (p) => removeCard(p.i),
+}
+const sellZone = drop(
+  (p) => p.kind in SELLS,
+  (p) => (SELLS[p.kind] as ((p: Payload) => unknown) | undefined)?.(p),
+)
+
+const offers = (r: Run, deal: boolean) => {
+  const known = knownIn(r)
+  const parts = r.shop.parts.map((part, i) =>
+    part
+      ? html`<Offer price=${PART[part.defId].cost} afford=${r.money >= PART[part.defId].cost}>
+          <PartTile part=${part} known=${known} subject=${{ kind: 'part', part, owned: false, shopIdx: i }} payload=${{ kind: 'shop-part', i }} />
+        </Offer>`
+      : html`<Offer />`,
+  )
+  const crew = r.shop.crew
+    ? html`<Offer price=${CREW[r.shop.crew].cost} afford=${r.money >= CREW[r.shop.crew].cost}>
+        <CrewTile id=${r.shop.crew} subject=${{ kind: 'crew', id: r.shop.crew, owned: false }} payload=${{ kind: 'shop-crew' }} />
+      </Offer>`
+    : html`<Offer />`
+  const cards = r.shop.cards.map((id, i) =>
+    id
+      ? html`<Offer price=${CARD[id].cost} afford=${r.money >= CARD[id].cost}>
+          <CardTile id=${id} subject=${{ kind: 'card', id, owned: false, idx: i }} payload=${{ kind: 'shop-card', i }} />
+        </Offer>`
+      : html`<Offer />`,
+  )
+
+  return html`
+    <div class="offers ${deal ? 'deal' : ''}">
+      <div class="offer-group">${parts}</div>
+      <div class="offer-group">${crew}</div>
+      <div class="offer-group">${cards}</div>
+    </div>
+  `
+}
+
+/** The shop: parts, one crew member and driving cards, with the bank and the restock button above them. */
+export const Shop = () => {
+  // Offers are dealt in when the shop opens and after a restock, not on every purchase.
+  let deal = true
+  const stock = pick(run, (r) => (r ? [r.shop, r.money, r.crew] : []), sameList)
+  const reroll = () => {
+    deal = true
+    restock()
+  }
+
+  return html`
+    <div class="panel shop" ${sellZone}>
+      <div class="market-head">
+        <div class="label">Shop</div>
+        <Wallet />
+        ${region(pick(run, (r) => r?.shop.reroll ?? 0), (cost) => html`
+          <Button variant="amber" state="restock" sound=${() => {}} onClick=${reroll}>RESTOCK <b>$${cost}</b></Button>
+        `)}
+      </div>
+      ${region(stock, () => {
+        const r = run()
+        if (!r) return html``
+        const dealt = deal
+        deal = false
+        return offers(r, dealt)
+      })}
+      <div class="sell-veil">DROP TO SELL</div>
+    </div>
+  `
+}

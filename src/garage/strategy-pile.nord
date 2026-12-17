@@ -1,0 +1,43 @@
+import { html, on } from '@grainular/nord'
+import { cardFits } from '../game/defs/cards'
+import { SECTION, type SectionType } from '../game/defs/sections'
+import { sfx } from '../fx/sfx'
+import { strategyView } from '../state/overlays'
+import { run } from '../state/run'
+import { SecBadge } from '../tiles/sec-badge.nord'
+import { drop } from '../ui/drag/drop'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { buyCardAt } from './moves'
+import '../strategy/pile.css'
+import './strategy-pile.css'
+
+const SECTIONS = Object.keys(SECTION) as SectionType[]
+
+/** A shop card dropped on the pile is bought. */
+const buyZone = drop(
+  (p) => p.kind === 'shop-card',
+  (p) => {
+    if (p.kind === 'shop-card') buyCardAt(p.i)
+  },
+)
+
+const open = () => {
+  sfx.click()
+  strategyView.set({ deck: run()?.deck ?? [], edit: true })
+}
+
+/** The race strategy as a pile: how many cards, and how many of them fit each kind of section. Click to open it. */
+export const StrategyPile = () => html`
+  <div class="panel strat-open" ${buyZone} ${on('click', open)}>
+    ${region(pick(run, (r) => r?.deck ?? []), (deck) => html`
+      <div class="pile big"><i></i><i></i><i></i><b>${deck.length}</b></div>
+      <div class="strat-open-text">
+        <div class="label">Race strategy</div>
+        <div class="strat-cover">
+          ${SECTIONS.map((sec) => html`<span class="strat-sec"><SecBadge sec=${sec} size=${18} /><b>${deck.filter((id) => cardFits(id, sec)).length}</b></span>`)}
+        </div>
+      </div>
+    `)}
+  </div>
+`

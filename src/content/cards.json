@@ -1,0 +1,14 @@
+[
+  { "id": "flat", "short": "FLAT", "icon": "push", "name": "Flat Out", "cost": 2, "fits": ["straight", "climb"], "factor": 1.5, "wear": 0, "color": "#41a6f6", "text": "×1.5 Boost." },
+  { "id": "brake", "short": "BRAKE", "icon": "brake", "name": "Late Brake", "cost": 2, "fits": ["hairpin", "chicane"], "factor": 1.5, "wear": 0, "color": "#c58aff", "text": "×1.5 Boost." },
+  { "id": "line", "short": "LINE", "icon": "line", "name": "Clean Line", "cost": 2, "fits": ["sweeper", "chicane"], "factor": 1.5, "wear": 0, "color": "#a7f070", "text": "×1.5 Boost." },
+  { "id": "coast", "short": "COAST", "icon": "coast", "name": "Lift and Coast", "cost": 2, "fits": "any", "factor": 1, "wear": 0, "repair": 8, "color": "#94b0c2", "text": "+8 condition. No Boost." },
+  { "id": "slip", "short": "SLIP", "icon": "slip", "name": "Slipstream", "cost": 3, "fits": ["straight", "climb"], "factor": 2, "wear": 0, "color": "#73eff7", "text": "×2 Boost while not leading, ×1.5 while leading.", "factorLeading": 1.5 },
+  { "id": "defend", "short": "DEFEND", "icon": "defend", "name": "Defend", "cost": 3, "fits": "any", "factor": 1, "wear": 0, "color": "#566c86", "text": "Nobody behind you can pass you in this section.", "block": true },
+  { "id": "dive", "short": "DIVE", "icon": "dive", "name": "Divebomb", "cost": 3, "fits": ["hairpin"], "factor": 2.2, "wear": 10, "color": "#b13e53", "text": "×2.2 Boost. +10 wear." },
+  { "id": "kerb", "short": "KERB", "icon": "kerb", "name": "Kerb Hop", "cost": 3, "fits": ["chicane", "sweeper"], "factor": 2, "wear": 8, "color": "#ffcd75", "text": "×2 Boost. +8 wear." },
+  { "id": "boost", "short": "BOOST", "icon": "overboost", "name": "Overboost", "cost": 3, "fits": ["straight", "climb"], "factor": 2, "wear": 10, "color": "#ef7d57", "text": "×2 Boost. +10 wear." },
+  { "id": "wet", "short": "WET", "icon": "wet", "name": "Wet Line", "cost": 2, "fits": "any", "factor": 1.5, "wear": 0, "color": "#3b5dc9", "text": "Ignore weather penalties. ×1.5 Boost unless the lap is Dry.", "factorDry": 1, "weatherproof": true },
+  { "id": "nurse", "short": "NURSE", "icon": "repair", "name": "Nurse It Home", "cost": 3, "fits": "any", "factor": 0.75, "wear": 0, "repair": 35, "color": "#38b764", "text": "+35 condition, then ×0.75 Boost." },
+  { "id": "send", "short": "SEND", "icon": "fullsend", "name": "Full Send", "cost": 4, "fits": "any", "factor": 2.5, "wear": 30, "color": "#ff4d5e", "text": "×2.5 Boost. +30 wear." }
+]

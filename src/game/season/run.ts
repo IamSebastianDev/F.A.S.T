@@ -1,0 +1,60 @@
+import { type PartInstance } from '../car/car'
+import { PLAYER_ID, RULES, SESSIONS, STARTER_DECK } from '../constants'
+import { RIVALS } from '../defs/drivers'
+import { TRACK, type TrackDef } from '../defs/tracks'
+import { type Weather } from '../defs/weather'
+import { K } from '../career/profile'
+import { type SessionKind } from '../session/session'
+import { buildSchedule, type Weekend } from './schedule'
+import { rollShop, type Shop } from './shop'
+
+/** overview → shop → session → results → overview. */
+export type Stage = 'overview' | 'shop' | 'session' | 'results' | 'over' | 'champion'
+
+export type Summary = {
+  kind: SessionKind
+  order: string[]
+  pos: number
+  lines: { label: string; amount: number }[]
+  total: number
+  eliminated: string | null
+  quit: string[]
+  unlocked: string[]
+  outcome: 'continue' | 'over' | 'champion'
+}
+
+export type Run = {
+  weekend: number
+  sessionIdx: number
+  stage: Stage
+  money: number
+  parts: PartInstance[]
+  crew: string[]
+  /** Driving cards. A hand is drawn from these every lap. */
+  deck: string[]
+  alive: string[]
+  schedule: Weekend[]
+  shop: Shop
+  lastOrder: string[]
+  refPace: number
+  summary: Summary | null
+}
+
+export type SessionResult = { order: string[]; condition: number; avgPace: number; weather: Weather[] }
+
+export const kindOf = (run: Run): SessionKind => SESSIONS[run.sessionIdx]
+
+export const trackOf = (run: Run): TrackDef => TRACK[run.schedule[run.weekend - 1].trackId]
+
+export const weatherOf = (run: Run, kind: SessionKind = kindOf(run)): Weather[] => run.schedule[run.weekend - 1].weather[kind]
+
+export const carOf = (run: Run) => ({ parts: run.parts, crew: run.crew, money: run.money })
+
+export const newRun = (): Run => {
+  const alive = RIVALS.map((d) => d.id)
+  return {
+    weekend: 1, sessionIdx: 0, stage: 'overview', money: RULES.startMoney, parts: [], crew: [], deck: [...STARTER_DECK],
+    alive, schedule: buildSchedule(), shop: rollShop(1, [], K.isUnlocked), lastOrder: [...alive].reverse().concat(PLAYER_ID),
+    refPace: RULES.startPace, summary: null,
+  }
+}

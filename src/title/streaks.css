@@ -1,0 +1,60 @@
+.streaks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.streaks i {
+  position: absolute;
+  left: -30%;
+  height: 4px;
+  width: 26%;
+  background: linear-gradient(90deg, transparent, var(--amber));
+  animation: streak 1.6s linear infinite;
+}
+
+.streaks i:nth-child(1) {
+  top: 12%;
+  animation-delay: -.2s;
+}
+
+.streaks i:nth-child(2) {
+  top: 27%;
+  animation-delay: -1.1s;
+  width: 14%;
+  background: linear-gradient(90deg, transparent, var(--cyan));
+}
+
+.streaks i:nth-child(3) {
+  top: 46%;
+  animation-delay: -.7s;
+  width: 34%;
+}
+
+.streaks i:nth-child(4) {
+  top: 68%;
+  animation-delay: -1.4s;
+  background: linear-gradient(90deg, transparent, var(--cyan));
+}
+
+.streaks i:nth-child(5) {
+  top: 82%;
+  animation-delay: -.4s;
+  width: 18%;
+}
+
+.streaks i:nth-child(6) {
+  top: 93%;
+  animation-delay: -.9s;
+}
+
+.reduce-motion .streaks {
+  animation: none;
+  display: none;
+}
+
+@keyframes streak {
+  to {
+    transform: translateX(560%);
+  }
+}

@@ -1,0 +1,47 @@
+.hand-slot {
+  position: relative;
+  flex: none;
+  width: calc(128px - var(--overlap, 20px));
+  height: 204px;
+  cursor: grab;
+  z-index: calc(10 + var(--i, 0));
+}
+
+.hand-slot:last-child {
+  width: 128px;
+}
+
+.hand-slot:hover {
+  z-index: 40;
+}
+
+.hand-slot.spent {
+  pointer-events: none;
+}
+
+.tile.card.in-hand {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  pointer-events: none;
+  transform-origin: 50% 160%;
+  box-shadow: 0 0 0 2px var(--ink), 0 6px 0 rgba(0,0,0,.4);
+  transform: translateY(var(--sink, 0px)) rotate(var(--rot, 0deg));
+  transition: transform .14s ease-out, box-shadow .14s, filter .15s;
+}
+
+.fan.dealt .tile.card.in-hand {
+  animation: deal .32s cubic-bezier(.2, 1.5, .4, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+.hand-slot.drag-ghost {
+  width: 128px !important;
+}
+
+@keyframes deal {
+  from {
+    transform: translate(-60px, 200px) rotate(-30deg);
+    opacity: 0;
+  }
+}

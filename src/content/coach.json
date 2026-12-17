@@ -1,0 +1,13 @@
+{
+  "name": "Gus",
+  "role": "Crew chief",
+  "lines": {
+    "hello": { "text": "Gus here. I run your garage. Let's go racing.", "at": "bl", "secs": 7 },
+    "shop": { "text": "Bolt a part on. The top bay fires first.", "at": "bl", "ring": [".offer .tile.part", ".build .bay"], "hand": true },
+    "play": { "text": "Drag the glowing card onto the track.", "at": "br", "ring": [".hand-slot.fit", ".race-stage .track-frame"], "hand": true },
+    "count": { "text": "Stat times Boost. That's your pace.", "at": "br", "ring": [".race-side .score"], "secs": 7 },
+    "miss": { "text": "Wrong card. Slower, and it hurts the car.", "at": "br", "ring": [".hud .cond"], "secs": 6 },
+    "discover": { "text": "New trait found. It's yours for good.", "at": "br", "ring": [".build .fire"], "secs": 6 },
+    "race": { "text": "Race day. Finish last and we're out.", "at": "bl", "ring": [".ov-out"], "secs": 8 }
+  }
+}

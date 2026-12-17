@@ -1,0 +1,51 @@
+import { html } from '@grainular/nord'
+import { type PartInstance } from '../game/car/car'
+import { CATEGORY_COLOR } from '../game/constants'
+import { DEFECT } from '../game/defs/defects'
+import { PART } from '../game/defs/parts'
+import { shortTrait } from '../game/trait-text'
+import { sprite } from '../ui/sprite'
+import { bindTile } from './bind-tile'
+import { type Known, type TileProps } from './tile-props'
+import './bay-tile.css'
+
+export type BayTileProps = TileProps & {
+  part: PartInstance
+  known: Known
+  /** 1-based bay number. */
+  bay: number
+  /** Whether a part that cares about its position is in a good bay. */
+  order: 'on' | 'off' | null
+}
+
+const ORDER_TEXT = { on: 'IN PLACE', off: 'WRONG BAY' }
+
+/** A fitted part: icon, name, and what is known about it, so the build reads without hovering. */
+export const BayTile = (props: BayTileProps) => {
+  const { part, known, bay, order, state = '', pop = '' } = props
+  const def = PART[part.defId]
+  const { sel, grab, reg, enter, leave } = bindTile(props)
+  const defect = part.defect && known({ uid: part.uid, trait: 'defect' }) ? DEFECT[part.defect] : null
+
+  const traits = def.traits.map((trait, i) => {
+    if (!known({ uid: part.uid, trait: i })) return html`<span class="cap-unknown">?</span>`
+    const cap = shortTrait(trait)
+    return html`<span class="cap-${cap.tone}">${cap.text}${cap.cond ? '*' : ''}</span>`
+  })
+
+  return html`
+    <div class="tile baytile r-${def.rarity} ${order === 'off' ? 'off' : ''} ${sel} ${state}" ${grab} ${reg} ${enter} ${leave}>
+      <div class="baytile-top" style="--c:${CATEGORY_COLOR[def.category]}">
+        <span class="bay-no">${bay}</span>
+        ${sprite(def.category, 32)}
+        ${order ? html`<span class="order order-${order}">${ORDER_TEXT[order]}</span>` : ''}
+      </div>
+      <div class="tile-name">${def.name}</div>
+      <div class="baytile-traits">
+        ${traits}
+        ${defect ? html`<span class="cap-bad">! ${defect.name}</span>` : ''}
+      </div>
+      ${pop}
+    </div>
+  `
+}

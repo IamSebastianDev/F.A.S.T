@@ -1,0 +1,74 @@
+import { createDirective, html, type Fragment, type Subscribable } from '@grainular/nord'
+import { bayStatus } from '../game/car/bay-status'
+import { partSlots } from '../game/car/crew-perks'
+import { CREW_SLOTS } from '../game/constants'
+import { knownIn } from '../game/season/known-in'
+import { carOf } from '../game/season/run'
+import { run } from '../state/run'
+import { BayTile } from '../tiles/bay-tile.nord'
+import { CrewTile } from '../tiles/crew-tile.nord'
+import { EmptyBay } from '../tiles/empty-bay.nord'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import { sameList } from '../ui/same-list'
+import './build-row.css'
+
+type Directive = ReturnType<typeof createDirective<HTMLElement>>
+const none: Directive = createDirective<HTMLElement>(() => () => {})
+
+export type BuildRowProps = {
+  /** In the garage: tiles can be dragged and bays accept drops. */
+  editable?: boolean
+  bayDrop?: (bay: number) => Directive
+  crewDrop?: Directive
+  /** uid of the part that was just dropped, for the landing animation. */
+  landed?: () => string
+  /** Reactive classes and score pops per part and crew member, while a section is being scored. */
+  partState?: (uid: string) => Subscribable<string>
+  partPop?: (uid: string) => Fragment
+  crewState?: (id: string) => Subscribable<string>
+  crewPop?: (id: string) => Fragment
+}
+
+/** The car: its bays in firing order, then the crew seats. */
+export const BuildRow = ({ editable = false, bayDrop, crewDrop, landed, partState, partPop, crewState, crewPop }: BuildRowProps) => {
+  const build = pick(run, (r) => (r ? [r.parts, r.crew] : []), sameList)
+
+  const car = () => {
+    const r = run()
+    if (!r) return html``
+    const known = knownIn(r)
+    const slots = partSlots(r.crew)
+
+    const bays = Array.from({ length: slots }, (_, i) => {
+      const part = r.parts[i]
+      const tile = part
+        ? html`<BayTile
+            part=${part} known=${known} bay=${i + 1} order=${bayStatus(carOf(r), i, known)}
+            subject=${{ kind: 'part', part, owned: true }} payload=${editable ? { kind: 'part', uid: part.uid } : undefined}
+            state=${partState?.(part.uid)} pop=${partPop?.(part.uid)}
+          />`
+        : html`<EmptyBay label=${editable ? 'EMPTY' : ''} no=${i + 1} />`
+      return html`<div class="bay ${part && part.uid === landed?.() ? 'landed' : ''}" ${bayDrop?.(i) ?? none}>${tile}</div>`
+    })
+
+    const crew = r.crew.map((id) => html`
+      <CrewTile id=${id} subject=${{ kind: 'crew', id, owned: true }} payload=${editable ? { kind: 'crew', id } : undefined} state=${crewState?.(id)} pop=${crewPop?.(id)} />
+    `)
+    const seats = Array.from({ length: CREW_SLOTS - r.crew.length }, () => html`<EmptyBay label=${editable ? 'CREW' : ''} />`)
+
+    return html`
+      <div class="build-row">
+        <div class="build-bays n${slots}">${bays}</div>
+        <div class="build-crew" ${crewDrop ?? none}>${crew}${seats}</div>
+      </div>
+    `
+  }
+
+  return html`
+    <section class="panel build">
+      <div class="label">Bays</div>
+      ${region(build, car)}
+    </section>
+  `
+}

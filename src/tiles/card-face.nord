@@ -1,0 +1,33 @@
+import { html } from '@grainular/nord'
+import { CARD } from '../game/defs/cards'
+import { sprite } from '../ui/sprite'
+import { SecBadge } from './sec-badge.nord'
+import './card.css'
+
+/** The headline number on a card face, and whether it is a Boost factor. */
+const headline = (id: string): { value: string; boost: boolean } => {
+  const c = CARD[id]
+  if (c.block) return { value: 'BLOCK', boost: false }
+  if (c.repair && c.factor === 1) return { value: `+${c.repair}`, boost: false }
+  return { value: `×${c.factor}`, boost: true }
+}
+
+export type CardFaceProps = { id: string }
+
+/** What is printed on a driving card: its worth (corner), its art, its name, and a badge per section it fits. */
+export const CardFace = ({ id }: CardFaceProps) => {
+  const c = CARD[id]
+  const { value, boost } = headline(id)
+  const corner = c.wear ? html`<em>−${c.wear}</em>` : c.repair && boost ? html`<em class="good">+${c.repair}</em>` : ''
+  const fits = c.fits === 'any' ? html`<i class="sec-badge any">ANY</i>` : c.fits.map((sec) => html`<SecBadge sec=${sec} />`)
+
+  return html`
+    <div class="card-corner">
+      <span><b class="${boost ? '' : 'alt'}">${value}</b></span>
+      ${corner}
+    </div>
+    <div class="card-art">${sprite(c.icon, 56, c.color)}</div>
+    <div class="card-head">${c.name}</div>
+    <div class="card-fits">${fits}</div>
+  `
+}

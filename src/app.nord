@@ -1,0 +1,99 @@
+import { combined } from '@grainular/grains'
+import { $if, html, mounted, type Fragment } from '@grainular/nord'
+import { hush } from './coach/coach'
+import { Coach } from './coach/coach.nord'
+import { advance } from './game/season/advance'
+import { finishSession } from './game/season/finish-session'
+import { type Run, type SessionResult } from './game/season/run'
+import { Garage } from './garage/garage.nord'
+import { initInput } from './input/init-input'
+import { usingPad } from './input/registry'
+import { Overview } from './overview/overview.nord'
+import { Results } from './results/results.nord'
+import { Backdrop } from './shell/backdrop.nord'
+import { fitStage } from './shell/fit-stage'
+import { Menu } from './shell/menu.nord'
+import { PadHints } from './shell/pad-hints.nord'
+import { SettingsPanel } from './shell/settings-panel.nord'
+import { Toasts } from './shell/toasts.nord'
+import { slot } from './state/career'
+import { archiveOpen, menuOpen, settingsOpen, strategyView } from './state/overlays'
+import { run } from './state/run'
+import { setStage } from './state/shake'
+import { hovered, selected } from './state/subject'
+import { Strategy } from './strategy/strategy.nord'
+import { Archive } from './title/archive.nord'
+import { EndScreen } from './title/end-screen.nord'
+import { Hq } from './title/hq.nord'
+import { Title } from './title/title.nord'
+import { Session } from './track/session.nord'
+import { pick } from './ui/pick'
+import { region } from './ui/region'
+
+type ScreenName = 'title' | 'hq' | 'overview' | 'shop' | 'session' | 'over' | 'champion'
+
+/** Which screen a stage shows. A session stays mounted while its results are showing. */
+const SCREEN: Record<Run['stage'], ScreenName> = {
+  overview: 'overview',
+  shop: 'shop',
+  session: 'session',
+  results: 'session',
+  over: 'over',
+  champion: 'champion',
+}
+
+/** One key per mounted screen: the screen, and the session it belongs to. */
+const screenKey = pick(combined([slot, run]), ([open, r]) => {
+  if (open == null) return 'title'
+  if (!r) return 'hq'
+  return `${SCREEN[r.stage]}:${r.weekend}:${r.sessionIdx}`
+})
+
+const step = (next: (r: Run) => Run) => () => run.update((r) => (r ? next(r) : r))
+const goTo = (stage: Run['stage']) => step((r) => ({ ...r, stage }))
+const finish = (result: SessionResult) => run.update((r) => (r ? finishSession(r, result) : r))
+
+const SCREENS: Record<ScreenName, (r: Run) => Fragment> = {
+  title: () => html`<Title />`,
+  hq: () => html`<Hq />`,
+  overview: (r) => html`<Overview run=${r} onContinue=${step(advance)} />`,
+  shop: (r) => html`<Garage run=${r} onStart=${goTo('session')} onOverview=${goTo('overview')} />`,
+  session: (r) => html`<Session run=${r} onFinish=${finish} />`,
+  over: (r) => html`<EndScreen run=${r} won=${false} />`,
+  champion: (r) => html`<EndScreen run=${r} won=${true} />`,
+}
+
+/** Mount the screen for a key, putting away whatever belonged to the last one. */
+const screen = (key: string) => {
+  hush()
+  hovered.set(null)
+  selected.set(null)
+  menuOpen.set(false)
+  strategyView.set(null)
+  const name = key.split(':')[0] as ScreenName
+  return SCREENS[name](run()!)
+}
+
+export const App = () => {
+  const stage = mounted<HTMLElement>((el) => {
+    setStage(el)
+    return initInput(el)
+  })
+
+  return html`
+    <Backdrop />
+    <div class="stage-fit" ${fitStage}>
+      <div class="stage" ${stage}>
+        ${region(screenKey, screen)}
+        ${$if(pick(run, (r) => r?.stage === 'results')).$then(() => html`<Results run=${run()!} onContinue=${step(advance)} />`)}
+        <Coach />
+        ${$if(menuOpen).$then(() => html`<Menu />`)}
+        ${$if(archiveOpen).$then(() => html`<Archive />`)}
+        ${$if(pick(strategyView, (v) => !!v)).$then(() => html`<Strategy />`)}
+        ${$if(settingsOpen).$then(() => html`<SettingsPanel />`)}
+        ${$if(usingPad).$then(() => html`<PadHints />`)}
+        <Toasts />
+      </div>
+    </div>
+  `
+}

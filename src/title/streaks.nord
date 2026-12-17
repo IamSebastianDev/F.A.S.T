@@ -1,0 +1,5 @@
+import { html } from '@grainular/nord'
+import './streaks.css'
+
+/** Speed lines drifting behind the menus. */
+export const Streaks = () => html`<div class="streaks"><i></i><i></i><i></i><i></i><i></i><i></i></div>`
