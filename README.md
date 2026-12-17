@@ -53,6 +53,7 @@ All content is JSON in `src/content/` and contains no code. The engine reads eve
 | `drivers.json` | The player and rivals: stat profile and strength |
 | `stats.json` | Stat names and base values |
 | `rules.json` | Everything numeric: prizes, slots, deck limits, wear, condition thresholds, shop odds, rival difficulty |
+| `achievements.json` | Achievements: name, text, whether hidden, and a `when` condition checked at a moment (`session`, `section`, `weekend`, `season`, `car`, `traits`, `tracks`, `seen`). Earned ones are the player's, across all careers (`fast.achievements.v1`), separate from part unlocks |
 | `music.json` | Background tracks and the scenes they play in (`menu`, `garage`, `race`); the music crossfades when the scene changes. Files live in `public/music/` as AAC (`.m4a`) |
 
 A trait is `{ effect, when?, per?, cap? }`. `effect.kind` is one of `stat`, `mult`, `xmult`, `money`, `wear`, `weatherproof`, `amp`. `when` can test `weather`, `lap`, `pos`, `state`, `bay`, `after`, `section` and `match`. `per` scales the effect by a count (`engine`, `part`, `defect`, `dupe`, `money5`, `before`, `after`, `streak`). The types are in `src/game/data.ts`.

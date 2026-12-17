@@ -4,6 +4,7 @@ import { advance } from '../game/season/advance'
 import { finishSession } from '../game/season/finish-session'
 import { type Run, type SessionResult } from '../game/season/run'
 import { pick } from '../ui/pick'
+import { noteSession } from './achievements'
 import { slot } from './career'
 import { run } from './run'
 
@@ -48,5 +49,10 @@ export const advanceSeason = () => step(advance)
 /** Move the season to another stage, e.g. from the garage to the session. */
 export const goToStage = (stage: Run['stage']) => () => step((r) => ({ ...r, stage }))
 
-/** A session is over: book its result. */
-export const finishRun = (result: SessionResult) => step((r) => finishSession(r, result))
+/** A session is over: book its result, and see what it earned. */
+export const finishRun = (result: SessionResult) => {
+  // Recorded first, so the season's end already counts this session.
+  const before = run()
+  if (before) noteSession(before, result)
+  step((r) => finishSession(r, result))
+}

@@ -12,6 +12,14 @@
 
 .archive .sheet-title {
   margin-right: auto;
+  white-space: nowrap;
+}
+
+/* Five tabs share the header with the title: a little tighter than elsewhere. */
+.archive .tab {
+  font-size: 18px;
+  letter-spacing: 1px;
+  padding: 6px 12px 8px;
 }
 
 .archive .label {

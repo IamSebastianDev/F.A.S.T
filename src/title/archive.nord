@@ -6,7 +6,9 @@ import { RARITY_COLOR, STARTER_DECK } from '../game/constants'
 import { CARDS } from '../game/defs/cards'
 import { CREWS } from '../game/defs/crew'
 import { PARTS, type PartDef } from '../game/defs/parts'
+import { ACHIEVEMENTS } from '../game/defs/achievements'
 import { TRACKS } from '../game/defs/tracks'
+import { achievements } from '../state/achievements'
 import { archiveOpen } from '../state/overlays'
 import { CardTile } from '../tiles/card-tile.nord'
 import { CrewTile } from '../tiles/crew-tile.nord'
@@ -18,6 +20,7 @@ import { type Content } from '../ui/content'
 import { Dialog } from '../ui/dialog.nord'
 import { region } from '../ui/region'
 import { Tabs } from '../ui/tabs.nord'
+import { ArchiveAward } from './archive-award.nord'
 import { ArchiveTrack } from './archive-track.nord'
 import { TRAIT_TOTAL } from './career-text'
 import './archive.css'
@@ -75,18 +78,23 @@ export const Archive = () => {
   const cardsFound = CARDS.filter((c) => cardSeen(c.id)).length
   const crewFound = CREWS.filter((c) => crewSeen(c.id)).length
   const tracksFound = TRACKS.filter((t) => trackSeen(t.id)).length
+  const { earned } = achievements()
+  const awardsEarned = ACHIEVEMENTS.filter((a) => a.id in earned).length
 
   const tabs = [
     { id: 'parts', label: `PARTS ${partsFound}/${PARTS.length}` },
     { id: 'cards', label: `CARDS ${cardsFound}/${CARDS.length}` },
     { id: 'crew', label: `CREW ${crewFound}/${CREWS.length}` },
     { id: 'tracks', label: `TRACKS ${tracksFound}/${TRACKS.length}` },
+    { id: 'awards', label: `AWARDS ${awardsEarned}/${ACHIEVEMENTS.length}` },
   ]
   const GRID: Record<string, () => Content> = {
     parts: () => parts.map(partTile),
     cards: () => CARDS.map((c) => cardTile(c.id)),
     crew: () => CREWS.map((c) => crewTile(c.id)),
     tracks: () => TRACKS.map((t) => html`<ArchiveTrack track=${t} found=${trackSeen(t.id)} />`),
+    // Achievements are the player's, across every career.
+    awards: () => ACHIEVEMENTS.map((a) => html`<ArchiveAward award=${a} earned=${earned[a.id]} />`),
   }
 
   return html`
@@ -98,7 +106,7 @@ export const Archive = () => {
           <span class="label">${traitsKnown}/${TRAIT_TOTAL} traits</span>
           <Button size="sm" onClick=${close}>CLOSE</Button>
         </div>
-        ${region(tab, (id) => html`<div class="arch-grid ${id === 'tracks' ? 'arch-tracks' : ''}">${GRID[id]()}</div>`)}
+        ${region(tab, (id) => html`<div class="arch-grid arch-${id}">${GRID[id]()}</div>`)}
         <Tooltip known=${grain(known)} />
       </div>
     </Dialog>

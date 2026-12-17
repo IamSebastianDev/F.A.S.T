@@ -15,6 +15,7 @@ import { seeded } from '../game/session/rng'
 import { createSession, isOver, orderOf, sectionsDone } from '../game/session/session'
 import { buzz, sfx } from '../fx/sfx'
 import { settings } from '../settings'
+import { noteSection } from '../state/achievements'
 import { run as liveRun } from '../state/run'
 import { shake } from '../state/shake'
 import { TRIGGER_MS } from '../ui/constants'
@@ -221,6 +222,7 @@ export const createRace = (start: Run) => {
     countTo(score.pace, FINAL_COUNT / speed())
     condition.set({ value: score.conditionAfter, wear: score.wear })
     played.update((list) => list.map((p, k) => (k === at().sec ? { card, match: score.match, pace: score.pace } : p)))
+    noteSection(score.mult, score.pace)
     sfx.total(strong)
     shake(strong)
     if (!score.match) {

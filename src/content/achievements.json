@@ -1,0 +1,32 @@
+[
+  { "id": "first-points", "name": "First Points", "text": "Finish a session in the top three.", "when": { "on": "session", "placeAtMost": 3 } },
+  { "id": "survivor", "name": "Survivor", "text": "Get through the first weekend.", "when": { "on": "weekend", "reach": 2 } },
+  { "id": "halfway", "name": "Halfway", "text": "Reach weekend 4.", "when": { "on": "weekend", "reach": 4 } },
+  { "id": "champion", "name": "Champion", "text": "Win a season.", "when": { "on": "season", "outcome": "champion" } },
+  { "id": "back-to-back", "name": "Back to Back", "text": "Win two seasons in a row in the same career.", "when": { "on": "season", "outcome": "champion", "streak": 2 } },
+
+  { "id": "clean-sheet", "name": "Clean Sheet", "text": "Finish a session without a single misplayed card.", "when": { "on": "session", "flawless": true } },
+  { "id": "perfect-weekend", "name": "Perfect Weekend", "text": "Three flawless sessions in one weekend.", "when": { "on": "weekend-flawless", "sessions": 3 } },
+  { "id": "lights-to-flag", "name": "Lights to Flag", "text": "Lead a race after every section.", "when": { "on": "session", "session": "RACE", "ledAll": true } },
+  { "id": "from-the-back", "name": "From the Back", "text": "Win a race after starting last.", "when": { "on": "session", "session": "RACE", "placeAtMost": 1, "fromLast": true } },
+  { "id": "photo-finish", "name": "Photo Finish", "text": "Win a session by less than 1% of your pace.", "when": { "on": "session", "placeAtMost": 1, "marginBelow": 0.01 } },
+  { "id": "rainmaker", "name": "Rainmaker", "text": "Win a session in the rain.", "when": { "on": "session", "placeAtMost": 1, "weather": "rain" } },
+
+  { "id": "full-house", "name": "Full House", "text": "Fill all six bays.", "when": { "on": "car", "partsAtLeast": 6 } },
+  { "id": "glass-cannon", "name": "Glass Cannon", "text": "Win a session with the car below 20% condition.", "when": { "on": "session", "placeAtMost": 1, "conditionBelow": 20 } },
+  { "id": "boost-lord", "name": "Boost Lord", "text": "Reach ×100 Boost in one section.", "when": { "on": "section", "boostAtLeast": 100 } },
+  { "id": "overkill", "name": "Overkill", "text": "Score a section pace of 1,000,000.", "when": { "on": "section", "paceAtLeast": 1000000 } },
+  { "id": "single-category", "name": "Specialist", "text": "Win a race with four or more parts, all from one category.", "when": { "on": "session", "session": "RACE", "placeAtMost": 1, "oneCategory": 4 } },
+  { "id": "commons-only", "name": "Shoestring", "text": "Win a season without a rare or legendary part.", "when": { "on": "season", "outcome": "champion", "rarityAtMost": "uncommon" } },
+
+  { "id": "archivist-1", "name": "Archivist I", "text": "Discover 50 traits in one career.", "when": { "on": "traits", "atLeast": 50 } },
+  { "id": "archivist-2", "name": "Archivist II", "text": "Discover 100 traits in one career.", "when": { "on": "traits", "atLeast": 100 } },
+  { "id": "archivist-3", "name": "Archivist III", "text": "Discover every trait in one career.", "when": { "on": "traits", "all": true } },
+  { "id": "tourist", "name": "Tourist", "text": "Race on every track.", "when": { "on": "tracks", "all": true } },
+  { "id": "full-garage", "name": "Window Shopper", "text": "See every part in the shop in one career.", "when": { "on": "seen", "allParts": true } },
+  { "id": "card-shark", "name": "Card Shark", "text": "Hold a full race strategy of 16 cards.", "when": { "on": "car", "deckAtLeast": 16 } },
+
+  { "id": "rust-bucket", "name": "Rust Bucket", "text": "Break down in a race.", "hidden": true, "when": { "on": "session", "session": "RACE", "conditionBelow": 1 } },
+  { "id": "hoarder", "name": "Hoarder", "text": "End a season with $50 or more in the bank.", "hidden": true, "when": { "on": "season", "moneyAtLeast": 50 } },
+  { "id": "speed-demon", "name": "Speed Demon", "text": "Win a season played entirely at 4× lap speed.", "hidden": true, "when": { "on": "season", "outcome": "champion", "allAtSpeed": 4 } }
+]

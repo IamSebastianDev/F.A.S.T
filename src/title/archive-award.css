@@ -1,0 +1,62 @@
+/* Achievements as rows, two to a line. */
+.arch-grid.arch-awards {
+  grid-template-columns: repeat(2, 1fr);
+  align-content: start;
+}
+
+.arch-award {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--inset);
+  border: 2px solid var(--line);
+  box-shadow: var(--recessed);
+  opacity: .55;
+  filter: grayscale(1);
+}
+
+.arch-award.earned {
+  opacity: 1;
+  filter: none;
+  border-color: var(--amber);
+  background: var(--panel-2);
+  box-shadow: var(--raised);
+}
+
+.arch-award i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.arch-award i b {
+  font-size: 36px;
+  color: var(--line-2);
+}
+
+.arch-award div {
+  display: grid;
+  gap: 3px;
+}
+
+.arch-award div b {
+  font-size: 20px;
+}
+
+.arch-award.earned div b {
+  color: var(--amber);
+}
+
+.arch-award small {
+  font-size: 16px;
+  color: var(--mute);
+}
+
+.arch-award em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--green);
+}

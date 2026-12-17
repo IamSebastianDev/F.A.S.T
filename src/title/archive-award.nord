@@ -1,0 +1,21 @@
+import { html } from '@grainular/nord'
+import { type AchievementDef } from '../game/defs/achievements'
+import { sprite } from '../ui/sprite'
+import './archive-award.css'
+
+export type ArchiveAwardProps = { award: AchievementDef; earned: number | undefined }
+
+/** One achievement in the archive: a trophy and what it asks once earned, greyed until then, a ? if it is hidden. */
+export const ArchiveAward = ({ award, earned }: ArchiveAwardProps) => {
+  const secret = award.hidden && earned == null
+  return html`
+    <div class="arch-award ${earned != null ? 'earned' : ''}">
+      <i>${secret ? html`<b>?</b>` : sprite('trophy', 36)}</i>
+      <div>
+        <b>${secret ? 'Hidden' : award.name}</b>
+        <small>${secret ? 'Keep playing to find this one.' : award.text}</small>
+        ${earned != null ? html`<em>${new Date(earned).toLocaleDateString()}</em>` : ''}
+      </div>
+    </div>
+  `
+}

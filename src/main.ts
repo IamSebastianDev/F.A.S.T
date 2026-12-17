@@ -14,6 +14,7 @@ import './tiles/sec-badge.css'
 import './strategy/pile.css'
 import { App } from './app.nord'
 import { setMusicScene, startMusic } from './fx/music'
+import { watchAchievements } from './state/achievements'
 import { SCENE, screenKey, screenOf } from './state/screen'
 import { applyDisplay, watchFullscreen } from './platform/display'
 import { setSetting, settings } from './settings'
@@ -22,6 +23,7 @@ import { rumble } from './input/gamepad'
 
 setRumble(rumble)
 startMusic()
+watchAchievements()
 screenKey.subscribe((key) => setMusicScene(SCENE[screenOf(key)]))
 void applyDisplay(settings().display, true)
 watchFullscreen((mode) => {
