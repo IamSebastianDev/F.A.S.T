@@ -35,7 +35,7 @@ const card = (s: Of<'card'>) =>
     ? html`<Button size="sm" variant="danger" sound=${() => {}} onClick=${() => removeCard(s.idx)}>REMOVE +$${RULES.cardSellValue}</Button>`
     : html`<Button size="sm" variant="go" sound=${() => {}} onClick=${() => buyCardAt(s.idx)}>BUY $${CARD[s.id].cost}</Button>`
 
-const ACTIONS: { [K in Subject['kind']]: (s: Of<K>) => Fragment | string } = { part, crew, card, weather: () => '' }
+const ACTIONS: { [K in Subject['kind']]: (s: Of<K>) => Fragment | string } = { part, crew, card, weather: () => '', hidden: () => '' }
 
 /** The buttons under the tooltip of a tapped tile: buy it, sell it, or move it. */
 export const tileActions = (s: Subject): Fragment | string => (ACTIONS[s.kind] as (s: Subject) => Fragment | string)(s)

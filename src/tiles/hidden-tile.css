@@ -1,0 +1,19 @@
+/* A face-down tile: a dither pattern, the rarity colour around it, and a ? or a padlock. */
+.tile.hidden-tile {
+  display: grid;
+  place-items: center;
+  cursor: default;
+  border-color: var(--r);
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, .04) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
+    var(--inset);
+}
+
+.hidden-tile b {
+  font-size: 64px;
+  color: var(--line-2);
+}
+
+.hidden-tile.locked {
+  border-style: dashed;
+}

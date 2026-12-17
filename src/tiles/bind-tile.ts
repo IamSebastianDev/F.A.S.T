@@ -1,7 +1,7 @@
 import { createDirective, on } from '@grainular/nord'
 import { sfx } from '../fx/sfx'
 import { subjects } from '../input/registry'
-import { hoverRect, hovered, selectRect, selected, subjectKey, type Subject } from '../state/subject'
+import { hoverEl, hovered, selectEl, selected, subjectKey, type Subject } from '../state/subject'
 import { drag } from '../ui/drag/drag'
 import { dragging } from '../ui/drag/dragging'
 import { pick } from '../ui/pick'
@@ -11,7 +11,7 @@ import { type TileProps } from './tile-props'
 export const hoverable = (subject: Subject) => ({
   enter: on('pointerenter', (e) => {
     if (dragging()) return
-    hoverRect.set((e.currentTarget as HTMLElement).getBoundingClientRect())
+    hoverEl.set(e.currentTarget as HTMLElement)
     hovered.set(subject)
     sfx.hover()
   }),
@@ -25,7 +25,7 @@ export const bindTile = ({ subject, payload, onTap, canDrag }: TileProps) => {
   const key = subjectKey(subject)
   const select = () => {
     sfx.select()
-    selectRect.set(hoverRect())
+    selectEl.set(hoverEl())
     selected.set(subjectKey(selected()) === key ? null : subject)
   }
   const tap = onTap ?? select

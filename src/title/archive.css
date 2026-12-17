@@ -1,72 +1,54 @@
 .archive {
-  width: 1100px;
-  height: 620px;
+  width: 1160px;
+  height: 640px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+.archive .sheet-head {
+  gap: 18px;
+}
+
+.archive .sheet-title {
+  margin-right: auto;
+}
+
+.archive .label {
+  margin: 0;
+}
+
+/* The same tiles as in the shop, at shop size, in a scrolling grid. */
 .arch-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, 128px);
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 6px 12px 4px;
   overflow-y: auto;
-  padding-right: 6px;
-}
-
-.arch-item {
-  display: flex;
-  gap: 9px;
-  background: var(--inset);
-  padding: 7px;
-  border-left: 4px solid var(--r);
-}
-
-.arch-item b {
-  font-size: 21px;
-  display: block;
-}
-
-.arch-item small {
-  display: block;
-  font-family: var(--f2);
-  font-size: 17px;
-  color: var(--mute);
-  line-height: 1.05;
-}
-
-.arch-item small.arch-unknown {
-  color: var(--dim);
-}
-
-.arch-item small {
-  margin-top: 3px;
-}
-
-.arch-item b {
-  margin-bottom: 2px;
-}
-
-.arch-grid {
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
-  align-content: start;
 }
 
-.arch-item.locked {
-  opacity: .7;
+.arch-grid .tile {
+  width: 128px;
+  height: 168px;
+  cursor: default;
 }
 
-.arch-art {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: var(--c);
+.arch-grid .tile.part .tile-icon,
+.arch-grid .tile.crew .tile-icon {
+  height: 104px;
 }
 
-.plain-font .arch-item small {
-  font-size: 13px;
-  line-height: 1.2;
+.arch-grid .tile-icon .sprite {
+  width: 72px;
+  height: 72px;
+}
+
+.arch-grid .tile-name {
+  font-size: 20px;
+  max-height: 44px;
+  padding-top: 8px;
 }

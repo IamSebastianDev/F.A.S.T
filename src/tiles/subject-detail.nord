@@ -71,7 +71,12 @@ const part = ({ part }: Of<'part'>, known: Known) => {
   `
 }
 
-const DETAIL: { [K in Subject['kind']]: (s: Of<K>, known: Known) => Fragment } = { weather, crew, card, part }
+const hidden = ({ title, text }: Of<'hidden'>) => html`
+  <div class="in-title">${title}</div>
+  <div class="in-line">${text}</div>
+`
+
+const DETAIL: { [K in Subject['kind']]: (s: Of<K>, known: Known) => Fragment } = { weather, crew, card, part, hidden }
 
 export type SubjectDetailProps = { subject: Subject; known: Known }
 

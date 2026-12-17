@@ -1,19 +1,13 @@
 import { combined, type Grain } from '@grainular/grains'
-import { html, type Fragment } from '@grainular/nord'
+import { html, mounted, type Fragment } from '@grainular/nord'
 import { CARD } from '../game/defs/cards'
-import { hoverRect, hovered, selectRect, selected, subjectKey, type Subject } from '../state/subject'
-import { STAGE_H, STAGE_W } from '../ui/constants'
+import { hoverEl, hovered, selectEl, selected, subjectKey, type Subject } from '../state/subject'
+import { anchorName, tag, untag } from '../ui/anchors'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
 import { SubjectDetail } from './subject-detail.nord'
 import { type Known } from './tile-props'
 import './tooltip.css'
-
-const TIP_W = 310
-const EDGE = 8
-const GAP = 10
-/** Above this line there is no room for a tooltip over the item, so it goes under. */
-const FLIP_Y = 250
 
 /** A card's face already says what it fits and what it is worth. Only rules it cannot show need a tooltip. */
 const hasHiddenRule = (id: string) => {
@@ -28,8 +22,8 @@ export type TooltipProps = {
 }
 
 /**
- * Floating detail card for whatever the pointer or controller cursor is on.
- * A tapped item keeps its card open, with `actions` as buttons, until something else is hovered or it is tapped again.
+ * Detail for whatever the pointer or controller cursor is on, as a popover anchored to it with CSS.
+ * A tapped item keeps its popover open, with `actions` as buttons, until something else is hovered or it is tapped again.
  */
 export const Tooltip = ({ known, actions }: TooltipProps) => {
   const focus = pick(
@@ -38,26 +32,32 @@ export const Tooltip = ({ known, actions }: TooltipProps) => {
     (x, y) => x[0] === y[0] && x[1] === y[1] && x[2] === y[2],
   )
 
+  /**
+   * Shows the popover against `anchor` for as long as it is on screen. Each popover gets its own anchor
+   * name: the one it replaces may be cleaned up after it appears, on the same element.
+   */
+  const showAt = (anchor: HTMLElement, name: string) =>
+    mounted<HTMLElement>((el) => {
+      tag(anchor, name)
+      el.showPopover()
+      return () => {
+        untag(anchor, name)
+        if (el.matches(':popover-open')) el.hidePopover()
+      }
+    })
+
   return region(focus, ([shown, tapped, k]) => {
-    const anchor = tapped ? selectRect() ?? hoverRect() : hoverRect()
-    const stage = document.querySelector('.stage')?.getBoundingClientRect()
-    if (!shown || !anchor || !stage) return html``
+    const anchor = tapped ? selectEl() ?? hoverEl() : hoverEl()
+    // Nothing behind an open dialog gets a tooltip.
+    if (!shown || !anchor?.isConnected || anchor.closest('[inert]')) return html``
 
     const plainCard = shown.kind === 'card' && !tapped
     if (plainCard && !hasHiddenRule(shown.id)) return html``
-
-    // Anchor rectangles are in window pixels; the tooltip is placed in stage pixels.
-    const scale = stage.width / STAGE_W
-    const top = (anchor.top - stage.top) / scale
-    const bottom = (anchor.bottom - stage.top) / scale
-    const centre = (anchor.left + anchor.width / 2 - stage.left) / scale
-    const left = Math.max(EDGE, Math.min(STAGE_W - TIP_W - EDGE, centre - TIP_W / 2))
-    const place = top < FLIP_Y ? `top:${Math.round(bottom + GAP)}px` : `bottom:${Math.round(STAGE_H - top + GAP)}px`
-
     const body = plainCard ? html`<div class="in-line t-boost">${CARD[shown.id].text}</div>` : html`<SubjectDetail subject=${shown} known=${k} />`
 
+    const name = anchorName('tip')
     return html`
-      <div class="tip ${tapped ? 'pinned' : ''}" style="left:${Math.round(left)}px;${place}">
+      <div class="tip ${tapped ? 'pinned' : ''}" popover="manual" style="position-anchor:${name}" ${showAt(anchor, name)}>
         ${body}
         ${tapped && actions ? html`<div class="in-actions">${actions(tapped)}</div>` : ''}
       </div>

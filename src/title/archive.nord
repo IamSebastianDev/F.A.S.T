@@ -1,53 +1,99 @@
+import { grain } from '@grainular/grains'
 import { html } from '@grainular/nord'
+import { type TraitRef } from '../game/car/car'
 import { K } from '../game/career/profile'
-import { CATEGORY_COLOR, RARITY_COLOR } from '../game/constants'
+import { RARITY_COLOR, STARTER_DECK } from '../game/constants'
+import { CARDS } from '../game/defs/cards'
+import { CREWS } from '../game/defs/crew'
 import { PARTS, type PartDef } from '../game/defs/parts'
-import { describeTrait, traitHint } from '../game/trait-text'
 import { archiveOpen } from '../state/overlays'
+import { CardTile } from '../tiles/card-tile.nord'
+import { CrewTile } from '../tiles/crew-tile.nord'
+import { HiddenTile } from '../tiles/hidden-tile.nord'
+import { PartTile } from '../tiles/part-tile.nord'
+import { Tooltip } from '../tiles/tooltip.nord'
 import { Button } from '../ui/button.nord'
+import { type Content } from '../ui/content'
 import { Dialog } from '../ui/dialog.nord'
-import { sprite } from '../ui/sprite'
+import { region } from '../ui/region'
+import { Tabs } from '../ui/tabs.nord'
 import { TRAIT_TOTAL } from './career-text'
 import './archive.css'
 
-const LOCKED_COLOR = '#262c3b'
+const RARITY = ['common', 'uncommon', 'rare', 'legendary']
+const UID = 'archive:'
+const NOT_SEEN = 'Not found yet.'
+const noTap = () => {}
 
-type ArchiveItemProps = { part: PartDef }
+const isLocked = (part: PartDef) => !!part.unlock && !K.isUnlocked(part.id)
+/** Common parts and the starter cards are known from the start; everything else once it has been in the shop. */
+const partSeen = (part: PartDef) => part.rarity === 'common' || K.hasSeen(part.id)
+const cardSeen = (id: string) => STARTER_DECK.includes(id) || K.hasSeen(`card:${id}`)
+const crewSeen = (id: string) => K.hasSeen(`crew:${id}`)
 
-/** One part in the archive: what is known of its traits, or how to unlock it. */
-const ArchiveItem = ({ part }: ArchiveItemProps) => {
-  const locked = !!part.unlock && !K.isUnlocked(part.id)
-  const lines = locked
-    ? html`<small>${part.unlock!.hint}</small>`
-    : part.traits.map((trait, i) =>
-        K.knows(part.id, i) ? html`<small>${describeTrait(trait)}</small>` : html`<small class="arch-unknown">Unknown · ${traitHint(trait)}</small>`,
-      )
+/** What the career knows about a part's traits. Archive tiles stand for the part itself, not one in a car. */
+const known = (ref: TraitRef) => ref.trait !== 'defect' && K.knows(ref.uid.slice(UID.length), ref.trait)
 
-  return html`
-    <div class="arch-item ${locked ? 'locked' : ''}" style="--r:${RARITY_COLOR[part.rarity]}">
-      <span class="arch-art" style="--c:${locked ? LOCKED_COLOR : CATEGORY_COLOR[part.category]}">${sprite(locked ? 'lock' : part.category, 36)}</span>
-      <div>
-        <b>${locked ? '? ? ?' : part.name}</b>
-        ${lines}
-      </div>
-    </div>
-  `
+/** Commons first, legendaries last, and locked technology after everything else. */
+const sortedParts = () =>
+  [...PARTS].sort((a, b) => Number(isLocked(a)) - Number(isLocked(b)) || RARITY.indexOf(a.rarity) - RARITY.indexOf(b.rarity))
+
+const partTile = (part: PartDef) => {
+  if (isLocked(part)) {
+    const subject = { kind: 'hidden', id: part.id, title: 'Locked technology', text: part.unlock!.hint } as const
+    return html`<HiddenTile locked color=${RARITY_COLOR[part.rarity]} subject=${subject} onTap=${noTap} />`
+  }
+  if (!partSeen(part)) {
+    const subject = { kind: 'hidden', id: part.id, title: `Unknown ${part.rarity} part`, text: NOT_SEEN } as const
+    return html`<HiddenTile color=${RARITY_COLOR[part.rarity]} subject=${subject} onTap=${noTap} />`
+  }
+  const instance = { uid: `${UID}${part.id}`, defId: part.id, defect: null, defectKnown: true }
+  return html`<PartTile part=${instance} known=${known} subject=${{ kind: 'part', part: instance, owned: true }} onTap=${noTap} />`
 }
 
-/** Every part in the game and what this career has learned about it. */
+const cardTile = (id: string) =>
+  cardSeen(id)
+    ? html`<CardTile id=${id} subject=${{ kind: 'card', id, owned: true, idx: -1 }} onTap=${noTap} />`
+    : html`<HiddenTile subject=${{ kind: 'hidden', id: `card:${id}`, title: 'Unknown card', text: NOT_SEEN }} onTap=${noTap} />`
+
+const crewTile = (id: string) =>
+  crewSeen(id)
+    ? html`<CrewTile id=${id} subject=${{ kind: 'crew', id, owned: true }} onTap=${noTap} />`
+    : html`<HiddenTile subject=${{ kind: 'hidden', id: `crew:${id}`, title: 'Unknown crew', text: NOT_SEEN }} onTap=${noTap} />`
+
+/** Every part, card and crew member in the game, and what this career has found of them. Hover one for detail. */
 export const Archive = () => {
   const close = () => archiveOpen.set(false)
-  const known = PARTS.reduce((n, part) => n + part.traits.filter((_, i) => K.knows(part.id, i)).length, 0)
+  const tab = grain('parts')
+  const parts = sortedParts()
+
+  const partsFound = PARTS.filter((p) => partSeen(p) && !isLocked(p)).length
+  const traitsKnown = PARTS.reduce((n, p) => n + p.traits.filter((_, i) => K.knows(p.id, i)).length, 0)
+  const cardsFound = CARDS.filter((c) => cardSeen(c.id)).length
+  const crewFound = CREWS.filter((c) => crewSeen(c.id)).length
+
+  const tabs = [
+    { id: 'parts', label: `PARTS ${partsFound}/${PARTS.length}` },
+    { id: 'cards', label: `CARDS ${cardsFound}/${CARDS.length}` },
+    { id: 'crew', label: `CREW ${crewFound}/${CREWS.length}` },
+  ]
+  const GRID: Record<string, () => Content> = {
+    parts: () => parts.map(partTile),
+    cards: () => CARDS.map((c) => cardTile(c.id)),
+    crew: () => CREWS.map((c) => crewTile(c.id)),
+  }
 
   return html`
     <Dialog onClose=${close}>
       <div class="panel archive">
         <div class="sheet-head">
           <span class="sheet-title">TECH ARCHIVE</span>
-          <span class="label">${known}/${TRAIT_TOTAL} traits understood</span>
+          <Tabs tabs=${tabs} active=${tab} />
+          <span class="label">${traitsKnown}/${TRAIT_TOTAL} traits</span>
           <Button size="sm" onClick=${close}>CLOSE</Button>
         </div>
-        <div class="arch-grid">${PARTS.map((part) => html`<ArchiveItem part=${part} />`)}</div>
+        ${region(tab, (id) => html`<div class="arch-grid">${GRID[id]()}</div>`)}
+        <Tooltip known=${grain(known)} />
       </div>
     </Dialog>
   `

@@ -1,4 +1,5 @@
-import { html } from '@grainular/nord'
+import { html, mounted } from '@grainular/nord'
+import { K } from '../game/career/profile'
 import { CARD } from '../game/defs/cards'
 import { CREW } from '../game/defs/crew'
 import { PART } from '../game/defs/parts'
@@ -61,8 +62,20 @@ const offers = (r: Run, deal: boolean) => {
   `
 }
 
+/** Everything offered goes into the archive, bought or not. */
+const noteOffers = (r: Run | null) => {
+  if (!r) return
+  for (const part of r.shop.parts) if (part) K.see(part.defId)
+  for (const card of r.shop.cards) if (card) K.see(`card:${card}`)
+  if (r.shop.crew) K.see(`crew:${r.shop.crew}`)
+}
+
 /** The shop: parts, one crew member and driving cards, with the bank and the restock button above them. */
 export const Shop = () => {
+  const noting = mounted(() => {
+    noteOffers(run())
+    return run.subscribe(noteOffers)
+  })
   // Offers are dealt in when the shop opens and after a restock, not on every purchase.
   let deal = true
   const stock = pick(run, (r) => (r ? [r.shop, r.money, r.crew] : []), sameList)
@@ -72,7 +85,7 @@ export const Shop = () => {
   }
 
   return html`
-    <div class="panel shop" ${sellZone}>
+    <div class="panel shop" ${sellZone} ${noting}>
       <div class="market-head">
         <div class="label">Shop</div>
         <Wallet />

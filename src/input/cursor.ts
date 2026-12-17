@@ -1,6 +1,6 @@
 // The focus cursor: one highlighted element that moves spatially between tiles and buttons.
 import { sfx } from '../fx/sfx'
-import { hoverRect, hovered, subjectKey } from '../state/subject'
+import { hoverEl, hovered, subjectKey } from '../state/subject'
 import { NAV, SCROLL_STEP, SKIPPED } from './constants'
 import { topDialog } from '../ui/open-dialog'
 import { padHandler, subjects, type Dir, type PadBtn } from './registry'
@@ -51,7 +51,7 @@ const focus = (el: HTMLElement | null, quiet = false) => {
   lastRect = el.getBoundingClientRect()
   const subject = subjects.get(el) ?? null
   lastKey = subjectKey(subject)
-  hoverRect.set(lastRect)
+  hoverEl.set(el)
   hovered.set(subject)
   if (!quiet) sfx.hover()
 }

@@ -8,14 +8,15 @@ const write = (el: HTMLElement) => {
   el.style.setProperty('anchor-name', set?.size ? [...set].join(', ') : '')
 }
 
-const tag = (el: HTMLElement, name: string) => {
+/** Give an element an anchor name, next to any it already has. */
+export const tag = (el: HTMLElement, name: string) => {
   const set = names.get(el) ?? new Set()
   set.add(name)
   names.set(el, set)
   write(el)
 }
 
-const untag = (el: HTMLElement, name: string) => {
+export const untag = (el: HTMLElement, name: string) => {
   names.get(el)?.delete(name)
   write(el)
 }

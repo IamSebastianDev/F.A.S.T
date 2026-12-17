@@ -1,7 +1,17 @@
+/*
+ * A popover in the top layer, outside the scaled stage. It is anchored to the item with CSS, above it, or
+ * below when there is no room, and zoomed by the stage's scale so it reads at the same size as the game.
+ */
 .tip {
-  position: absolute;
+  position: fixed;
+  inset: auto;
+  position-area: top;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin: 10px;
+  zoom: var(--scale, 1);
+  overflow: visible;
+  color: var(--text);
   width: 310px;
-  z-index: 95;
   pointer-events: none;
   background: var(--panel);
   border: 2px solid var(--text);

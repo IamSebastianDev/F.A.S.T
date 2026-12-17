@@ -1,0 +1,23 @@
+import { html } from '@grainular/nord'
+import { sprite } from '../ui/sprite'
+import { bindTile } from './bind-tile'
+import { type TileProps } from './tile-props'
+import './hidden-tile.css'
+
+export type HiddenTileProps = TileProps & {
+  /** Locked technology shows a padlock; anything not seen yet shows a question mark. */
+  locked?: boolean
+  /** Border colour: the rarity, so you know what you are missing. */
+  color?: string
+}
+
+/** The back of a tile: something that exists but hasn't been found yet. */
+export const HiddenTile = (props: HiddenTileProps) => {
+  const { locked = false, color = 'var(--line-2)' } = props
+  const { grab, reg, enter, leave } = bindTile(props)
+  return html`
+    <div class="tile hidden-tile ${locked ? 'locked' : ''}" style="--r:${color}" ${grab} ${reg} ${enter} ${leave}>
+      ${locked ? sprite('lock', 44) : html`<b>?</b>`}
+    </div>
+  `
+}

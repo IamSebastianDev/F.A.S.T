@@ -2,7 +2,7 @@ import { type Hint, type PadHandler } from '../input/registry'
 import { type Subject } from '../state/subject'
 import { buyCardAt, buyPartAt, fire, hire, removeCard, restock, sell, shift } from './moves'
 
-type Owned = Exclude<Subject, { kind: 'weather' }>
+type Owned = Exclude<Subject, { kind: 'weather' | 'hidden' }>
 
 const BUY: { [K in Owned['kind']]: (s: Extract<Owned, { kind: K }>) => unknown } = {
   part: (s) => buyPartAt(s.shopIdx!),
@@ -29,7 +29,7 @@ export const garagePad: PadHandler = (btn, subject) => {
     restock()
     return true
   }
-  if (!subject || subject.kind === 'weather') return false
+  if (!subject || subject.kind === 'weather' || subject.kind === 'hidden') return false
 
   if (btn === 'a' && !subject.owned) {
     run(BUY, subject)
