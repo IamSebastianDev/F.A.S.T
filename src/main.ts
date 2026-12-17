@@ -13,14 +13,19 @@ import './tiles/card.css'
 import './tiles/sec-badge.css'
 import './strategy/pile.css'
 import { App } from './app.nord'
-import { startMusic } from './fx/music'
-import { applyDisplay } from './platform/display'
-import { settings } from './settings'
+import { setMusicScene, startMusic } from './fx/music'
+import { SCENE, screenKey, screenOf } from './state/screen'
+import { applyDisplay, watchFullscreen } from './platform/display'
+import { setSetting, settings } from './settings'
 import { setRumble } from './fx/sfx'
 import { rumble } from './input/gamepad'
 
 setRumble(rumble)
 startMusic()
+screenKey.subscribe((key) => setMusicScene(SCENE[screenOf(key)]))
 void applyDisplay(settings().display, true)
+watchFullscreen((mode) => {
+  if (settings().display !== mode) setSetting('display', mode)
+})
 
 mount(App, { to: document.querySelector('#root') })
