@@ -1,43 +1,28 @@
-.coach {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-}
-
+/* The radio card: Gus, his name, the line, and OK. */
 .radio {
-  position: absolute;
-  bottom: 18px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
   align-items: stretch;
-  width: 440px;
+  width: 720px;
   background: var(--ink);
-  border: 2px solid var(--amber);
-  box-shadow: 0 0 0 2px var(--ink), 0 0 26px color-mix(in srgb, var(--amber) 45%, transparent);
-  pointer-events: auto;
-  cursor: pointer;
+  border: 3px solid var(--amber);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 30px color-mix(in srgb, var(--amber) 45%, transparent), 0 12px 0 rgba(0, 0, 0, .5);
   animation: radio-in .3s cubic-bezier(.2, 1.5, .4, 1) both;
-}
-
-.radio.bl {
-  left: 18px;
 }
 
 .gus {
   position: relative;
-  width: 88px;
-  height: 88px;
-  flex: none;
   background: #262c3b;
-  border-right: 2px solid var(--amber);
-  padding: 4px;
+  border-right: 3px solid var(--amber);
   animation: gus-bob .5s steps(2) infinite;
 }
 
 .gus .sprite {
   position: absolute;
-  left: 4px;
-  top: 4px;
+  left: 8px;
+  top: 8px;
+  width: 80px;
+  height: 80px;
 }
 
 .gus-open {
@@ -53,73 +38,74 @@
 }
 
 .radio-body {
-  flex: 1;
   min-width: 0;
-  padding: 6px 12px 8px;
+  padding: 8px 16px 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .radio-head {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 18px;
   letter-spacing: 2px;
   color: var(--mute);
+  text-transform: uppercase;
 }
 
 .radio-head b {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: normal;
   color: var(--amber);
-  letter-spacing: 2px;
-}
-
-.radio-head span {
-  margin-right: auto;
-}
-
-.radio-head i {
-  width: 4px;
-  height: 14px;
-  background: var(--green);
-  animation: radio-wave .5s ease-in-out infinite;
-}
-
-.radio-head i:nth-of-type(2) {
-  animation-delay: .1s;
-}
-
-.radio-head i:nth-of-type(3) {
-  animation-delay: .2s;
-}
-
-.radio-head i:nth-of-type(4) {
-  animation-delay: .3s;
-}
-
-.radio-head i:nth-of-type(5) {
-  animation-delay: .4s;
-}
-
-.coach.said .radio-head i {
-  animation: none;
-  transform: scaleY(.25);
-  background: var(--line-2);
 }
 
 .radio-text {
-  font-size: 24px;
-  line-height: 1.05;
+  font-family: var(--f2);
+  font-size: 30px;
+  line-height: 1.1;
   color: var(--text);
-  min-height: 50px;
+  min-height: 66px;
 }
 
+.radio-ok {
+  align-self: end;
+  margin: 0 14px 14px 0;
+  padding: 8px 18px 10px;
+  border: 0;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 26px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  clip-path: var(--cut);
+}
+
+.radio-ok:hover {
+  filter: brightness(1.2);
+}
+
+/* Until the line has been typed out, OK waits. */
+.coach:not(.said) .radio-ok {
+  opacity: .35;
+}
+
+/* The layer adds no box, so the rings are placed against the stage and can anchor to anything on it. */
+.coach-layer {
+  display: contents;
+}
+
+/* Each ring is anchored to what it points at, with a little room around it. */
 .coach-ring {
   position: absolute;
-  display: none;
+  z-index: calc(71 + var(--depth, 0) * 3);
+  pointer-events: none;
+  top: anchor(top);
+  left: anchor(left);
+  right: anchor(right);
+  bottom: anchor(bottom);
+  margin: -6px;
   border: 3px solid var(--amber);
   box-shadow: 0 0 18px var(--amber), inset 0 0 18px color-mix(in srgb, var(--amber) 35%, transparent);
   animation: ring-pulse .8s ease-in-out infinite;
@@ -129,54 +115,14 @@
   position: absolute;
   left: 0;
   top: 0;
-  display: none;
   transition: opacity .15s;
-  filter: none;
-  z-index: 2;
+  z-index: calc(72 + var(--depth, 0) * 3);
+  pointer-events: none;
 }
 
-.radio.br {
-  width: 276px;
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  bottom: 14px;
-  right: 14px;
-}
-
-.radio.br .gus {
-  width: 72px;
-  height: 72px;
-  border-bottom: 2px solid var(--amber);
-}
-
-.radio.br .gus .sprite {
-  width: 64px;
-  height: 64px;
-}
-
-.radio.br .radio-body {
-  display: contents;
-}
-
-.radio.br .radio-head {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 8px 10px;
-  flex-wrap: wrap;
-  border-bottom: 2px solid var(--amber);
-  position: relative;
-}
-
-.radio.br .radio-head i {
+[hidden].coach-ring,
+[hidden].coach-hand {
   display: none;
-}
-
-.radio.br .radio-text {
-  grid-column: 1 / 3;
-  padding: 8px 10px 10px;
-  font-size: 22px;
-  min-height: 76px;
 }
 
 @keyframes radio-in {
@@ -188,19 +134,13 @@
 
 @keyframes gus-bob {
   50% {
-    padding-top: 6px;
+    transform: translateY(2px);
   }
 }
 
 @keyframes gus-talk {
   50% {
     opacity: 0;
-  }
-}
-
-@keyframes radio-wave {
-  50% {
-    transform: scaleY(.3);
   }
 }
 

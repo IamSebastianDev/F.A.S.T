@@ -2,12 +2,173 @@
   "name": "Gus",
   "role": "Crew chief",
   "lines": {
-    "hello": { "text": "Gus here. I run your garage. Let's go racing.", "at": "bl", "secs": 7 },
-    "shop": { "text": "Bolt a part on. The top bay fires first.", "at": "bl", "ring": [".offer .tile.part", ".build .bay"], "hand": true },
-    "play": { "text": "Drag the glowing card onto the track.", "at": "br", "ring": [".hand-slot.fit", ".race-stage .track-frame"], "hand": true },
-    "count": { "text": "Stat times Boost. That's your pace.", "at": "br", "ring": [".race-side .score"], "secs": 7 },
-    "miss": { "text": "Wrong card. Slower, and it hurts the car.", "at": "br", "ring": [".hud .cond"], "secs": 6 },
-    "discover": { "text": "New trait found. It's yours for good.", "at": "br", "ring": [".build .fire"], "secs": 6 },
-    "race": { "text": "Race day. Finish last and we're out.", "at": "bl", "ring": [".ov-out"], "secs": 8 }
+    "welcome": {
+      "text": "I'm Gus, your crew chief. This screen shows the next track and its weather.",
+      "then": "sections",
+      "anchor": ".ov-next",
+      "place": "start center"
+    },
+    "sections": {
+      "text": "A lap has four sections. Each one tests a single stat, like top speed or braking.",
+      "ring": [
+        ".ov-secs"
+      ],
+      "then": "weekend",
+      "anchor": ".ov-next",
+      "place": "start center"
+    },
+    "weekend": {
+      "text": "Every weekend is two qualifying sessions, then the race. Finish the race last and you're out.",
+      "ring": [
+        ".ov-forecast"
+      ],
+      "then": "to-garage",
+      "anchor": ".ov-next",
+      "place": "start center"
+    },
+    "to-garage": {
+      "text": "Head to the garage when you're ready.",
+      "ring": [
+        ".ov-foot .btn"
+      ],
+      "anchor": ".ov-next",
+      "place": "start center"
+    },
+    "shop": {
+      "text": "This is the shop. Drag a part onto one of your bays to buy it.",
+      "ring": [
+        ".offer .tile.part",
+        ".build .bay"
+      ],
+      "hand": true,
+      "anchor": ".shop",
+      "place": "end start"
+    },
+    "order": {
+      "text": "Your parts work from bay 1 down. Some care where they sit, so try different orders.",
+      "ring": [
+        ".build"
+      ],
+      "then": "strategy",
+      "anchor": ".shop",
+      "place": "end start"
+    },
+    "strategy": {
+      "text": "These are your driving cards. You draw a hand from them every lap. Click to see them all.",
+      "ring": [
+        ".strat-open"
+      ],
+      "then": "start",
+      "anchor": ".shop",
+      "place": "end start"
+    },
+    "start": {
+      "text": "Start the session when you're done shopping.",
+      "ring": [
+        ".garage-side > .btn"
+      ],
+      "anchor": ".shop",
+      "place": "end start"
+    },
+    "section": {
+      "text": "The lit-up section is the one you're about to drive. Its symbol is shown up here.",
+      "ring": [
+        ".sec-now"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "play": {
+      "text": "Play a card with the same symbol. Drag it onto the track, or just click it.",
+      "ring": [
+        ".hand-slot.fit",
+        ".race-stage .track-frame"
+      ],
+      "hand": true,
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "play-any": {
+      "text": "None of your cards match this one. Play any card, it just scores less. Drag it or click it.",
+      "ring": [
+        ".fan"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "count": {
+      "text": "Now your car drives the section. Each part kicks in and adds to Base or Boost.",
+      "ring": [
+        ".race-side .score",
+        ".build"
+      ],
+      "then": "pace",
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "pace": {
+      "text": "Base times Boost is your pace here. The faster cars move up the order.",
+      "ring": [
+        ".race-side .score"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "tower": {
+      "text": "This is the running order. Cars ahead of you show their card before you pick yours.",
+      "ring": [
+        ".race-side .tower"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "new-lap": {
+      "text": "New lap, new hand. Cards you didn't play go back into the pile.",
+      "ring": [
+        ".handband"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "miss": {
+      "text": "That card didn't match the section. You lose pace and the car takes extra wear.",
+      "ring": [
+        ".hud .cond"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "discover": {
+      "text": "A part just showed what it does. You'll know it from now on, in every season.",
+      "ring": [
+        ".build .fire"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "finished": {
+      "text": "Session over. Open the results to see where you finished.",
+      "ring": [
+        ".hand-done"
+      ],
+      "anchor": ".race-stage",
+      "place": "end center"
+    },
+    "payday": {
+      "text": "That's prize money from the last session. Every $5 you keep earns $1, up to $5.",
+      "ring": [
+        ".wallet"
+      ],
+      "anchor": ".shop",
+      "place": "end start"
+    },
+    "race-day": {
+      "text": "This is the race. Finish last and your season is over.",
+      "ring": [
+        ".ov-out"
+      ],
+      "anchor": ".ov-next",
+      "place": "start center"
+    }
   }
 }

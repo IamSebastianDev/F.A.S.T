@@ -1,5 +1,5 @@
 // What the player can do in the garage. Drag and drop, the tooltip buttons and the controller all go through these.
-import { hush } from '../coach/coach'
+import { did, say } from '../coach/coach'
 import { buyCard, buyCrew, buyPart, fireCrew, movePart, movePartTo, reroll, sellCard, sellPart } from '../game/season/garage-actions'
 import { sfx } from '../fx/sfx'
 import { act, run } from '../state/run'
@@ -29,7 +29,8 @@ export const buyPartAt = (shopIdx: number, bay?: number) => {
   const offer = run()?.shop.parts[shopIdx]
   if (!offer || !done(act((r) => buyPart(r, shopIdx, bay), sfx.buy))) return
   land(offer.uid)
-  hush('shop')
+  did('shop')
+  say('order')
 }
 
 export const hire = () => done(act(buyCrew, sfx.buy))

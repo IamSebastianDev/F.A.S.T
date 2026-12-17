@@ -1,6 +1,6 @@
 // One session on track: its state, and the sequence that plays out when a card is played.
 import { grain } from '@grainular/grains'
-import { hush, say } from '../coach/coach'
+import { did, interrupt, say } from '../coach/coach'
 import { handSize } from '../game/car/crew-perks'
 import { PLAYER_ID } from '../game/constants'
 import { DRIVER } from '../game/defs/drivers'
@@ -222,14 +222,19 @@ export const createRace = (start: Run) => {
     if (after < before) sfx.overtake()
     if (after > before) sfx.overtaken()
     if (blockedBy) buzz(60)
+    say('tower')
     await (holds.skipped() ? wait(AFTER_SKIP) : holds.hold(SETTLE / Math.sqrt(speed())))
   }
 
   /** On to the next section, with a fresh hand at the start of a lap. */
   const advance = () => {
     const s = session()
-    if (isOver(s)) return phase.set('done')
+    if (isOver(s)) {
+      phase.set('done')
+      return interrupt('finished')
+    }
     if (s.sec === 0) {
+      say('new-lap')
       hand.set(deal())
       played.set(track.sections.map(() => null))
     }
@@ -253,7 +258,8 @@ export const createRace = (start: Run) => {
     pace.set(0)
     condition.set({ value: outcome.score.conditionBefore, wear: null })
     holds.reset()
-    hush('play')
+    did('play')
+    did('play-any')
     phase.set('scoring')
     say('count')
 

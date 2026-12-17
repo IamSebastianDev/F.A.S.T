@@ -29,6 +29,7 @@ export const countFor = (per: Per | undefined, car: Car, bay = -1, streak = 0): 
   if (per === 'after') return bay < 0 ? 0 : car.parts.length - 1 - bay
   if (per === 'engine') return car.parts.filter((p) => PART[p.defId].category === 'Engine').length
   if (per === 'part') return car.parts.length
+  if (per === 'kind') return bay < 0 ? 0 : car.parts.filter((p) => PART[p.defId].category === PART[car.parts[bay].defId].category).length
   if (per === 'defect') return car.parts.filter((p) => p.defect).length
   if (per === 'money5') return Math.floor(Math.max(0, car.money) / 5)
   const n: Record<string, number> = {}
@@ -66,7 +67,9 @@ export const isActive = (when: When | undefined, ctx: LapCtx, car?: Car, bay = -
 export const scaled = (t: Trait, car: Car, bay = -1, streak = 0): number => {
   const e = t.effect
   if (e.kind === 'weatherproof') return 0
-  if (e.kind === 'xmult' || e.kind === 'amp') return e.amount
+  if (e.kind === 'amp') return e.amount
+  // A ×Boost that scales compounds: ×1.2 per part is ×1.2 × 1.2 × …
+  if (e.kind === 'xmult') return t.per ? e.amount ** countFor(t.per, car, bay, streak) : e.amount
   let v = e.amount * countFor(t.per, car, bay, streak)
   if (t.cap) v = Math.sign(v) * Math.min(Math.abs(v), t.cap)
   return v

@@ -1,4 +1,5 @@
-// The crew chief's radio: one short line the first time each thing happens in a career.
+// The crew chief's radio. Each line is said once per career, in order, as a modal dialog that stays until OK.
+// A line that asks for something is dropped if the player has already done it.
 import { grain } from '@grainular/grains'
 import coach from '../content/coach.json'
 import { K } from '../game/career/profile'
@@ -7,35 +8,73 @@ import { settings } from '../settings'
 
 export type CoachLine = {
   text: string
-  /** Corner of the screen the radio card sits in. */
-  at: 'bl' | 'br'
+  /** What the radio card is placed against, as a selector. Defaults to the screen. */
+  anchor?: string
+  /** How it lines up inside that, as CSS `place-self`. Defaults to bottom left. */
+  place?: string
   /** Selectors of what the line is about; each gets a ring. */
   ring?: string[]
   /** Show a hand dragging from the first ring to the second. */
   hand?: boolean
-  /** Seconds before the line goes away on its own. */
-  secs?: number
+  /** The line that follows once this one is answered. */
+  then?: string
 }
 export const COACH = coach as { name: string; role: string; lines: Record<string, CoachLine> }
 
 /** The line on the radio right now. */
 export const coachLine = grain<string | null>(null)
 
-let timer = 0
-/** Say a line, unless this career has heard it or hints are off. */
-export const say = (id: string) => {
-  const line = COACH.lines[id]
-  if (!line || !settings().hints || K.heard(id)) return
+/** Gus is on the radio, so game keys should leave the screen alone. */
+export const coachWaiting = () => !!coachLine()
+
+/** Lines waiting their turn. */
+let queue: string[] = []
+
+const show = (id: string | undefined) => {
+  coachLine.set(id ?? null)
+  if (!id) return
   K.hear(id)
-  clearTimeout(timer)
-  coachLine.set(id)
   sfx.radio()
-  if (line.secs) timer = window.setTimeout(() => hush(id), line.secs * 1000)
 }
 
-/** Take a line off the radio; with no id, whatever is on. */
-export const hush = (id?: string) => {
-  if (id && coachLine() !== id) return
-  clearTimeout(timer)
+const fresh = (id: string) => !!COACH.lines[id] && settings().hints && !K.heard(id) && coachLine() !== id && !queue.includes(id)
+
+/** Say a line, unless this career has heard it, it is already waiting, or hints are off. */
+export const say = (id: string) => {
+  if (!fresh(id)) return
+  if (coachLine()) return void queue.push(id)
+  show(id)
+}
+
+/** Say a line straight away: whatever was on the radio or waiting no longer applies. */
+export const interrupt = (id: string) => {
+  if (!COACH.lines[id] || !settings().hints || K.heard(id)) return
+  queue = []
+  show(id)
+}
+
+/** The current line is answered: on to the line it leads to, or the next one waiting. */
+const answer = () => {
+  const next = COACH.lines[coachLine() ?? '']?.then
+  if (next && fresh(next)) queue.unshift(next)
+  show(queue.shift())
+}
+
+/** The player clicked OK, or pressed Back. */
+export const acknowledge = () => {
+  if (coachLine()) answer()
+}
+
+/** The player did what `id` asked for. */
+export const did = (id: string) => {
+  // Doing it first counts as having been told.
+  if (settings().hints) K.hear(id)
+  queue = queue.filter((q) => q !== id)
+  if (coachLine() === id) answer()
+}
+
+/** A new screen: anything unsaid is dropped. It is not marked as heard, so it comes back when it applies again. */
+export const hush = () => {
+  queue = []
   coachLine.set(null)
 }

@@ -49,6 +49,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
 
   const hint = mounted(() => {
     const timer = setTimeout(() => {
+      if (live().sessionIdx > 0 || live().weekend > 1) say('payday')
       if (!live().parts.length) say('shop')
     }, SHOP_HINT_MS)
     return () => clearTimeout(timer)

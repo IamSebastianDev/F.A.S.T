@@ -1,3 +1,4 @@
+import { acknowledge, coachLine } from '../coach/coach'
 import { sfx } from '../fx/sfx'
 import { archiveOpen, menuOpen, settingsOpen, strategyView } from '../state/overlays'
 import { run } from '../state/run'
@@ -9,6 +10,8 @@ const PAUSABLE = ['shop', 'session', 'overview', 'results']
 /** Close the topmost thing that is open. Returns false when there was nothing to close. */
 export const back = (): boolean => {
   const closers: [() => unknown, () => void][] = [
+    // Gus is answered first, so Back works as OK on the radio.
+    [coachLine, acknowledge],
     [settingsOpen, () => settingsOpen.set(false)],
     [strategyView, () => strategyView.set(null)],
     [archiveOpen, () => archiveOpen.set(false)],

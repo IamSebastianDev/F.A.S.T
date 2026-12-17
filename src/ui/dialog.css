@@ -1,19 +1,62 @@
-.overlay {
+/*
+ * A dialog adds no box of its own: its backdrop, layer and panel are placed against the stage, so a panel
+ * can be anchored to anything on it. Later dialogs stack above earlier ones by their depth.
+ */
+.dialog[open] {
+  display: contents;
+}
+
+/* The browser gives dialogs its own text colour and canvas; dialogs here take the game's. */
+.dialog {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.dialog :focus-visible {
+  outline: none;
+}
+
+/*
+ * The backdrop: a dark, translucent screen with scanlines and a fine dither, so it is obvious the game
+ * behind is paused, while it stays readable.
+ */
+.dialog-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(11,13,18,.86);
-  display: grid;
-  place-items: center;
-  z-index: 70;
-  animation: fade .2s;
+  z-index: calc(70 + var(--depth, 0) * 3);
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 4px),
+    repeating-conic-gradient(rgba(255, 255, 255, .025) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
+    rgba(11, 13, 18, .62);
+  animation: dialog-in .18s ease-out;
 }
 
-.overlay.top {
-  z-index: 80;
+.dialog-panel {
+  position: absolute;
+  z-index: calc(72 + var(--depth, 0) * 3);
+  margin: 12px;
+  animation: panel-in .22s ease-out;
 }
 
-@keyframes fade {
+/* Without an anchor, the panel is centred on the stage. */
+.dialog-panel:not(.anchored) {
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+}
+
+@keyframes dialog-in {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateY(24px);
     opacity: 0;
   }
 }

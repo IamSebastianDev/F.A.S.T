@@ -2,6 +2,7 @@
 import { sfx } from '../fx/sfx'
 import { hoverRect, hovered, subjectKey } from '../state/subject'
 import { NAV, SCROLL_STEP, SKIPPED } from './constants'
+import { topDialog } from '../ui/open-dialog'
 import { padHandler, subjects, type Dir, type PadBtn } from './registry'
 import './cursor.css'
 
@@ -22,16 +23,10 @@ export const setCursorRoot = (stage: HTMLElement) => {
 }
 export const cursorTarget = () => (focusEl?.isConnected ? focusEl : null)
 
-/** The topmost dialog, or the screen when none is open. */
-const scope = (): Element | null => {
-  if (!root) return null
-  const top = root.querySelectorAll('.overlay.top')
-  if (top.length) return top[top.length - 1]
-  const any = root.querySelectorAll('.overlay')
-  return any.length ? any[any.length - 1] : root.querySelector('.screen')
-}
+/** The modal dialog in front, or the screen when none is open. */
+const scope = (): Element | null => (root ? topDialog() ?? root.querySelector('.screen') : null)
 
-const overlayOpen = () => !!root?.querySelector('.overlay')
+const overlayOpen = () => !!topDialog()
 
 const items = (sc: Element): HTMLElement[] =>
   [...sc.querySelectorAll<HTMLElement>(NAV)].filter((el) => {

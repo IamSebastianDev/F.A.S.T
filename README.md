@@ -6,6 +6,17 @@ Racing roguelike prototype. You don't steer: you bolt parts onto a car, hire cre
 bun run dev
 ```
 
+## Desktop
+
+`src-tauri/` is a minimal [Tauri 2](https://tauri.app) shell: one window around the built game, no native APIs. It needs Rust (`rustup`).
+
+```bash
+bun run desktop        # dev window on the Vite server (port 5177)
+bun run desktop:build  # release build and installers in src-tauri/target/release/bundle
+```
+
+The app icon is drawn in `src-tauri/app-icon.png`; regenerate the set with `bunx tauri icon src-tauri/app-icon.png -o src-tauri/icons`. Before shipping, set your own reverse-domain `identifier` in `src-tauri/tauri.conf.json`, and sign the builds (macOS notarisation, Windows code signing).
+
 ## How it plays
 
 - **Careers.** Three save slots (localStorage, `fast.save.v1.N`). A career keeps what you have learned about parts, its unlocks and its record, plus one season in progress. The garage autosaves; a session in progress is not saved, so quitting mid-session returns to the garage before it. Settings (`fast.settings.v1`) are shared by all careers.

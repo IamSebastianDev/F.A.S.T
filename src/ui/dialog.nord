@@ -1,18 +1,45 @@
-import { html, on, type Fragment } from '@grainular/nord'
+import { html, mounted, on } from '@grainular/nord'
+import { anchorName, follow } from './anchors'
+import { type Content } from './content'
+import { openDialog } from './open-dialog'
 import './dialog.css'
 
 export type DialogProps = {
-  /** Sits above other dialogs, such as settings opened from the pause menu. */
-  top?: boolean
-  /** Called when the dimmed area around the dialog is clicked. Leave out for a dialog that must be answered. */
+  /** What the panel is placed against, as a selector on the stage. Without one it is centred. */
+  anchor?: string
+  /**
+   * Where the panel sits relative to the anchor, as a CSS `position-area`. `center` puts it over the anchor,
+   * `bottom` below it, `top left` above and to the left, and so on.
+   */
+  area?: string
+  /** How the panel lines up inside that area, as CSS `place-self`. `end start` is bottom left, for example. */
+  place?: string
+  /** Drawn on the backdrop, outside the panel: rings and pointers that show what the dialog is about. */
+  layer?: Content
+  /** Called when the backdrop is clicked. Leave out for a dialog that must be answered. */
   onClose?: () => void
-  children?: Fragment
+  children?: Content
 }
 
-/** A dimmed layer over the stage with its content centred. */
-export const Dialog = ({ top = false, onClose, children }: DialogProps) => {
-  const backdrop = (e: Event) => {
-    if (e.target === e.currentTarget) onClose?.()
-  }
-  return html`<div class="overlay ${top ? 'top' : ''}" ${on('click', backdrop)}>${children ?? ''}</div>`
+/**
+ * The one dialog of the game: a `<dialog>` on the stage with a textured backdrop over everything behind it,
+ * which is inert while it is open. The panel is centred, or placed with CSS anchor positioning against any
+ * element on the stage.
+ */
+export const Dialog = ({ anchor, area = 'center', place = 'center', layer = '', onClose, children = '' }: DialogProps) => {
+  const name = anchorName('dialog')
+  const placed = anchor ? `position-anchor:${name};position-area:${area};place-self:${place}` : ''
+
+  const placement = mounted<HTMLElement>((el) => {
+    const stage = el.parentElement
+    return stage && anchor ? follow(stage, anchor, name) : () => {}
+  })
+
+  return html`
+    <dialog class="dialog" ${openDialog} ${placement}>
+      <div class="dialog-backdrop" ${on('click', () => onClose?.())}></div>
+      ${layer}
+      <div class="dialog-panel ${anchor ? 'anchored' : ''}" style="${placed}">${children}</div>
+    </dialog>
+  `
 }

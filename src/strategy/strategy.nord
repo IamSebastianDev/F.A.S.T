@@ -79,5 +79,5 @@ export const Strategy = () => {
     `
   }
 
-  return html`<Dialog top onClose=${close}>${region(strategyView, (view) => (view ? sheet(view) : html``))}</Dialog>`
+  return html`<Dialog onClose=${close}>${region(strategyView, (view) => (view ? sheet(view) : html``))}</Dialog>`
 }

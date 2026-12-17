@@ -42,7 +42,7 @@ export const SettingsPanel = () => {
   `)
 
   return html`
-    <Dialog top onClose=${close}>
+    <Dialog onClose=${close}>
       <div class="panel settings">
         <div class="sheet-head"><span class="sheet-title">SETTINGS</span><Button size="sm" onClick=${close}>DONE</Button></div>
         <Row name="Volume">

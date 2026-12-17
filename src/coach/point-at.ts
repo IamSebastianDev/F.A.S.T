@@ -1,65 +1,60 @@
 import { mounted } from '@grainular/nord'
-import { STAGE_W } from '../ui/constants'
+import { anchorName, follow } from '../ui/anchors'
 import { type CoachLine } from './coach'
 
-type Box = { x: number; y: number; w: number; h: number }
-
-const RING_PAD = 6
 /** The hand rests on the start, glides to the end, rests, and starts over. */
 const LOOP_MS = 2200
 const REST = 0.2
 const ARRIVE = 0.75
+const LIFT = 0.9
 const FADE = 0.92
+/** The hand's fingertip, from the corner of its sprite. */
+const TIP = { x: 10, y: 4 }
 
-const centre = ({ x, y, w, h }: Box) => [x + w / 2, y + h / 2]
-
-/** Where the hand is `t` of the way through its loop, between two boxes. */
-const handAt = (from: Box, to: Box, t: number) => {
-  const f = t < REST ? 0 : t > ARRIVE ? 1 : (t - REST) / (ARRIVE - REST)
-  const ease = f * f * (3 - 2 * f)
-  const [ax, ay] = centre(from)
-  const [bx, by] = centre(to)
-  return { x: ax + (bx - ax) * ease, y: ay + (by - ay) * ease, pressed: t >= REST && t <= 0.9, hidden: t > FADE }
-}
+const centre = (el: HTMLElement) => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight / 2]
 
 /**
- * Keeps the rings on what a line is about, and the hand dragging between the first two, while the screen
- * re-renders under them. Targets are looked up every frame, so they may appear late or move.
+ * Rings around what a line is about, and a hand dragging from the first to the second.
+ * The rings are anchored to their targets with CSS, so they follow them on their own; the hand reads
+ * where the rings ended up and moves between them.
  */
 export const pointAt = (line: CoachLine) =>
-  mounted<HTMLElement>((el) => {
-    const stage = el.closest<HTMLElement>('.stage')!
-    const rings = [...el.querySelectorAll<HTMLElement>('.coach-ring')]
-    const hand = el.querySelector<HTMLElement>('.coach-hand')
+  mounted<HTMLElement>((layer) => {
+    const stage = document.querySelector('.stage')
+    const rings = [...layer.querySelectorAll<HTMLElement>('.coach-ring')]
+    const hand = layer.querySelector<HTMLElement>('.coach-hand')
+    if (!stage) return () => {}
+
+    const stops = (line.ring ?? []).map((selector, i) => {
+      const ring = rings[i]
+      const name = anchorName('ring')
+      ring.style.setProperty('position-anchor', name)
+      return follow(stage, selector, name, (found) => {
+        ring.hidden = !found
+      })
+    })
+
     let frame = 0
-
-    const place = (now: number) => {
-      frame = requestAnimationFrame(place)
-      const bounds = stage.getBoundingClientRect()
-      const scale = bounds.width / STAGE_W
-      const boxes = (line.ring ?? []).map((selector): Box | null => {
-        const r = stage.querySelector(selector)?.getBoundingClientRect()
-        return r?.width ? { x: (r.left - bounds.left) / scale, y: (r.top - bounds.top) / scale, w: r.width / scale, h: r.height / scale } : null
-      })
-
-      rings.forEach((ring, i) => {
-        const box = boxes[i]
-        ring.style.cssText = box
-          ? `display:block;left:${box.x - RING_PAD}px;top:${box.y - RING_PAD}px;width:${box.w + RING_PAD * 2}px;height:${box.h + RING_PAD * 2}px`
-          : 'display:none'
-      })
-
-      const [from, to] = boxes
-      if (!hand || !from || !to) {
-        if (hand) hand.style.display = 'none'
+    const glide = (now: number) => {
+      frame = requestAnimationFrame(glide)
+      const [from, to] = rings
+      if (!hand || !from || !to || from.hidden || to.hidden) {
+        if (hand) hand.hidden = true
         return
       }
-      const { x, y, pressed, hidden } = handAt(from, to, (now % LOOP_MS) / LOOP_MS)
-      hand.style.display = 'block'
-      hand.style.transform = `translate(${x - 10}px, ${y - 4}px) scale(${pressed ? 0.88 : 1})`
-      hand.style.opacity = hidden ? '0' : '1'
+      const t = (now % LOOP_MS) / LOOP_MS
+      const f = t < REST ? 0 : t > ARRIVE ? 1 : (t - REST) / (ARRIVE - REST)
+      const ease = f * f * (3 - 2 * f)
+      const [ax, ay] = centre(from)
+      const [bx, by] = centre(to)
+      hand.hidden = false
+      hand.style.transform = `translate(${ax + (bx - ax) * ease - TIP.x}px, ${ay + (by - ay) * ease - TIP.y}px) scale(${t >= REST && t <= LIFT ? 0.88 : 1})`
+      hand.style.opacity = t > FADE ? '0' : '1'
     }
+    frame = requestAnimationFrame(glide)
 
-    frame = requestAnimationFrame(place)
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(frame)
+      for (const stop of stops) stop()
+    }
   })

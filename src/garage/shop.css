@@ -74,7 +74,9 @@
 
 .garage-screen .shop .offers {
   flex: 1;
-  align-items: center;
+  /* Offers sit at the top of the shop; the space below is where Gus talks. */
+  align-items: flex-start;
+  padding-top: 22px;
   gap: 44px;
 }
 

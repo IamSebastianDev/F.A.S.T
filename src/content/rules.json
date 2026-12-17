@@ -81,9 +81,7 @@
     }
   },
   "rivals": {
-    "base": 1.3,
-    "growth": 1.5,
-    "statGrowth": 0.2,
+    "curve": [1.3, 2.5, 5.5, 17, 55, 180, 800],
     "spread": 0.12,
     "skillBase": 0.45,
     "skillPerStrength": 1.1,

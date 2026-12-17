@@ -1,34 +1,47 @@
 import { $unsafeHtml, html, on } from '@grainular/nord'
 import { sfx } from '../fx/sfx'
+import { Dialog } from '../ui/dialog.nord'
 import { region } from '../ui/region'
 import { sprite } from '../ui/sprite'
-import { COACH, coachLine, hush, type CoachLine } from './coach'
+import { COACH, acknowledge, coachLine, type CoachLine } from './coach'
 import { GUS_PORTRAIT } from './gus-portrait'
 import { pointAt } from './point-at'
 import { typeOut } from './type-out'
 import './coach.css'
 
-const dismiss = () => {
+/** Where the radio card goes when a line doesn't say. */
+const SCREEN = '.screen'
+const BOTTOM_LEFT = 'end start'
+
+const ok = (e: Event) => {
+  e.stopPropagation()
   sfx.click()
-  hush()
+  acknowledge()
 }
 
 type RadioProps = { line: CoachLine }
 
-/** One line from Gus: rings on what he means, a hand showing the drag, and the radio card. Clicking the card dismisses it. */
-const Radio = ({ line }: RadioProps) => html`
-  <div class="coach" ${pointAt(line)}>
-    ${(line.ring ?? []).map(() => html`<i class="coach-ring"></i>`)}
-    ${line.hand ? html`<i class="coach-hand">${sprite('hand', 48)}</i>` : ''}
-    <div class="radio ${line.at}" ${on('click', dismiss)}>
-      <div class="gus">${$unsafeHtml(GUS_PORTRAIT)}</div>
-      <div class="radio-body">
-        <div class="radio-head"><b>${COACH.name}</b><span>TEAM RADIO</span><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="radio-text" ${typeOut(line.text)}></div>
-      </div>
+/** One line from Gus: a dialog like any other, with rings on what he means and a hand showing a drag. */
+const Radio = ({ line }: RadioProps) => {
+  const layer = html`
+    <div class="coach-layer" ${pointAt(line)}>
+      ${(line.ring ?? []).map(() => html`<i class="coach-ring" hidden></i>`)}
+      ${line.hand ? html`<i class="coach-hand" hidden>${sprite('hand', 48)}</i>` : ''}
     </div>
-  </div>
-`
+  `
+  return html`
+    <Dialog anchor=${line.anchor ?? SCREEN} place=${line.place ?? BOTTOM_LEFT} layer=${layer}>
+      <div class="radio coach">
+        <div class="gus">${$unsafeHtml(GUS_PORTRAIT)}</div>
+        <div class="radio-body">
+          <div class="radio-head"><b>${COACH.name}</b><span>${COACH.role}</span></div>
+          <div class="radio-text" ${typeOut(line.text)}></div>
+        </div>
+        <button class="radio-ok" ${on('click', ok)}>OK</button>
+      </div>
+    </Dialog>
+  `
+}
 
 /** Gus on the team radio, whenever he has something to say. */
 export const Coach = () =>

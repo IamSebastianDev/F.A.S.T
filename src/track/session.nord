@@ -1,6 +1,7 @@
 import { combined, derived } from '@grainular/grains'
 import { html, mounted, on } from '@grainular/nord'
-import { coachLine, say } from '../coach/coach'
+import { did, say } from '../coach/coach'
+import { cardFits } from '../game/defs/cards'
 import { knownIn } from '../game/season/known-in'
 import { type Run, type SessionResult } from '../game/season/run'
 import { sfx } from '../fx/sfx'
@@ -42,12 +43,16 @@ export const Session = ({ run, onFinish }: SessionProps) => {
 
   const finish = () => {
     if (phase() !== 'done' || liveRun()?.stage !== 'session') return
+    did('finished')
     onFinish(race.summary())
   }
 
   const life = mounted(() => {
     const hint = setTimeout(() => {
-      if (phase() === 'choose' && !coachLine()) say('play')
+      if (phase() !== 'choose') return
+      say('section')
+      const section = race.track.sections[race.at().sec]
+      say(race.hand().some((id) => cardFits(id, section)) ? 'play' : 'play-any')
     }, LIGHTS_MS)
     const key = (e: KeyboardEvent) => {
       if ((e.code !== 'Space' && e.code !== 'Enter') || modalOpen()) return

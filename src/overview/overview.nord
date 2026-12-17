@@ -17,7 +17,7 @@ export type OverviewProps = { run: Run; onContinue: () => void }
 export const Overview = ({ run, onContinue }: OverviewProps) => {
   const grid = run.lastOrder.filter((id) => id === PLAYER_ID || run.alive.includes(id))
   const greet = mounted(() => {
-    const timer = setTimeout(() => say(kindOf(run) === 'RACE' ? 'race' : 'hello'), GREETING_MS)
+    const timer = setTimeout(() => say(kindOf(run) === 'RACE' ? 'race-day' : 'welcome'), GREETING_MS)
     return () => clearTimeout(timer)
   })
 
