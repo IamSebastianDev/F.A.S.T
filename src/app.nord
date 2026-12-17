@@ -1,6 +1,7 @@
 import { combined } from '@grainular/grains'
 import { $if, html, mounted, type Fragment } from '@grainular/nord'
 import { hush } from './coach/coach'
+import { setMusicScene, type Scene } from './fx/music'
 import { Coach } from './coach/coach.nord'
 import { advance } from './game/season/advance'
 import { finishSession } from './game/season/finish-session'
@@ -48,6 +49,18 @@ const screenKey = pick(combined([slot, run]), ([open, r]) => {
   if (!r) return 'hq'
   return `${SCREEN[r.stage]}:${r.weekend}:${r.sessionIdx}`
 })
+
+/** Which music goes with each screen. */
+const MUSIC: Record<ScreenName, Scene> = {
+  title: 'menu',
+  hq: 'menu',
+  over: 'menu',
+  champion: 'menu',
+  overview: 'garage',
+  shop: 'garage',
+  session: 'race',
+}
+screenKey.subscribe((key) => setMusicScene(MUSIC[key.split(':')[0] as ScreenName]))
 
 const step = (next: (r: Run) => Run) => () => run.update((r) => (r ? next(r) : r))
 const goTo = (stage: Run['stage']) => step((r) => ({ ...r, stage }))

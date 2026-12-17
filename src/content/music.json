@@ -1,0 +1,4 @@
+[
+  { "id": "neon-horizons", "title": "Neon Horizons", "file": "music/neon-horizons.m4a", "scenes": ["menu", "garage"] },
+  { "id": "neon-speedster", "title": "Neon Speedster", "file": "music/neon-speedster.m4a", "scenes": ["race"] }
+]

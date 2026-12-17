@@ -13,9 +13,11 @@ import './tiles/card.css'
 import './tiles/sec-badge.css'
 import './strategy/pile.css'
 import { App } from './app.nord'
+import { startMusic } from './fx/music'
 import { setRumble } from './fx/sfx'
 import { rumble } from './input/gamepad'
 
 setRumble(rumble)
+startMusic()
 
 mount(App, { to: document.querySelector('#root') })
