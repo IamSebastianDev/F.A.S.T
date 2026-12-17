@@ -1,0 +1,11 @@
+{
+  "parts": [
+    { "id": "pristine", "name": "Pristine", "text": "Fires twice: every effect counts double.", "color": "#73eff7", "cost": 2, "weight": 1 },
+    { "id": "tuned", "name": "Tuned", "text": "+50% to its stats and Boost.", "color": "#a7f070", "cost": 1.5, "weight": 2 },
+    { "id": "gilded", "name": "Gilded", "text": "Sells back for its full price.", "color": "#ffcd3c", "cost": 1.25, "weight": 2 }
+  ],
+  "cards": [
+    { "id": "mastered", "name": "Mastered", "text": "Its ×Boost counts twice when it fits.", "color": "#73eff7", "cost": 2, "weight": 1 },
+    { "id": "adaptable", "name": "Adaptable", "text": "No penalty on the wrong section.", "color": "#a7f070", "cost": 1.5, "weight": 2 }
+  ]
+}

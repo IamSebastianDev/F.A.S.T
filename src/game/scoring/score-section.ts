@@ -76,8 +76,12 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
     const amp = ampNext
     ampNext = 1
     const target: StepTarget = { kind: 'part', uid: p.uid }
-    const all: [Trait, number | 'defect'][] = PART[p.defId].traits.map((t, i) => [t, i])
+    const own: [Trait, number | 'defect'][] = PART[p.defId].traits.map((t, i) => [t, i])
+    const all: [Trait, number | 'defect'][] = [...own]
     if (p.defect) all.push([DEFECT[p.defect].trait, 'defect'])
+    // Pristine: the part's own traits fire a second time. Tuned: its gains are 50% bigger.
+    if (p.mod === 'pristine') all.push(...own)
+    const tune = p.mod === 'tuned' ? 1.5 : 1
     for (const [t, i] of all) {
       const e = t.effect
       const ref: TraitRef = { uid: p.uid, trait: i }
@@ -91,7 +95,8 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
         if (bay < car.parts.length - 1) { ampNext = e.amount; push(target, `NEXT BAY ×${fmt(e.amount)}`, 'info', ref) }
         continue
       }
-      const v = scaled(t, car, bay, ctx.streak)
+      const raw = scaled(t, car, bay, ctx.streak)
+      const v = raw > 0 && (e.kind === 'stat' || e.kind === 'mult') ? raw * tune : raw
       if (v === 0) continue
       if (e.kind === 'stat') {
         if (e.stat === 'reliability') {
@@ -140,12 +145,19 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
   // 4. The driving card.
   const f = cardFactor(ctx.card, ctx.section, { leading: ctx.pos === 1, weather: ctx.weather })
   if (card.repair) push({ kind: 'card' }, `+${card.repair} Condition`, 'info')
-  if (!match) {
+  // Adaptable: a wrong section costs nothing. Mastered: a fitting card's ×Boost counts twice.
+  const adaptable = card.mod === 'adaptable'
+  if (!match && adaptable) push({ kind: 'card' }, 'ADAPTABLE · NO PENALTY', 'info')
+  else if (!match) {
     mult *= f
     push({ kind: 'card' }, `WRONG SECTION ×${fmt(f)}`, 'bad')
     if (RULES.wear.miss) push({ kind: 'condition' }, `+${RULES.wear.miss} WEAR`, 'bad')
   }
-  else if (f !== 1) { mult *= f; push({ kind: 'card' }, `FITS ×${fmt(f)} Boost`, f < 1 ? 'bad' : 'xmult') }
+  else if (f !== 1) {
+    mult *= f
+    push({ kind: 'card' }, `FITS ×${fmt(f)} Boost`, f < 1 ? 'bad' : 'xmult')
+    if (card.mod === 'mastered' && f > 1) { mult *= f; push({ kind: 'card' }, `MASTERED ×${fmt(f)} Boost`, 'xmult') }
+  }
   else if (card.block) push({ kind: 'card' }, 'HOLD THE LINE', 'info')
   else if (!card.repair) push({ kind: 'card' }, 'NO BOOST', 'info')
 
@@ -165,7 +177,7 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
   let wear = Math.max(0, RULES.wear.base - reliability * RULES.wear.perReliability) + extraWear
   if (!proof) wear *= WEATHER[ctx.weather].wear
   // A card that does not fit the section is hard on the car.
-  wear = Math.round(wear + card.wear + (match ? 0 : RULES.wear.miss))
+  wear = Math.round(wear + card.wear + (match || adaptable ? 0 : RULES.wear.miss))
   let after = condition - wear
   after += perk(car.crew, 'repair')
   after = Math.max(0, Math.min(100, after))

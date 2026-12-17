@@ -53,6 +53,7 @@ All content is JSON in `src/content/` and contains no code. The engine reads eve
 | `drivers.json` | The player and rivals: stat profile and strength |
 | `stats.json` | Stat names and base values |
 | `rules.json` | Everything numeric: prizes, slots, deck limits, wear, condition thresholds, shop odds, rival difficulty |
+| `modifiers.json` | Modifiers a part or card can come with from the shop (Pristine, Tuned, Gilded for parts; Mastered, Adaptable for cards): name, text, colour, weight and price factor. `modifierChance` in `rules.json` is how often an offer has one (5%). A modified card is a variant id such as `flat:mastered` |
 | `achievements.json` | Achievements: name, text, whether hidden, and a `when` condition checked at a moment (`session`, `section`, `weekend`, `season`, `car`, `traits`, `tracks`, `seen`). Earned ones are the player's, across all careers (`fast.achievements.v1`), separate from part unlocks |
 | `music.json` | Background tracks and the scenes they play in (`menu`, `garage`, `race`); the music crossfades when the scene changes. Files live in `public/music/` as AAC (`.m4a`) |
 

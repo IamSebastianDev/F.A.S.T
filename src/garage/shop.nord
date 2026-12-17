@@ -2,7 +2,7 @@ import { html, mounted } from '@grainular/nord'
 import { K } from '../game/career/profile'
 import { CARD } from '../game/defs/cards'
 import { CREW } from '../game/defs/crew'
-import { PART } from '../game/defs/parts'
+import { partPrice } from '../game/car/sell-value'
 import { knownIn } from '../game/season/known-in'
 import { type Run } from '../game/season/run'
 import { run } from '../state/run'
@@ -35,7 +35,7 @@ const offers = (r: Run, deal: boolean) => {
   const known = knownIn(r)
   const parts = r.shop.parts.map((part, i) =>
     part
-      ? html`<Offer price=${PART[part.defId].cost} afford=${r.money >= PART[part.defId].cost}>
+      ? html`<Offer price=${partPrice(part)} afford=${r.money >= partPrice(part)}>
           <PartTile part=${part} known=${known} subject=${{ kind: 'part', part, owned: false, shopIdx: i }} payload=${{ kind: 'shop-part', i }} />
         </Offer>`
       : html`<Offer />`,
@@ -66,7 +66,7 @@ const offers = (r: Run, deal: boolean) => {
 const noteOffers = (r: Run | null) => {
   if (!r) return
   for (const part of r.shop.parts) if (part) K.see(part.defId)
-  for (const card of r.shop.cards) if (card) K.see(`card:${card}`)
+  for (const card of r.shop.cards) if (card) K.see(`card:${CARD[card].base ?? card}`)
   if (r.shop.crew) K.see(`crew:${r.shop.crew}`)
 }
 

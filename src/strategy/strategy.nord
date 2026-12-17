@@ -1,7 +1,7 @@
 import { grain } from '@grainular/grains'
 import { html } from '@grainular/nord'
 import { MIN_DECK, RULES } from '../game/constants'
-import { CARDS, cardFits } from '../game/defs/cards'
+import { CARD, CARDS, cardFits } from '../game/defs/cards'
 import { SECTION, type SectionType } from '../game/defs/sections'
 import { sfx } from '../fx/sfx'
 import { removeCard } from '../garage/moves'
@@ -27,7 +27,7 @@ const layOut = ({ deck, pile }: View) => {
   for (const id of pile ?? deck) left[id] = (left[id] ?? 0) + 1
   return deck
     .map((id, idx) => ({ id, idx }))
-    .sort((a, b) => RANK[a.id] - RANK[b.id])
+    .sort((a, b) => RANK[CARD[a.id].base ?? a.id] - RANK[CARD[b.id].base ?? b.id])
     .map((card) => {
       const lit = (left[card.id] ?? 0) > 0
       if (lit) left[card.id] -= 1

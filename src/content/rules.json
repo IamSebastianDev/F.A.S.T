@@ -30,6 +30,7 @@
   "interestPer": 5,
   "interestCap": 5,
   "flawlessLap": 1,
+  "modifierChance": 0.05,
   "rerollCost": 2,
   "starterDeck": [
     "flat",

@@ -137,3 +137,14 @@
     opacity: 0;
   }
 }
+
+.in-mod {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--m);
+  background: rgba(255, 255, 255, .04);
+}
+
+.in-mod b {
+  color: var(--m);
+}

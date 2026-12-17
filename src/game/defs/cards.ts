@@ -1,5 +1,6 @@
 import cardsJson from '../../content/cards.json'
 import { byId } from './by-id'
+import { CARD_MODS } from './modifiers'
 import { type SectionType } from './sections'
 
 /** A driving card: played on one track section. It pays off when it fits that section. */
@@ -27,10 +28,17 @@ export type CardDef = {
   repair?: number
   color: string
   text: string
+  /** Set on a modified card: the card it is a variant of, and its modifier. */
+  base?: string
+  mod?: string
 }
 
 export const CARDS = cardsJson as unknown as CardDef[]
 
-export const CARD = byId(CARDS)
+/** Every card with every card modifier, under `id:modifier`. */
+const VARIANTS: CardDef[] = CARDS.flatMap((c) => CARD_MODS.map((m) => ({ ...c, id: `${c.id}:${m.id}`, base: c.id, mod: m.id, cost: Math.round(c.cost * m.cost) })))
+
+/** Cards by id, modified ones included. */
+export const CARD = byId([...CARDS, ...VARIANTS])
 
 export const cardFits = (id: string, section: SectionType) => CARD[id].fits === 'any' || (CARD[id].fits as SectionType[]).includes(section)

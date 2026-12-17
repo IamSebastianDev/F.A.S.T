@@ -340,3 +340,20 @@
 .hidden-tile::after {
   display: none;
 }
+
+/* A modifier: a small coloured ribbon across the top of a part or card. */
+.mod-ribbon {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  padding: 1px 8px 2px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--ink);
+  background: var(--m);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  white-space: nowrap;
+  pointer-events: none;
+}

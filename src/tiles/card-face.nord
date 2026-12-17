@@ -1,4 +1,5 @@
 import { html } from '@grainular/nord'
+import { CARD_MOD } from '../game/defs/modifiers'
 import { CARD } from '../game/defs/cards'
 import { sprite } from '../ui/sprite'
 import { SecBadge } from './sec-badge.nord'
@@ -28,6 +29,7 @@ export const CardFace = ({ id }: CardFaceProps) => {
     </div>
     <div class="card-art">${sprite(c.icon, 56, c.color)}</div>
     <div class="card-head">${c.name}</div>
+    ${c.mod ? html`<span class="mod-ribbon" style="--m:${CARD_MOD[c.mod].color}">${CARD_MOD[c.mod].name}</span>` : ''}
     <div class="card-fits">${fits}</div>
   `
 }

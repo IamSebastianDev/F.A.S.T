@@ -3,7 +3,7 @@ import { sellValue } from '../game/car/sell-value'
 import { RULES } from '../game/constants'
 import { CARD } from '../game/defs/cards'
 import { CREW } from '../game/defs/crew'
-import { PART } from '../game/defs/parts'
+import { partPrice } from '../game/car/sell-value'
 import { sfx } from '../fx/sfx'
 import { selected, type Subject } from '../state/subject'
 import { Button } from '../ui/button.nord'
@@ -23,7 +23,7 @@ const part = (s: Of<'part'>) =>
         <Button size="sm" sound=${sfx.select} onClick=${move(s.part.uid, 1)}>LATER ▶</Button>
         <Button size="sm" variant="danger" sound=${() => {}} onClick=${() => sell(s.part.uid)}>SELL $${sellValue(s.part)}</Button>
       `
-    : html`<Button size="sm" variant="go" sound=${() => {}} onClick=${() => buyPartAt(s.shopIdx!)}>BUY $${PART[s.part.defId].cost}</Button>`
+    : html`<Button size="sm" variant="go" sound=${() => {}} onClick=${() => buyPartAt(s.shopIdx!)}>BUY $${partPrice(s.part)}</Button>`
 
 const crew = (s: Of<'crew'>) =>
   s.owned

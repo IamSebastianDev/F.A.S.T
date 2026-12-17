@@ -1,6 +1,7 @@
 import { html } from '@grainular/nord'
 import { type PartInstance } from '../game/car/car'
 import { CATEGORY_COLOR } from '../game/constants'
+import { PART_MOD } from '../game/defs/modifiers'
 import { PART } from '../game/defs/parts'
 import { sprite } from '../ui/sprite'
 import { bindTile } from './bind-tile'
@@ -23,6 +24,7 @@ export const PartTile = (props: PartTileProps) => {
       <div class="tile-name">${def.name}</div>
       ${unknown ? html`<span class="mark mark-q">${'?'.repeat(Math.min(unknown, 3))}</span>` : ''}
       ${defect ? html`<span class="mark mark-defect">!</span>` : ''}
+      ${part.mod ? html`<span class="mod-ribbon" style="--m:${PART_MOD[part.mod].color}">${PART_MOD[part.mod].name}</span>` : ''}
       ${pop}
     </div>
   `

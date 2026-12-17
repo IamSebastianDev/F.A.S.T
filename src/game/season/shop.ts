@@ -4,6 +4,7 @@ import { RULES } from '../constants'
 import { CARDS } from '../defs/cards'
 import { CREWS } from '../defs/crew'
 import { DEFECTS } from '../defs/defects'
+import { CARD_MODS, PART_MODS, rollModifier } from '../defs/modifiers'
 import { PARTS, type Rarity } from '../defs/parts'
 import { pick, type Rng } from '../session/rng'
 
@@ -21,7 +22,8 @@ export const rollPart = (weekend: number, unlocked: (id: string) => boolean, rng
   const rarity = rollRarity(weekend, rng)
   const pool = PARTS.filter((p) => p.rarity === rarity && (!p.unlock || unlocked(p.id)))
   const def = pick(pool, rng)
-  return { uid: newUid(), defId: def.id, defect: rng() < RULES.shop.defectChance ? pick(DEFECTS, rng).id : null, defectKnown: false }
+  const defect = rng() < RULES.shop.defectChance ? pick(DEFECTS, rng).id : null
+  return { uid: newUid(), defId: def.id, defect, defectKnown: false, mod: rollModifier(PART_MODS, rng) }
 }
 
 export const rollShop = (weekend: number, crew: string[], unlocked: (id: string) => boolean, reroll: number = RULES.rerollCost, rng: Rng = Math.random): Shop => {
@@ -29,7 +31,11 @@ export const rollShop = (weekend: number, crew: string[], unlocked: (id: string)
   return {
     parts: Array.from({ length: RULES.shop.parts }, () => rollPart(weekend, unlocked, rng)),
     crew: free.length ? pick(free, rng).id : null,
-    cards: Array.from({ length: RULES.shop.cards }, () => pick(CARDS, rng).id),
+    cards: Array.from({ length: RULES.shop.cards }, () => {
+      const id = pick(CARDS, rng).id
+      const mod = rollModifier(CARD_MODS, rng)
+      return mod ? `${id}:${mod}` : id
+    }),
     reroll,
   }
 }

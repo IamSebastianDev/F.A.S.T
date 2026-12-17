@@ -3,6 +3,7 @@ import { MISS_FACTOR, RARITY_COLOR } from '../game/constants'
 import { CARD } from '../game/defs/cards'
 import { CREW } from '../game/defs/crew'
 import { DEFECT } from '../game/defs/defects'
+import { CARD_MOD, PART_MOD, type ModifierDef } from '../game/defs/modifiers'
 import { PART } from '../game/defs/parts'
 import { SECTION } from '../game/defs/sections'
 import { type Trait } from '../game/defs/traits'
@@ -52,8 +53,12 @@ const card = ({ id }: Of<'card'>) => {
     <div class="in-line">${fits}</div>
     <div class="in-line t-boost">${c.text}</div>
     ${any ? '' : html`<div class="in-line t-bad">On any other section: ×${MISS_FACTOR} Boost.</div>`}
+    ${c.mod ? modLine(CARD_MOD[c.mod]) : ''}
   `
 }
+
+/** A modifier's name and what it does, in its colour. */
+const modLine = (m: ModifierDef) => html`<div class="in-mod" style="--m:${m.color}"><b>${m.name}</b> ${m.text}</div>`
 
 const part = ({ part }: Of<'part'>, known: Known) => {
   const def = PART[part.defId]
@@ -68,6 +73,7 @@ const part = ({ part }: Of<'part'>, known: Known) => {
     <div class="in-sub"><span style="color:${RARITY_COLOR[def.rarity]}">${def.rarity}</span> · ${def.category}</div>
     ${lines}
     ${defect ? html`<div class="in-defect"><b>Defect · ${defect.name}</b>${describeTrait(defect.trait)}<small>${defect.counter}</small></div>` : ''}
+    ${part.mod ? modLine(PART_MOD[part.mod]) : ''}
   `
 }
 

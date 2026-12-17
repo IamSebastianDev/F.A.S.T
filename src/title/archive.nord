@@ -53,7 +53,7 @@ const partTile = (part: PartDef) => {
     const subject = { kind: 'hidden', id: part.id, title: `Unknown ${part.rarity} part`, text: NOT_SEEN } as const
     return html`<HiddenTile color=${RARITY_COLOR[part.rarity]} subject=${subject} onTap=${noTap} />`
   }
-  const instance = { uid: `${UID}${part.id}`, defId: part.id, defect: null, defectKnown: true }
+  const instance = { uid: `${UID}${part.id}`, defId: part.id, defect: null, defectKnown: true, mod: null }
   return html`<PartTile part=${instance} known=${known} subject=${{ kind: 'part', part: instance, owned: true }} onTap=${noTap} />`
 }
 

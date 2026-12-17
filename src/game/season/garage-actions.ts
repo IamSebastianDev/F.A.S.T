@@ -3,7 +3,7 @@ import { sellValue } from '../car/sell-value'
 import { CREW_SLOTS, MAX_DECK, MIN_DECK, RULES } from '../constants'
 import { CARD } from '../defs/cards'
 import { CREW } from '../defs/crew'
-import { PART } from '../defs/parts'
+import { partPrice } from '../car/sell-value'
 import { K } from '../career/profile'
 import { revealAll } from './discover'
 import { type Run } from './run'
@@ -11,12 +11,12 @@ import { rollShop } from './shop'
 
 export const buyPart = (run: Run, i: number, at?: number): Run | null => {
   const offer = run.shop.parts[i]
-  if (!offer || run.money < PART[offer.defId].cost || run.parts.length >= partSlots(run.crew)) return null
+  if (!offer || run.money < partPrice(offer) || run.parts.length >= partSlots(run.crew)) return null
   K.see(offer.defId)
   let parts = [...run.parts]
   parts.splice(Math.min(at ?? parts.length, parts.length), 0, offer)
   if (reveals(run.crew)) parts = revealAll(parts)
-  return { ...run, money: run.money - PART[offer.defId].cost, parts, shop: { ...run.shop, parts: run.shop.parts.map((p, k) => (k === i ? null : p)) } }
+  return { ...run, money: run.money - partPrice(offer), parts, shop: { ...run.shop, parts: run.shop.parts.map((p, k) => (k === i ? null : p)) } }
 }
 
 /** Drag a fitted part to another bay; everything between shifts along. */
