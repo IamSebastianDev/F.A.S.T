@@ -1,13 +1,13 @@
 .crumb {
-  font-size: 20px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   color: var(--mute);
   white-space: nowrap;
 }
 
 .pips {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .pip {
@@ -28,13 +28,13 @@
 
 .steps {
   display: flex;
-  gap: 4px;
-  font-size: 18px;
-  letter-spacing: 1px;
+  gap: var(--space-2);
+  font: var(--type-s);
+  letter-spacing: var(--track-1);
 }
 
 .steps span {
-  padding: 3px 10px;
+  padding: var(--space-2) var(--space-5);
   background: var(--panel);
   color: var(--dim);
   clip-path: var(--cut);
@@ -54,12 +54,12 @@
   grid-area: head;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-8);
 }
 
 .ov-head .steps span {
-  padding: 4px 16px;
-  font-size: 22px;
+  padding: var(--space-2) var(--space-8);
+  font: var(--type-s);
 }
 
 @keyframes blink {

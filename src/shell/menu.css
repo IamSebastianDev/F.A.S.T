@@ -2,21 +2,20 @@
   width: 420px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 20px;
+  gap: var(--space-4);
+  padding: var(--space-10);
   animation: sheet-in .2s ease-out;
 }
 
 .menu-note {
-  font-family: var(--f2);
-  font-size: 17px;
-  color: var(--mute);
+  font: var(--type-s);
   line-height: 1.1;
+  color: var(--mute);
   text-align: center;
-  padding: 0 8px 8px;
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 .plain-font .menu-note {
-  font-size: 13px;
+  font: var(--type-xs);
   line-height: 1.2;
 }

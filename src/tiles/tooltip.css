@@ -1,22 +1,21 @@
 /*
  * A popover in the top layer, outside the scaled stage. It is anchored to the item with CSS, above it, or
- * below when there is no room, and zoomed by the stage's scale so it reads at the same size as the game.
+ * below when there is no room. It sits inside the zoomed stage in the page, so it reads at the same size as the game.
  */
 .tip {
   position: fixed;
   inset: auto;
   position-area: top;
   position-try-fallbacks: flip-block, flip-inline;
-  margin: 10px;
-  zoom: var(--scale, 1);
+  margin: var(--space-5);
   overflow: visible;
   color: var(--text);
   width: 310px;
   pointer-events: none;
   background: var(--panel);
-  border: 2px solid var(--text);
-  padding: 10px 12px;
-  box-shadow: 6px 8px 0 rgba(0,0,0,.5);
+  border: var(--bw-2) solid var(--text);
+  padding: var(--space-5) var(--space-6);
+  box-shadow: 6px 8px 0 var(--shade-6);
   animation: tip-in .1s ease-out;
 }
 
@@ -30,43 +29,42 @@
 }
 
 .tip .in-title {
-  font-size: 26px;
+  font: var(--type-m);
 }
 
 .tip .in-sub {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-3);
 }
 
 .in-title {
-  font-size: 28px;
+  font: var(--type-l);
 }
 
 .in-sub {
-  font-size: 17px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   text-transform: uppercase;
   color: var(--mute);
-  margin: 2px 0 8px;
+  margin: var(--space-1) 0 var(--space-4);
 }
 
 .in-line {
-  font-family: var(--f2);
-  font-size: 19px;
+  font: var(--type-s);
   line-height: 1.05;
-  padding: 4px 8px;
-  margin-top: 4px;
+  padding: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
   background: var(--inset);
-  border-left: 4px solid var(--line-2);
+  border-left: var(--bw-4) solid var(--line-2);
 }
 
 .t-base {
   border-left-color: var(--cyan);
-  color: #c9f1ff;
+  color: var(--tint-cyan);
 }
 
 .t-boost {
   border-left-color: var(--amber);
-  color: #ffe2a0;
+  color: var(--tint-amber);
 }
 
 .t-money {
@@ -76,7 +74,7 @@
 
 .t-bad {
   border-left-color: var(--red);
-  color: #ffb3bb;
+  color: var(--tint-red);
 }
 
 .t-unknown {
@@ -85,50 +83,47 @@
 }
 
 .in-defect {
-  margin-top: 8px;
-  padding: 6px 8px;
-  border: 2px dashed var(--red);
-  font-family: var(--f2);
-  font-size: 17px;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--bw-2) dashed var(--red);
+  font: var(--type-s);
   line-height: 1.05;
-  color: #ffb3bb;
+  color: var(--tint-red);
 }
 
 .in-defect b {
   display: block;
   color: var(--red);
-  font-family: var(--f);
-  font-size: 18px;
-  margin-bottom: 2px;
+  font: var(--type-s);
+  margin-bottom: var(--space-1);
 }
 
 .in-defect small {
   display: block;
   color: var(--mute);
-  margin-top: 3px;
+  margin-top: var(--space-2);
 }
 
 .in-note {
-  font-family: var(--f2);
-  font-size: 17px;
+  font: var(--type-s);
   color: var(--mute);
-  margin-top: 6px;
+  margin-top: var(--space-3);
 }
 
 .in-actions {
   display: flex;
-  gap: 6px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  padding-top: 8px;
+  padding-top: var(--space-4);
 }
 
 .plain-font .in-line {
-  font-size: 15px;
+  font: var(--type-xs);
   line-height: 1.2;
 }
 
 .plain-font .in-note {
-  font-size: 13px;
+  font: var(--type-xs);
   line-height: 1.2;
 }
 
@@ -139,10 +134,10 @@
 }
 
 .in-mod {
-  margin-top: 6px;
-  padding: 4px 8px;
-  border-left: 3px solid var(--m);
-  background: rgba(255, 255, 255, .04);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-left: var(--bw-3) solid var(--m);
+  background: var(--glint-2);
 }
 
 .in-mod b {

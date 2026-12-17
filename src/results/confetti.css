@@ -6,7 +6,7 @@
 .confetti i {
   position: absolute;
   top: -12px;
-  z-index: calc(73 + var(--depth, 0) * 3);
+  z-index: calc(var(--z-dialog) + 3 + var(--depth, 0) * 3);
   width: var(--size);
   height: var(--size);
   pointer-events: none;

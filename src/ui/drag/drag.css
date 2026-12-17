@@ -1,11 +1,11 @@
 .drag-ghost {
   position: fixed !important;
-  z-index: 1000;
+  z-index: var(--z-top);
   pointer-events: none;
   margin: 0;
   transform-origin: 0 0;
   transform: scale(var(--ghost-scale, 1)) rotate(5deg) !important;
-  box-shadow: 10px 14px 0 rgba(0,0,0,.45);
+  box-shadow: 10px 14px 0 var(--shade-5);
   border-color: var(--amber) !important;
   opacity: .96;
   animation: none !important;

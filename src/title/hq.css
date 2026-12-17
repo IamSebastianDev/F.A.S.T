@@ -4,7 +4,7 @@
   grid-template-rows: auto auto;
   place-content: center;
   justify-items: center;
-  gap: 28px;
+  gap: var(--space-14);
   overflow: hidden;
 }
 
@@ -13,11 +13,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .logo.hq-logo {
-  font-size: 120px;
+  font: var(--type-logo-s);
   text-shadow: 6px 6px 0 var(--ink), 10px 10px 0 var(--red);
 }
 
@@ -26,20 +26,20 @@
   display: grid;
   grid-template-columns: 420px 420px;
   align-items: stretch;
-  gap: 24px;
+  gap: var(--space-12);
 }
 
 .hq-menu {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
 }
 
 /* The record fills the menu's height, its lines spread over it. */
 .hq-record {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .hq-record .rec {

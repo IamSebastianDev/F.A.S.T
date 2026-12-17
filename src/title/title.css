@@ -1,36 +1,36 @@
 .title-screen {
   place-content: center;
   justify-items: center;
-  gap: 18px;
+  gap: var(--space-9);
   text-align: center;
   overflow: hidden;
 }
 
 .logo {
   position: relative;
-  font-size: 150px;
-  letter-spacing: 10px;
+  font: var(--type-logo-l);
+  line-height: .9;
+  letter-spacing: var(--track-10);
   color: var(--amber);
   transform: skewX(-12deg);
   text-shadow: 8px 8px 0 var(--ink), 14px 14px 0 var(--red);
-  line-height: .9;
   animation: rumble .2s steps(2) infinite;
 }
 
 .logo.grey {
-  font-size: 130px;
+  font: var(--type-logo-m);
   color: var(--mute);
   text-shadow: 6px 6px 0 var(--ink), 10px 10px 0 var(--line);
   animation: none;
 }
 
 .logo.gold {
-  font-size: 150px;
+  font: var(--type-logo-l);
 }
 
 .tagline {
   position: relative;
-  font-size: 28px;
+  font: var(--type-l);
   max-width: 800px;
   color: var(--text);
 }
@@ -38,7 +38,7 @@
 .title-btns {
   position: relative;
   display: flex;
-  gap: 14px;
+  gap: var(--space-7);
   align-items: center;
 }
 
@@ -46,7 +46,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 300px);
-  gap: 14px;
+  gap: var(--space-7);
   text-align: left;
 }
 
@@ -59,7 +59,7 @@
 
 /* The line under CHAMPION or ELIMINATED is a label, not a sentence. */
 .tagline {
-  font-size: 24px;
-  letter-spacing: 4px;
+  font: var(--type-m);
+  letter-spacing: var(--track-4);
   color: var(--mute);
 }

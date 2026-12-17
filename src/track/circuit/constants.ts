@@ -1,3 +1,5 @@
+import { token } from '../../ui/token'
+
 /** The circuit is drawn in art pixels of this size and scaled to the screen. */
 export const ART_W = 320
 export const ART_H = 132
@@ -11,11 +13,12 @@ export const ROAD_WIDTH = 12
 export const KERB_WIDTH = 15
 /** The section being driven has a wider, solid kerb that pulses. */
 export const LIVE_KERB_WIDTH = 19
-export const KERB_COLOR = '#ffb000'
-export const ROAD_COLOR = '#2a3040'
-export const INK = '#0d0f14'
-export const PAPER = '#f2f0e6'
-export const MARKER = '#ffb000'
+/** Canvas colours, from theme.css. */
+export const KERB_COLOR = () => token('--amber')
+export const ROAD_COLOR = () => token('--road')
+export const INK = () => token('--ink')
+export const PAPER = () => token('--text')
+export const MARKER = () => token('--amber')
 
 /** How fast a car closes on its target each frame, and when it counts as moving. */
 export const CAR_EASE = 0.09

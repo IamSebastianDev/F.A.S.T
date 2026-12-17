@@ -26,18 +26,18 @@
 .dialog-backdrop {
   position: absolute;
   inset: -100vmax;
-  z-index: calc(70 + var(--depth, 0) * 3);
+  z-index: calc(var(--z-dialog) + var(--depth, 0) * 3);
   background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 4px),
-    repeating-conic-gradient(rgba(255, 255, 255, .025) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
-    rgba(11, 13, 18, .62);
+    repeating-linear-gradient(0deg, var(--shade-3) 0 2px, transparent 2px 4px),
+    repeating-conic-gradient(var(--glint-1) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
+    color-mix(in srgb, var(--bg) 62%, transparent);
   animation: dialog-in .18s ease-out;
 }
 
 .dialog-panel {
   position: absolute;
-  z-index: calc(72 + var(--depth, 0) * 3);
-  margin: 12px;
+  z-index: calc(var(--z-dialog) + 2 + var(--depth, 0) * 3);
+  margin: var(--space-6);
   animation: panel-in .22s ease-out;
 }
 

@@ -27,12 +27,12 @@
   height: 126px;
   display: flex;
   flex-direction: column;
-  border-top-width: 5px;
+  border-top-width: var(--bw-5);
   overflow: visible;
 }
 
 .tile.baytile.r-common {
-  border-top-color: #8f98ab;
+  border-top-color: var(--bevel);
 }
 
 .tile.baytile.r-uncommon {
@@ -54,29 +54,29 @@
   display: grid;
   place-items: center;
   background: var(--c);
-  border-bottom: 2px solid var(--ink);
-  background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 6px);
+  border-bottom: var(--bw-2) solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, var(--shade-1) 0 2px, transparent 2px 6px);
 }
 
 .baytile-traits {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 3px 5px 0;
-  font-size: 15px;
+  padding: var(--space-2) var(--space-3) 0;
+  font: var(--type-xs);
   line-height: 1;
   overflow: hidden;
   white-space: nowrap;
 }
 
 .baytile-traits span {
-  padding-left: 4px;
-  border-left: 3px solid currentColor;
-  margin-bottom: 1px;
+  padding-left: var(--space-2);
+  border-left: var(--bw-3) solid currentColor;
+  margin-bottom: var(--space-1);
 }
 
 .build-bays.many .baytile-traits {
-  font-size: 13px;
+  font: var(--type-xs);
 }
 
 .session-screen .tile.baytile {
@@ -100,13 +100,13 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  border-top-width: 2px;
-  border-left-width: 5px;
+  border-top-width: var(--bw-2);
+  border-left-width: var(--bw-5);
   cursor: default;
 }
 
 .session-screen .tile.baytile.r-common {
-  border-left-color: #8f98ab;
+  border-left-color: var(--bevel);
 }
 
 .session-screen .tile.baytile.r-uncommon {
@@ -122,7 +122,7 @@
   height: 100%;
   flex: none;
   border-bottom: 0;
-  border-right: 2px solid var(--ink);
+  border-right: var(--bw-2) solid var(--ink);
 }
 
 .session-screen .baytile-top .sprite {

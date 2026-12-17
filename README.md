@@ -62,6 +62,15 @@ A trait is `{ effect, when?, per?, cap? }`. `effect.kind` is one of `stat`, `mul
 
 Rival difficulty is `rivals.curve` in `rules.json`: one multiplier per weekend.
 
+
+## Design system
+
+Every colour, size and space comes from the custom properties in `src/theme.css`; stylesheets use only those.
+
+- **Type** is a scale on the pixel fonts' own grids (`--type-xs` … `--type-logo-l`). Jersey 10 has 18.67 font pixels to the em and Jersey 15 has 27, so each step is a whole (or, for `xs`, half) number of font pixels and never anything in between. Use `font: var(--type-…)`.
+- **Space** is steps of the 2px art pixel (`--space-1` = 2px … ), plus letter spacing (`--track-*`), border widths (`--bw-*`) and layers (`--z-*`).
+- **Colour** covers surfaces, text, accents and their tints, the podium, controller buttons, the circuit and the sprite palette, plus black and white at fixed strengths (`--shade-*`, `--glint-*`). Sprites point at the tokens directly; the circuit canvas reads them with `token()` from `src/ui/token.ts`.
+- **Scaling** (`src/shell/fit-stage.ts`): the stage is zoomed, not transformed. Sharp scaling moves in whole screen pixels per CSS pixel; when every type step lands on whole screen pixels the fonts are drawn unsmoothed (`.crisp-text`), otherwise smoothed.
 ## Layout
 
 Code is grouped by domain, one exported concern per file, kebab-case. Components are `.nord` files (Nørd templates with component tags, via `@grainular/preprocessor`); plain logic is `.ts`. A component's styles sit beside it in a `.css` file of the same name.

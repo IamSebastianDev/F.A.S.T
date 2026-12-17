@@ -7,10 +7,10 @@
 .arch-award {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
   background: var(--inset);
-  border: 2px solid var(--line);
+  border: var(--bw-2) solid var(--line);
   box-shadow: var(--recessed);
   opacity: .55;
   filter: grayscale(1);
@@ -33,17 +33,17 @@
 }
 
 .arch-award i b {
-  font-size: 36px;
+  font: var(--type-l);
   color: var(--line-2);
 }
 
 .arch-award div {
   display: grid;
-  gap: 3px;
+  gap: var(--space-2);
 }
 
 .arch-award div b {
-  font-size: 20px;
+  font: var(--type-s);
 }
 
 .arch-award.earned div b {
@@ -51,12 +51,12 @@
 }
 
 .arch-award small {
-  font-size: 16px;
+  font: var(--type-s);
   color: var(--mute);
 }
 
 .arch-award em {
   font-style: normal;
-  font-size: 14px;
+  font: var(--type-xs);
   color: var(--green);
 }

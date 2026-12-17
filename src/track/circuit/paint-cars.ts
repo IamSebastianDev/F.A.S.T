@@ -1,4 +1,5 @@
 import { PLAYER_ID } from '../../game/constants'
+import { token } from '../../ui/token'
 import { type Brush } from './brush'
 import { type Path } from './build-path'
 import { CAR_BOX, carFacing, carPaint } from './car-sprite'
@@ -11,6 +12,8 @@ export type CarDot = { id: string; color: string; target: number }
 export type CarPositions = Record<string, number>
 
 const TRAIL_DOTS = 4
+/** The car's shadow, one cell down and right. */
+const SHADOW_ALPHA = 0.35
 const TRAIL_START = 0.012
 const TRAIL_GAP = 0.007
 
@@ -32,8 +35,10 @@ const body = ({ g, px, unit }: Brush, x: number, y: number, heading: number, pai
   const top = px(y) - Math.floor((CAR_BOX * unit) / 2)
   const cells = grid.flatMap((row, r) => [...row].map((ch, q) => ({ ch, q, r }))).filter(({ ch }) => ch !== '.')
 
-  g.fillStyle = 'rgba(0,0,0,.35)'
+  g.fillStyle = token('--black')
+  g.globalAlpha = SHADOW_ALPHA
   for (const { q, r } of cells) g.fillRect(left + (q + 1) * unit, top + (r + 1) * unit, unit, unit)
+  g.globalAlpha = 1
   for (const { ch, q, r } of cells) {
     g.fillStyle = paint[ch]
     g.fillRect(left + q * unit, top + r * unit, unit, unit)
@@ -44,9 +49,9 @@ const body = ({ g, px, unit }: Brush, x: number, y: number, heading: number, pai
 const marker = ({ g, px, unit, time }: Brush, x: number, y: number) => {
   const cx = px(x)
   const top = px(y) - unit * (12 + (Math.floor(time * 4) % 2))
-  g.fillStyle = INK
+  g.fillStyle = INK()
   g.fillRect(cx - unit * 3, top - unit, unit * 6, unit * 5)
-  g.fillStyle = MARKER
+  g.fillStyle = MARKER()
   g.fillRect(cx - unit * 2, top, unit * 4, unit * 2)
   g.fillRect(cx - unit, top + unit * 2, unit * 2, unit)
 }
@@ -64,7 +69,7 @@ export const paintCars = (brush: Brush, path: Path, cars: CarDot[], positions: C
     const you = car.id === PLAYER_ID
 
     if (Math.abs(car.target - eased) > CAR_MOVING) exhaust(brush, path, at, car.color)
-    body(brush, x, y, Math.atan2(ay - y, ax - x), carPaint(car.color, you ? MARKER : undefined))
+    body(brush, x, y, Math.atan2(ay - y, ax - x), carPaint(car.color, you ? MARKER() : undefined))
     if (you) marker(brush, x, y)
   }
 }

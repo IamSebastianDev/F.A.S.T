@@ -1,24 +1,24 @@
 .gauge {
   flex: 1;
   background: var(--inset);
-  border-top: 4px solid var(--c);
-  padding: 4px 12px 6px;
+  border-top: var(--bw-4) solid var(--c);
+  padding: var(--space-2) var(--space-6) var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .gauge small {
-  font-size: 18px;
-  letter-spacing: 3px;
+  font: var(--type-s);
+  letter-spacing: var(--track-3);
   color: var(--c);
 }
 
 .gauge b {
-  font-size: 34px;
-  color: var(--c);
+  font: var(--type-l);
   line-height: .9;
+  color: var(--c);
 }
 
 .gauge.base {
@@ -46,15 +46,15 @@
 }
 
 .op {
-  font-size: 34px;
+  font: var(--type-l);
   align-self: center;
   color: var(--dim);
 }
 
 .msg {
-  font-size: 21px;
-  color: var(--mute);
+  font: var(--type-s);
   line-height: 1.05;
+  color: var(--mute);
 }
 
 .msg b {
@@ -63,36 +63,36 @@
 
 .msg-good {
   color: var(--green);
-  font-size: 28px;
+  font: var(--type-l);
 }
 
 .msg-bad {
   color: var(--red);
-  font-size: 26px;
+  font: var(--type-m);
 }
 
 .frame .gauge {
   flex-direction: row;
   align-items: baseline;
   justify-content: space-between;
-  padding: 3px 10px 5px;
+  padding: var(--space-2) var(--space-5) var(--space-3);
 }
 
 .frame .gauge b {
-  font-size: 30px;
+  font: var(--type-l);
 }
 
 .frame .gauge small {
-  font-size: 15px;
-  letter-spacing: 2px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
 }
 
 .frame .op {
-  font-size: 26px;
+  font: var(--type-m);
 }
 
 .frame .msg {
-  font-size: 19px;
+  font: var(--type-s);
   min-height: 22px;
   white-space: nowrap;
   overflow: hidden;
@@ -100,7 +100,7 @@
 
 .frame .msg-good,
 .frame .msg-bad {
-  font-size: 21px;
+  font: var(--type-s);
 }
 
 .lap {
@@ -108,23 +108,23 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
 }
 
 .frame .lap .gauge {
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  padding: 4px 10px 6px;
+  padding: var(--space-2) var(--space-5) var(--space-3);
 }
 
 .frame .lap .gauge b {
-  font-size: 36px;
+  font: var(--type-l);
 }
 
 .frame .lap .gauge small {
-  font-size: 14px;
+  font: var(--type-xs);
 }
 
 .score {
@@ -132,13 +132,13 @@
   width: 214px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
 }
 
 .score-mult {
   display: flex;
   align-items: stretch;
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .frame .score .gauge {
@@ -146,16 +146,16 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  padding: 4px 10px 8px;
+  padding: var(--space-2) var(--space-5) var(--space-4);
 }
 
 .frame .score .gauge b {
-  font-size: 38px;
+  font: var(--type-l);
 }
 
 .frame .score .gauge small {
-  font-size: 15px;
-  letter-spacing: 2px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
 }
 
 .frame .score .gauge.lap {
@@ -165,27 +165,27 @@
 }
 
 .frame .score .gauge.lap b {
-  font-size: 64px;
+  font: var(--type-xl);
 }
 
 .frame .score .op {
-  font-size: 24px;
+  font: var(--type-m);
 }
 
 .frame .score .msg {
   min-height: 24px;
   text-align: center;
-  font-size: 21px;
+  font: var(--type-s);
 }
 
 .race-side .score {
   width: auto;
-  padding: 8px;
-  gap: 6px;
+  padding: var(--space-4);
+  gap: var(--space-3);
 }
 
 .frame .race-side .score .gauge b {
-  font-size: 32px;
+  font: var(--type-l);
 }
 
 .frame .race-side .score .gauge.lap {
@@ -193,29 +193,29 @@
   flex-direction: row;
   align-items: baseline;
   justify-content: space-between;
-  padding: 4px 12px 8px;
+  padding: var(--space-2) var(--space-6) var(--space-4);
 }
 
 .frame .race-side .score .gauge.lap b {
-  font-size: 48px;
+  font: var(--type-xl);
 }
 
 .frame .race-side .score .msg {
   min-height: 22px;
-  font-size: 19px;
+  font: var(--type-s);
 }
 
 .frame .race-side .score .msg-good,
 .frame .race-side .score .msg-bad {
-  font-size: 21px;
+  font: var(--type-s);
 }
 
 .fit-tag {
   font-style: normal;
-  font-size: 17px;
-  letter-spacing: 1px;
-  padding: 0 6px 1px;
-  margin-left: 6px;
+  font: var(--type-s);
+  letter-spacing: var(--track-1);
+  padding: 0 var(--space-3) var(--space-1);
+  margin-left: var(--space-3);
   color: var(--ink);
   background: var(--green);
 }
@@ -232,9 +232,9 @@
   position: absolute;
   right: 6px;
   top: 5px;
-  font-size: 20px;
+  font: var(--type-s);
   line-height: 1;
-  padding: 1px 6px 2px;
+  padding: var(--space-1) var(--space-3) var(--space-1);
   color: var(--ink);
   background: var(--c);
   animation: gdelta .7s ease-out both;
@@ -247,16 +247,16 @@
 
 .gauge.bump-0 {
   animation: gbump-a .28s ease-out;
-  z-index: 2;
+  z-index: var(--z-2);
 }
 
 .gauge.bump-1 {
   animation: gbump-b .28s ease-out;
-  z-index: 2;
+  z-index: var(--z-2);
 }
 
 .gauge-delta {
-  font-size: 24px;
+  font: var(--type-m);
   right: 4px;
   top: 3px;
 }

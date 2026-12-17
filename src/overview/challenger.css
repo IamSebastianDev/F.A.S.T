@@ -4,8 +4,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 14px;
+  gap: var(--space-6);
+  padding: var(--space-7);
   min-height: 0;
   border-color: var(--c);
 }
@@ -20,45 +20,45 @@
   width: 150px;
   height: 150px;
   background: color-mix(in srgb, var(--c) 16%, var(--inset));
-  border: 2px solid var(--c);
+  border: var(--bw-2) solid var(--c);
   box-shadow: var(--recessed);
 }
 
 .ch-name {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .ch-name b {
-  font-size: 28px;
+  font: var(--type-l);
   color: var(--c);
   text-align: center;
-  text-shadow: 2px 2px 0 #000;
+  text-shadow: 2px 2px 0 var(--black);
 }
 
 .ch-name span {
-  font-size: 16px;
-  letter-spacing: 3px;
+  font: var(--type-s);
+  letter-spacing: var(--track-3);
   color: var(--mute);
 }
 
 .ch-style {
   align-self: stretch;
-  padding: 10px 12px;
+  padding: var(--space-5) var(--space-6);
   background: var(--inset);
   box-shadow: var(--recessed);
 }
 
 .ch-style em {
   font-style: normal;
-  font-size: 16px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   color: var(--amber);
 }
 
 .ch-style p {
-  margin: 4px 0 0;
-  font-size: 18px;
+  margin: var(--space-2) 0 0;
+  font: var(--type-s);
   line-height: 1.3;
 }

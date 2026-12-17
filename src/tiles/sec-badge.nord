@@ -7,4 +7,4 @@ export type SecBadgeProps = { sec: SectionType; size?: number }
 
 /** A section type as a coloured glyph. The same badge marks sections on the track, in the top bar and on cards. */
 export const SecBadge = ({ sec, size = 20 }: SecBadgeProps) =>
-  html`<i class="sec-badge" style="--s:${SECTION[sec].color}">${sprite(SECTION[sec].icon, size, '#0d0f14')}</i>`
+  html`<i class="sec-badge" style="--s:${SECTION[sec].color}">${sprite(SECTION[sec].icon, size, 'var(--ink)')}</i>`

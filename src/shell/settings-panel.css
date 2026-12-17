@@ -2,8 +2,8 @@
   width: 640px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 18px;
+  gap: var(--space-3);
+  padding: var(--space-9);
   animation: sheet-in .2s ease-out;
 }
 
@@ -11,32 +11,31 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-8);
   background: var(--inset);
-  padding: 8px 12px;
+  padding: var(--space-4) var(--space-6);
   min-height: 52px;
 }
 
 .set-row b {
-  font-size: 24px;
+  font: var(--type-m);
   display: block;
 }
 
 .set-row small {
-  font-family: var(--f2);
-  font-size: 17px;
+  font: var(--type-s);
   color: var(--mute);
 }
 
 .set-ctl {
   display: flex;
-  gap: 6px;
+  gap: var(--space-3);
   align-items: center;
 }
 
 .vol {
   display: flex;
-  gap: 3px;
+  gap: var(--space-2);
 }
 
 .vol i {
@@ -51,7 +50,7 @@
 }
 
 .plain-font .set-row small {
-  font-size: 13px;
+  font: var(--type-xs);
   line-height: 1.2;
 }
 
@@ -61,7 +60,7 @@
 }
 
 .settings .sheet-head {
-  gap: 18px;
+  gap: var(--space-9);
 }
 
 .settings .sheet-title {
@@ -72,7 +71,7 @@
 .set-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .set-page {

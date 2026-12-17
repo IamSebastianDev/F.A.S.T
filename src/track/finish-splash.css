@@ -4,10 +4,10 @@
   /* The screen is a grid: span all of it, and reach over its padding to the edges. */
   grid-area: 1 / 1 / -1 / -1;
   inset: -14px;
-  z-index: 60;
+  z-index: var(--z-flag);
   display: grid;
   align-items: center;
-  background: rgba(11, 13, 18, .55);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
   animation: ff-dim .3s ease-out both;
   cursor: pointer;
 }
@@ -16,14 +16,14 @@
   display: grid;
   grid-template-rows: 22px auto 22px;
   background: var(--ink);
-  box-shadow: 0 0 0 2px var(--line-2), 0 18px 40px rgba(0, 0, 0, .6);
+  box-shadow: 0 0 0 2px var(--line-2), 0 18px 40px var(--shade-7);
   animation: ff-wipe .45s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 /* Two rows of black and white squares, running sideways like a waved flag. */
 .ff-chequer {
   background:
-    conic-gradient(#f2f0e6 25%, #0d0f14 0 50%, #f2f0e6 0 75%, #0d0f14 0) 0 0 / 22px 22px;
+    conic-gradient(var(--text) 25%, var(--ink) 0 50%, var(--text) 0 75%, var(--ink) 0) 0 0 / 22px 22px;
   animation: ff-wave .6s linear infinite;
 }
 
@@ -31,58 +31,58 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 48px;
-  padding: 18px 0;
+  gap: var(--space-24);
+  padding: var(--space-9) 0;
 }
 
 .ff-word {
-  font-size: 120px;
+  font: var(--type-logo-s);
   line-height: .9;
-  letter-spacing: 10px;
+  letter-spacing: var(--track-10);
   color: var(--amber);
   transform: skewX(-12deg);
-  text-shadow: 8px 8px 0 #000, 14px 14px 0 var(--red);
+  text-shadow: 8px 8px 0 var(--black), 14px 14px 0 var(--red);
   animation: ff-slam .35s .2s cubic-bezier(.3, 1.6, .5, 1) both;
 }
 
 .ff-place {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-8);
   animation: ff-in .3s .45s ease-out both;
 }
 
 .ff-place b {
-  font-size: 96px;
+  font: var(--type-2xl);
   line-height: .9;
   color: var(--place);
-  text-shadow: 6px 6px 0 #000;
+  text-shadow: 6px 6px 0 var(--black);
 }
 
 .ff-place span {
   display: grid;
-  gap: 4px;
-  font-size: 22px;
-  letter-spacing: 2px;
+  gap: var(--space-2);
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   color: var(--text);
 }
 
 .ff-place small {
-  font-size: 18px;
+  font: var(--type-s);
   color: var(--place);
 }
 
 @keyframes ff-dim {
-  from { background: transparent; }
+  from { background: transparent;}
 }
 
 @keyframes ff-wipe {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+  from { clip-path: inset(0 100% 0 0);}
+  to { clip-path: inset(0 0 0 0);}
 }
 
 @keyframes ff-wave {
-  to { background-position: 44px 0; }
+  to { background-position: 44px 0;}
 }
 
 @keyframes ff-slam {

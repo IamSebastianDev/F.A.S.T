@@ -1,12 +1,12 @@
 .offers {
   display: flex;
-  gap: 34px;
+  gap: var(--space-17);
   align-items: flex-start;
 }
 
 .offer-group {
   display: flex;
-  gap: 10px;
+  gap: var(--space-5);
 }
 
 .market-head {
@@ -22,10 +22,10 @@
   place-items: center;
   background: color-mix(in srgb, var(--red) 82%, transparent);
   color: var(--ink);
-  font-size: 40px;
-  letter-spacing: 4px;
+  font: var(--type-l);
+  letter-spacing: var(--track-4);
   pointer-events: none;
-  z-index: 8;
+  z-index: var(--z-8);
 }
 
 .shop {
@@ -33,7 +33,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
   position: relative;
 }
 
@@ -50,24 +50,24 @@
 }
 
 .shop .offers {
-  gap: 22px;
+  gap: var(--space-11);
 }
 
 .shop .offer-group {
-  gap: 8px;
+  gap: var(--space-4);
 }
 
 .shop .offers {
-  gap: 30px;
+  gap: var(--space-15);
   justify-content: center;
 }
 
 .shop .offer-group {
-  gap: 10px;
+  gap: var(--space-5);
 }
 
 .garage-screen .shop {
-  padding: 12px 14px 14px;
+  padding: var(--space-6) var(--space-7) var(--space-7);
   flex: 1;
   justify-content: flex-start;
 }
@@ -76,22 +76,22 @@
   flex: 1;
   /* Offers sit at the top of the shop; the space below is where Gus talks. */
   align-items: flex-start;
-  padding-top: 22px;
-  gap: 44px;
+  padding-top: var(--space-11);
+  gap: var(--space-22);
 }
 
 .market-head {
-  gap: 16px;
+  gap: var(--space-8);
 }
 
 .btn.restock {
-  font-size: 24px;
-  padding: 10px 22px 11px;
+  font: var(--type-m);
+  padding: var(--space-5) var(--space-11) var(--space-6);
 }
 
 .btn.restock b {
   font-weight: normal;
-  margin-left: 6px;
+  margin-left: var(--space-3);
 }
 
 .btn.restock:hover {

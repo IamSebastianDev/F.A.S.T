@@ -1,23 +1,23 @@
 .duel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 6px;
+  gap: var(--space-6);
+  padding-top: var(--space-3);
 }
 
 /* After a race: the verdict, large, in the legend's colour or struck through when they won. */
 .duel-verdict {
   display: grid;
-  gap: 4px;
-  padding: 14px 16px;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-8);
   background: var(--inset);
-  border: 2px solid var(--legend);
+  border: var(--bw-2) solid var(--legend);
   box-shadow: var(--recessed);
 }
 
 .duel-verdict small {
-  font-size: 18px;
-  letter-spacing: 3px;
+  font: var(--type-s);
+  letter-spacing: var(--track-3);
   color: var(--green);
 }
 
@@ -26,9 +26,9 @@
 }
 
 .duel-verdict b {
-  font-size: 40px;
+  font: var(--type-l);
   color: var(--legend);
-  text-shadow: 3px 3px 0 #000;
+  text-shadow: 3px 3px 0 var(--black);
 }
 
 .duel.won .duel-verdict b {
@@ -39,15 +39,15 @@
 
 .duel-rows {
   display: grid;
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .duel-row {
   display: grid;
   grid-template-columns: 8px 1fr auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
   background: var(--inset);
   box-shadow: var(--recessed);
 }
@@ -58,11 +58,11 @@
 }
 
 .duel-row b {
-  font-size: 24px;
+  font: var(--type-m);
 }
 
 .duel-row span {
-  font-size: 26px;
+  font: var(--type-m);
   color: var(--mute);
 }
 
@@ -71,26 +71,26 @@
 }
 
 .duel-gap {
-  font-size: 18px;
+  font: var(--type-s);
   color: var(--mute);
   text-align: right;
 }
 
 .duel blockquote {
   margin: 0;
-  padding: 10px 14px;
-  font-size: 20px;
+  padding: var(--space-5) var(--space-7);
+  font: var(--type-s);
   line-height: 1.3;
   color: var(--text);
-  border-left: 4px solid var(--legend);
-  background: rgba(255, 255, 255, .03);
+  border-left: var(--bw-4) solid var(--legend);
+  background: var(--glint-1);
 }
 
 .duel cite {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--space-3);
   font-style: normal;
-  font-size: 15px;
-  letter-spacing: 2px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
   color: var(--legend);
 }

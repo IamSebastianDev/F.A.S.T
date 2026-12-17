@@ -1,6 +1,7 @@
-// 12×12 pixel art. '.' empty · 'a' accent (per use) · other letters map to the fixed palette.
+// 12×12 pixel art. '.' empty · 'a' accent (per use) · other letters map to the palette, which is theme.css's tokens.
 export const SPRITE_PALETTE: Record<string, string> = {
-  d: '#0d0f14', w: '#f2f0e6', s: '#9aa3b5', g: '#5a6478', y: '#ffb000', r: '#ff4d5e', o: '#ff7a2f', b: '#3fd0ff', f: '#e8b88a', l: '#7be06a',
+  d: 'var(--ink)', w: 'var(--text)', s: 'var(--sprite-s)', g: 'var(--sprite-g)', y: 'var(--amber)', r: 'var(--red)', o: 'var(--orange)',
+  b: 'var(--cyan)', f: 'var(--sprite-f)', l: 'var(--green)',
 }
 
 export const SPRITES: Record<string, string[]> = {

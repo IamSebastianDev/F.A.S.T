@@ -18,8 +18,8 @@
   top: 4px;
   width: 58px;
   height: 78px;
-  background: linear-gradient(#262d40, #171b27);
-  border: 3px solid var(--line-2);
+  background: linear-gradient(var(--card-top), var(--card-bottom));
+  border: var(--bw-3) solid var(--line-2);
   box-shadow: 0 0 0 2px var(--ink);
 }
 
@@ -39,7 +39,7 @@
   height: 78px;
   display: grid;
   place-items: center;
-  font-size: 34px;
+  font: var(--type-l);
   color: var(--amber);
 }
 
@@ -65,7 +65,7 @@
 .pile.big b {
   width: 84px;
   height: 112px;
-  font-size: 52px;
+  font: var(--type-xl);
 }
 
 .session-screen .pile {
@@ -84,7 +84,7 @@
 }
 
 .garage-side .pile.big b {
-  font-size: 36px;
+  font: var(--type-l);
 }
 
 .garage-side .strat-open:hover .pile.big {

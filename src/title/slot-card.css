@@ -1,8 +1,8 @@
 .slot {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: var(--space-3);
+  padding: var(--space-7);
   cursor: pointer;
   transition: transform .1s, border-color .1s;
   min-height: 236px;
@@ -25,8 +25,8 @@
 }
 
 .slot-no {
-  font-size: 28px;
-  letter-spacing: 3px;
+  font: var(--type-l);
+  letter-spacing: var(--track-3);
   color: var(--amber);
 }
 
@@ -34,26 +34,26 @@
   flex: 1;
   display: grid;
   place-items: center;
-  font-size: 34px;
-  letter-spacing: 6px;
+  font: var(--type-l);
+  letter-spacing: var(--track-6);
   color: var(--dim);
 }
 
 .slot-run {
   margin-top: auto;
   background: var(--inset);
-  padding: 6px 8px;
-  font-size: 20px;
+  padding: var(--space-3) var(--space-4);
+  font: var(--type-s);
   color: var(--mute);
-  border-left: 4px solid var(--line-2);
+  border-left: var(--bw-4) solid var(--line-2);
 }
 
 .slot-run small {
   display: block;
-  font-size: 15px;
-  letter-spacing: 2px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
   color: var(--dim);
-  margin-bottom: 2px;
+  margin-bottom: var(--space-1);
 }
 
 .slot-run.live {
@@ -67,7 +67,7 @@
 
 .slot-go {
   text-align: center;
-  margin-top: 4px;
+  margin-top: var(--space-2);
 }
 
 /* Sunk into its panel. */

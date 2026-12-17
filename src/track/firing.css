@@ -7,7 +7,7 @@
 }
 
 .fire {
-  z-index: 6;
+  z-index: var(--z-6);
 }
 
 .fire-chips {
@@ -34,11 +34,11 @@
   position: absolute;
   left: 50%;
   top: -10px;
-  z-index: 40;
+  z-index: var(--z-hud);
   white-space: nowrap;
   pointer-events: none;
-  font-size: 22px;
-  padding: 2px 9px 3px;
+  font: var(--type-s);
+  padding: var(--space-1) var(--space-5) var(--space-2);
   color: var(--ink);
   animation: pop .7s ease-out both;
   display: flex;
@@ -56,7 +56,7 @@
 
 .pop-xmult {
   background: var(--amber);
-  font-size: 28px;
+  font: var(--type-l);
 }
 
 .pop-bad {
@@ -73,8 +73,8 @@
 }
 
 .pop-new {
-  font-size: 16px;
-  letter-spacing: 3px;
+  font: var(--type-s);
+  letter-spacing: var(--track-3);
   animation: blink .25s steps(2) infinite;
 }
 
@@ -106,9 +106,9 @@
 }
 
 .handband > .pop {
-  font-size: 28px;
+  font: var(--type-l);
   top: 4px;
-  padding: 3px 14px 5px;
+  padding: var(--space-2) var(--space-7) var(--space-3);
 }
 
 .session-screen .build .fire-0,

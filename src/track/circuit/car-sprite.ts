@@ -44,11 +44,11 @@ const mix = (hex: string, towards: number, amount: number) => {
 }
 
 /** Paint for each letter of the sprite, for a car of this colour. The player's helmet is amber. */
-export const carPaint = (color: string, helmet: string = PAPER): Record<string, string> => ({
+export const carPaint = (color: string, helmet: string = PAPER()): Record<string, string> => ({
   C: color,
   L: mix(color, 255, 0.45),
   D: mix(color, 0, 0.45),
-  K: INK,
+  K: INK(),
   W: helmet,
-  G: INK,
+  G: INK(),
 })

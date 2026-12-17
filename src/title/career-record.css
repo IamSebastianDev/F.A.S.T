@@ -1,13 +1,13 @@
 .rec {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 20px;
-  padding: 2px 0;
+  gap: var(--space-5);
+  font: var(--type-s);
+  padding: var(--space-1) 0;
 }
 
 .rec span {
-  font-family: var(--f2);
+  font: var(--type-s);
   color: var(--mute);
 }
 
@@ -16,7 +16,7 @@
 }
 
 .plain-font .rec span {
-  font-size: 13px;
+  font: var(--type-xs);
   line-height: 1.2;
 }
 

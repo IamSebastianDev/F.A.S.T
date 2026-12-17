@@ -6,13 +6,6 @@ import { STAGE_H, STAGE_W } from '../ui/constants'
 /** Below this the stage would be unreadable in steps, so it simply fits the window. */
 const MIN_STEPPED_SCALE = 0.5
 
-/**
- * Scales the stage to the window.
- * The art is built on a 2px unit (borders, sprite cells), so the stage grows in steps that keep that unit
- * on whole device pixels, and it is placed on a whole pixel. Text and borders stay sharp that way.
- * With scaling set to fill, it fits the window exactly instead.
- * In fullscreen at a chosen resolution, the stage takes exactly that many screen pixels, centred.
- */
 /** The scale a chosen fullscreen resolution asks for, or null when the screen is simply filled. */
 const chosen = (dpr: number) => {
   const { display, resolution } = settings()
@@ -20,11 +13,18 @@ const chosen = (dpr: number) => {
   return dimensions(resolution)[0] / dpr / STAGE_W
 }
 
+/**
+ * Scales the stage to the window.
+ * Sharp scaling moves in steps of one screen pixel per CSS pixel. The art sits on a 2px grid and the type scale
+ * on whole font pixels (theme.css), so at those steps both land on whole screen pixels and the pixel fonts are
+ * drawn crisp, without smoothing. Fill fits the window exactly; text is smoothed then, as it falls between pixels.
+ * In fullscreen at a chosen resolution, the stage takes exactly that many screen pixels, centred.
+ */
 export const fitStage = mounted<HTMLElement>((el) => {
   const apply = () => {
     const dpr = window.devicePixelRatio || 1
     const fit = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H)
-    const step = 1 / (2 * dpr)
+    const step = 1 / dpr
     const stepped = Math.floor(fit / step) * step
     const { scaling } = settings()
     const sharp = scaling !== 'fill' && stepped >= MIN_STEPPED_SCALE
@@ -35,6 +35,12 @@ export const fitStage = mounted<HTMLElement>((el) => {
     const w = grow ? Math.max(STAGE_W, Math.floor(window.innerWidth / scale)) : STAGE_W
     const h = grow ? Math.max(STAGE_H, Math.floor(window.innerHeight / scale)) : STAGE_H
     const snap = (v: number) => Math.round(v * dpr) / dpr
+
+    // Crisp only where every type step is whole screen pixels. The smallest step is half a font pixel, so a CSS
+    // pixel has to be an even number of screen pixels: Retina at ×1 or ×2, a plain screen at ×2.
+    const screenPx = scale * dpr
+    const whole = Math.abs(screenPx - Math.round(screenPx)) < 1e-6
+    document.documentElement.classList.toggle('crisp-text', whole && Math.round(screenPx) % 2 === 0)
 
     el.style.setProperty('--scale', `${scale}`)
     el.style.setProperty('--stage-w', `${w}px`)

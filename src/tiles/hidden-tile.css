@@ -5,12 +5,12 @@
   cursor: default;
   border-color: var(--r);
   background:
-    repeating-conic-gradient(rgba(255, 255, 255, .04) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
+    repeating-conic-gradient(var(--glint-2) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
     var(--inset);
 }
 
 .hidden-tile b {
-  font-size: 64px;
+  font: var(--type-xl);
   color: var(--line-2);
 }
 

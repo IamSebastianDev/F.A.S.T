@@ -1,34 +1,165 @@
+/*
+ * The design system. Every colour, size and space in the game comes from here.
+ *
+ * Grid: the art is drawn on a 2px pixel, so spaces are steps of 2px.
+ * Type: the two pixel fonts have their own grids. Jersey 10 has 18.67 font pixels to the em (1400 units, 75 per
+ * pixel), Jersey 15 has 27 (1350 units, 50 per pixel). A size is only crisp when one font pixel is a whole number
+ * of screen pixels, so text sizes are whole (or, for the smallest, half) font pixels: never anything in between.
+ */
 :root {
+  /* ---- Type ---- */
+  --f: 'Jersey 10', 'Jersey 15', ui-monospace, monospace;
+  --f2: 'Jersey 15', 'Jersey 10', ui-monospace, monospace;
+  --f-plain: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The em at which one font pixel is one CSS pixel. */
+  --j10: calc(1400px / 75);
+  --j15: calc(1350px / 50);
+  /* The scale, smallest to largest. Each is a font, a size on its grid, and line height 1. */
+  --type-xs: calc(var(--j15) / 2) / 1 var(--f2);
+  --type-s: var(--j10) / 1 var(--f);
+  --type-m: var(--j15) / 1 var(--f2);
+  --type-l: calc(var(--j10) * 2) / 1 var(--f);
+  --type-xl: calc(var(--j10) * 3) / 1 var(--f);
+  --type-2xl: calc(var(--j10) * 5) / 1 var(--f);
+  --type-logo-s: calc(var(--j10) * 6) / .9 var(--f);
+  --type-logo-m: calc(var(--j10) * 7) / .9 var(--f);
+  --type-logo-l: calc(var(--j10) * 8) / .9 var(--f);
+
+  /* Letter spacing. */
+  --track-1: 1px;
+  --track-2: 2px;
+  --track-3: 3px;
+  --track-4: 4px;
+  --track-6: 6px;
+  --track-10: 10px;
+
+  /* ---- Space: steps of the 2px art pixel ---- */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-10: 20px;
+  --space-11: 22px;
+  --space-12: 24px;
+  --space-13: 26px;
+  --space-14: 28px;
+  --space-15: 30px;
+  --space-17: 34px;
+  --space-19: 38px;
+  --space-22: 44px;
+  --space-24: 48px;
+  --space-45: 90px;
+
+  /* Border widths. */
+  --bw-1: 1px;
+  --bw-2: 2px;
+  --bw-3: 3px;
+  --bw-4: 4px;
+  --bw-5: 5px;
+
+  /* ---- Colour ---- */
+  /* Surfaces, darkest to lightest. */
+  --black: #000;
   --bg: #0b0d12;
-  --panel: #151923;
-  --panel-2: #1c2130;
+  --ink: #0d0f14;
   --inset: #0f1219;
+  --ground: #10151d;
+  --panel: #151923;
+  --card-bottom: #171b27;
+  --panel-2: #1c2130;
+  --card-top: #262d40;
+  --portrait: #262c3b;
+  --road: #2a3040;
   --line: #2c3447;
   --line-2: #414b63;
+  /* Text. */
   --text: #f2f0e6;
   --mute: #aab3c5;
+  --bevel: #8f98ab;
   --dim: #7c879f;
+  /* Accents, and their light tints for text on dark. */
   --amber: #ffb000;
   --cyan: #3fd0ff;
   --red: #ff4d5e;
   --green: #7be06a;
+  --green-dark: #2d8a3d;
   --orange: #ff7a2f;
-  /* Podium colours. */
+  --tint-amber: #ffe2a0;
+  --tint-cyan: #c9f1ff;
+  --tint-red: #ffb3bb;
+  /* The start light before it comes on. */
+  --light-off: #2a1518;
+  /* Podium. */
   --gold: #ffc93d;
   --silver: #cfd6e3;
   --bronze: #d98a4a;
-  --ink: #0d0f14;
-  --f: 'Jersey 10', 'Jersey 15', ui-monospace, monospace;
-  --f2: 'Jersey 15', 'Jersey 10', ui-monospace, monospace;
+  /* Controller face buttons. */
+  --pad-a: #5ad16b;
+  --pad-b: #ef5a50;
+  --pad-x: #46a8ff;
+  --pad-y: #ffcd3c;
+  /* The circuit's ground by weather. */
+  --ground-cold: #0f1a26;
+  --ground-hot: #1c1512;
+  /* Sprite palette: the letters the sprites are drawn with. */
+  --sprite-s: #9aa3b5;
+  --sprite-g: #5a6478;
+  --sprite-f: #e8b88a;
+  /* The studio's own colours, for its splash. */
+  --studio-1: #1d1f23;
+  --studio-2: #15171a;
+  --studio-3: #07080a;
+
+  /* Shade (black) and glint (white) at fixed strengths. */
+  --shade-1: rgb(0 0 0 / .16);
+  --shade-2: rgb(0 0 0 / .25);
+  --shade-3: rgb(0 0 0 / .3);
+  --shade-4: rgb(0 0 0 / .4);
+  --shade-5: rgb(0 0 0 / .45);
+  --shade-6: rgb(0 0 0 / .5);
+  --shade-7: rgb(0 0 0 / .55);
+  --glint-1: rgb(255 255 255 / .02);
+  --glint-2: rgb(255 255 255 / .04);
+  --glint-3: rgb(255 255 255 / .06);
+  --glint-4: rgb(255 255 255 / .15);
+  --glint-5: rgb(255 255 255 / .3);
+  --glint-6: rgb(255 255 255 / .45);
+
+  /* ---- Layers ---- */
+  --z-1: 1;
+  --z-2: 2;
+  --z-3: 3;
+  --z-4: 4;
+  --z-5: 5;
+  --z-6: 6;
+  --z-8: 8;
+  --z-hud: 40;
+  --z-flag: 60;
+  --z-dialog: 70;
+  --z-coach: 90;
+  --z-hints: 95;
+  --z-top: 1000;
+
+  /* ---- Shapes and surfaces ---- */
   --cut: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
-  /* Surfaces. Raised: lit from above. Recessed: sunk into what holds it. Plate: a frame line just inside the edge. */
-  --raised: inset 0 2px 0 rgba(255, 255, 255, .07), inset 0 -2px 0 rgba(0, 0, 0, .3);
-  --recessed: inset 0 2px 0 rgba(0, 0, 0, .4), inset 0 -1px 0 rgba(255, 255, 255, .05);
-  --plate: inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .04);
+  /* Raised: lit from above. Recessed: sunk into what holds it. Plate: a frame line just inside the edge. */
+  --raised: inset 0 2px 0 rgb(255 255 255 / .07), inset 0 -2px 0 var(--shade-3);
+  --recessed: inset 0 2px 0 var(--shade-4), inset 0 -1px 0 rgb(255 255 255 / .05);
+  --plate: inset 0 0 0 1px var(--shade-7), inset 0 0 0 2px var(--glint-2);
 }
 
 * {
   box-sizing: border-box;
+}
+
+html,
+body {
+  overscroll-behavior: none;
 }
 
 html,
@@ -41,12 +172,17 @@ body,
 }
 
 body {
-  font-family: var(--f);
+  font: var(--type-s);
   color: var(--text);
-  font-size: 22px;
-  line-height: 1;
   user-select: none;
   -webkit-user-select: none;
+  /* Smooth by default: at most scales a font pixel falls between screen pixels. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* When the stage's scale puts every font pixel on whole screen pixels, the pixel fonts are drawn unsmoothed. */
+.crisp-text body {
   -webkit-font-smoothing: none;
 }
 
@@ -60,7 +196,7 @@ b {
 }
 
 small {
-  font-size: .8em;
+  font: var(--type-xs);
 }
 
 i {
@@ -75,8 +211,11 @@ i {
   transition-duration: .01s !important;
 }
 
+/* A regular font for the small text, for players who find the pixel font hard to read. */
 .plain-font {
-  --f2: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f2: var(--f-plain);
+  --type-xs: 14px / 1.1 var(--f-plain);
+  --type-s: 18px / 1.1 var(--f-plain);
 }
 
 .sprite {

@@ -1,13 +1,13 @@
 .cond {
-  border: 2px solid transparent;
-  padding: 4px;
+  border: var(--bw-2) solid transparent;
+  padding: var(--space-2);
 }
 
 .cond-bar {
   position: relative;
   height: 16px;
   background: var(--inset);
-  border: 2px solid var(--line);
+  border: var(--bw-2) solid var(--line);
 }
 
 .cond-bar i {
@@ -36,22 +36,21 @@
 }
 
 .cond-note {
-  font-family: var(--f2);
-  font-size: 17px;
+  font: var(--type-s);
   color: var(--mute);
-  margin-top: 5px;
+  margin-top: var(--space-3);
 }
 
 .plain-font .cond-note {
-  font-size: 13px;
+  font: var(--type-xs);
   line-height: 1.2;
 }
 
 .hud .cond {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 8px;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-4);
 }
 
 .hud .cond-bar {
@@ -62,9 +61,8 @@
   margin: 0;
   min-height: 0;
   color: var(--red);
-  font-family: var(--f);
-  letter-spacing: 1px;
-  font-size: 17px;
+  letter-spacing: var(--track-1);
+  font: var(--type-s);
 }
 
 /* Sunk into its panel. */

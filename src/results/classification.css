@@ -1,19 +1,19 @@
 .sheet-order {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-2);
 }
 
 .so-row {
   position: relative;
   display: grid;
   grid-template-columns: 26px 6px 1fr;
-  gap: 8px;
+  gap: var(--space-4);
   align-items: center;
   background: var(--inset);
-  padding: 4px 8px;
-  font-size: 22px;
-  border-left: 3px solid var(--line);
+  padding: var(--space-2) var(--space-4);
+  font: var(--type-s);
+  border-left: var(--bw-3) solid var(--line);
   animation: feed-in .25s both;
 }
 
@@ -34,15 +34,15 @@
   top: 50%;
   background: var(--red);
   color: var(--ink);
-  padding: 0 10px 1px;
-  font-size: 20px;
-  letter-spacing: 3px;
+  padding: 0 var(--space-5) var(--space-1);
+  font: var(--type-s);
+  letter-spacing: var(--track-3);
   animation: stamp .3s 1s both ease-out;
 }
 
 .ov-last .so-row {
-  font-size: 24px;
-  padding: 6px 10px;
+  font: var(--type-m);
+  padding: var(--space-3) var(--space-5);
 }
 
 @keyframes stamp {

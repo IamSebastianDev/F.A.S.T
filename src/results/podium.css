@@ -4,9 +4,9 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: end;
-  gap: 4px;
+  gap: var(--space-2);
   height: 214px;
-  padding: 0 8px 8px;
+  padding: 0 var(--space-4) var(--space-4);
   background: radial-gradient(ellipse 70% 60% at 50% 100%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%);
 }
 
@@ -22,7 +22,7 @@
 
 .step {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -35,12 +35,12 @@
   display: grid;
   grid-template-columns: 10px auto;
   grid-template-rows: auto auto;
-  column-gap: 7px;
+  column-gap: var(--space-4);
   align-items: center;
-  margin-bottom: 6px;
-  padding: 4px 10px 4px 4px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
   background: var(--panel-2);
-  border: 2px solid var(--line-2);
+  border: var(--bw-2) solid var(--line-2);
   box-shadow: var(--raised);
 }
 
@@ -48,23 +48,23 @@
   grid-row: span 2;
   align-self: stretch;
   background: var(--car);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3);
+  box-shadow: inset 0 2px 0 var(--glint-5);
 }
 
 .step-plate b {
-  font-size: 22px;
-  font-weight: normal;
-  letter-spacing: 2px;
+  font: var(--type-s);
   line-height: 1;
+  font-weight: normal;
+  letter-spacing: var(--track-2);
 }
 
 .step-plate small {
-  font-size: 15px;
+  font: var(--type-xs);
   color: var(--mute);
 }
 
 .step-trophy {
-  margin-bottom: 2px;
+  margin-bottom: var(--space-1);
   animation: trophy-bob 1.2s steps(2) infinite;
 }
 
@@ -74,20 +74,20 @@
   display: grid;
   place-items: center;
   background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(90deg, var(--glint-3) 0 2px, transparent 2px 6px),
     linear-gradient(180deg, color-mix(in srgb, var(--medal) 85%, white), var(--medal) 40%, color-mix(in srgb, var(--medal) 60%, black));
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(0, 0, 0, .3), inset 3px 0 0 rgba(255, 255, 255, .15), inset -3px 0 0 rgba(0, 0, 0, .15);
+  box-shadow: inset 0 3px 0 var(--glint-6), inset 0 -4px 0 var(--shade-3), inset 3px 0 0 var(--glint-4), inset -3px 0 0 var(--shade-1);
 }
 
 .step-block span {
   min-width: 44px;
-  padding: 0 8px 3px;
+  padding: 0 var(--space-4) var(--space-2);
   text-align: center;
-  font-size: 38px;
+  font: var(--type-l);
   line-height: 1;
   color: var(--medal);
   background: color-mix(in srgb, var(--ink) 85%, var(--medal));
-  box-shadow: inset 0 2px 0 rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .3);
+  box-shadow: inset 0 2px 0 var(--shade-6), 0 1px 0 var(--glint-5);
 }
 
 .step.p1 .step-block {

@@ -2,14 +2,14 @@
   position: relative;
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 2px 16px 4px;
+  gap: var(--space-6);
+  padding: var(--space-1) var(--space-8) var(--space-2);
   background: var(--inset);
-  border-left: 5px solid var(--green);
+  border-left: var(--bw-5) solid var(--green);
 }
 
 .wallet b {
-  font-size: 52px;
+  font: var(--type-xl);
   line-height: .95;
   color: var(--green);
   font-weight: normal;
@@ -17,8 +17,7 @@
 }
 
 .wallet small {
-  font-family: var(--f2);
-  font-size: 17px;
+  font: var(--type-s);
   color: var(--green);
   opacity: .8;
 }
@@ -31,13 +30,13 @@
   position: absolute;
   left: 14px;
   top: -14px;
-  font-size: 24px;
-  padding: 0 8px 2px;
+  font: var(--type-m);
+  padding: 0 var(--space-4) var(--space-1);
   background: var(--green);
   color: var(--ink);
   animation: gdelta 1s ease-out both;
   pointer-events: none;
-  z-index: 3;
+  z-index: var(--z-3);
 }
 
 .wallet-delta.neg {

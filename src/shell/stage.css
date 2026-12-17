@@ -1,10 +1,7 @@
 .stage-fit {
   position: fixed;
-  left: 50%;
-  top: 50%;
   width: var(--stage-w, 1280px);
   height: var(--stage-h, 720px);
-  transform: translate(-50%, -50%) scale(var(--scale, 1));
 }
 
 .stage {
@@ -15,9 +12,9 @@
 .screen {
   position: absolute;
   inset: 0;
-  padding: 14px;
+  padding: var(--space-7);
   display: grid;
-  gap: 12px;
+  gap: var(--space-6);
   animation: screen-in .22s ease-out;
 }
 
@@ -30,11 +27,11 @@
 }
 
 .pad .screen:not(.title-screen):not(.hq-screen) {
-  padding-bottom: 38px;
+  padding-bottom: var(--space-19);
 }
 
 .pad .screen.frame {
-  padding-bottom: 38px;
+  padding-bottom: var(--space-19);
 }
 
 .screen.frame {
@@ -43,11 +40,14 @@
   grid-template-columns: minmax(0, 1fr) 296px;
 }
 
+/*
+ * Zoomed rather than transformed, so text is laid out and drawn at its final size and stays sharp. Zoom applies
+ * to the element's own offsets too, so they are divided back.
+ */
 .stage-fit {
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  transform: translate(var(--ox, 0px), var(--oy, 0px)) scale(var(--scale, 1));
+  zoom: var(--scale, 1);
+  left: calc(var(--ox, 0px) / var(--scale, 1));
+  top: calc(var(--oy, 0px) / var(--scale, 1));
 }
 
 @keyframes screen-in {

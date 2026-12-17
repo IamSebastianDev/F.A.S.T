@@ -1,6 +1,6 @@
 .end-build {
   display: flex;
-  gap: 8px;
+  gap: var(--space-4);
 }
 
 .end-part {
@@ -9,6 +9,6 @@
   display: grid;
   place-items: center;
   background: var(--c);
-  border: 2px solid var(--ink);
-  border-top: 5px solid var(--r);
+  border: var(--bw-2) solid var(--ink);
+  border-top: var(--bw-5) solid var(--r);
 }

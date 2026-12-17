@@ -14,17 +14,17 @@
   display: grid;
   grid-template-columns: 24px 6px 46px 62px 1fr;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
   background: var(--inset);
-  border-left: 3px solid var(--line);
+  border-left: var(--bw-3) solid var(--line);
   transition: transform .5s cubic-bezier(.3, 1.4, .5, 1);
 }
 
 .t-row.you {
   background: var(--text);
   color: var(--ink);
-  z-index: 2;
+  z-index: var(--z-2);
   border-left-color: var(--amber);
 }
 
@@ -37,7 +37,7 @@
 }
 
 .t-pos {
-  font-size: 24px;
+  font: var(--type-m);
   text-align: center;
 }
 
@@ -48,14 +48,14 @@
 }
 
 .t-name {
-  font-size: 24px;
-  letter-spacing: 1px;
+  font: var(--type-m);
+  letter-spacing: var(--track-1);
 }
 
 .t-cmd em {
   font-style: normal;
   color: var(--dim);
-  font-size: 22px;
+  font: var(--type-s);
   display: block;
   text-align: center;
 }
@@ -63,9 +63,9 @@
 .t-card {
   display: block;
   text-align: center;
-  font-size: 16px;
-  letter-spacing: .5px;
-  padding: 1px 0 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-1);
+  padding: var(--space-1) 0 var(--space-1);
   background: var(--c);
   color: var(--ink);
 }
@@ -78,11 +78,11 @@
 }
 
 .t-gap {
-  font-size: 19px;
+  font: var(--type-s);
   text-align: right;
   color: var(--mute);
   display: flex;
-  gap: 6px;
+  gap: var(--space-3);
   align-items: baseline;
   justify-content: flex-end;
 }
@@ -92,24 +92,24 @@
 }
 
 .t-gap small {
-  font-size: 17px;
+  font: var(--type-s);
   color: var(--green);
 }
 
 .t-row.you .t-gap small {
-  color: #2d8a3d;
+  color: var(--green-dark);
 }
 
 .t-move {
   position: absolute;
   right: 100%;
-  margin-right: 4px;
-  font-size: 18px;
-  padding: 1px 5px 2px;
+  margin-right: var(--space-2);
+  font: var(--type-s);
+  padding: var(--space-1) var(--space-3) var(--space-1);
   color: var(--ink);
   white-space: nowrap;
   animation: feed-in .25s;
-  z-index: 3;
+  z-index: var(--z-3);
 }
 
 .t-move.up {
@@ -123,7 +123,7 @@
 .frame .tower {
   flex: none;
   width: 282px;
-  padding: 8px 10px;
+  padding: var(--space-4) var(--space-5);
 }
 
 .frame .t-row {
@@ -132,11 +132,11 @@
 
 .frame .t-pos,
 .frame .t-name {
-  font-size: 21px;
+  font: var(--type-s);
 }
 
 .frame .t-gap {
-  font-size: 17px;
+  font: var(--type-s);
 }
 
 .frame .t-color {
@@ -144,13 +144,13 @@
 }
 
 .frame .t-card {
-  font-size: 15px;
+  font: var(--type-xs);
 }
 
 .frame .race-side .tower {
   flex: 1;
   width: auto;
-  padding: 8px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
 }

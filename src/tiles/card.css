@@ -4,9 +4,9 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  border: 3px solid var(--c);
+  border: var(--bw-3) solid var(--c);
   color: var(--text);
-  background: linear-gradient(#262d40, #171b27);
+  background: linear-gradient(var(--card-top), var(--card-bottom));
   box-shadow: 0 0 0 2px var(--ink);
   overflow: visible;
 }
@@ -20,27 +20,27 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 5px 6px 0;
+  padding: var(--space-3) var(--space-3) 0;
   height: 34px;
   flex: none;
 }
 
 .card-corner b {
-  font-size: 34px;
+  font: var(--type-l);
   line-height: .8;
   color: var(--amber);
 }
 
 .card-corner b.alt {
-  font-size: 28px;
+  font: var(--type-l);
   color: var(--green);
 }
 
 .card-corner em {
   font-style: normal;
-  font-size: 18px;
+  font: var(--type-s);
   line-height: 1;
-  padding: 0 5px 2px;
+  padding: 0 var(--space-3) var(--space-1);
   background: var(--red);
   color: var(--ink);
 }
@@ -57,16 +57,16 @@
 }
 
 .card-art .sprite {
-  filter: drop-shadow(3px 3px 0 rgba(0,0,0,.45));
+  filter: drop-shadow(3px 3px 0 var(--shade-5));
 }
 
 .card-head {
   flex: none;
-  font-size: 19px;
+  font: var(--type-s);
   line-height: .9;
   text-align: center;
   text-transform: uppercase;
-  padding: 0 4px;
+  padding: 0 var(--space-2);
   min-height: 36px;
   display: grid;
   place-items: center;
@@ -76,8 +76,8 @@
   flex: none;
   display: flex;
   justify-content: center;
-  gap: 6px;
-  padding: 3px 0 9px;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-5);
 }
 
 .hand-slot.fit .tile.card {
@@ -97,12 +97,12 @@
 .hand-slot.pad-focus .tile.card {
   transform: translateY(-26px) rotate(0deg);
   filter: none;
-  box-shadow: 0 0 0 3px var(--text), 0 10px 0 rgba(0,0,0,.45);
+  box-shadow: 0 0 0 3px var(--text), 0 10px 0 var(--shade-5);
 }
 
 .hand-slot.fit:hover .tile.card,
 .hand-slot.fit.pad-focus .tile.card {
-  box-shadow: 0 0 0 3px var(--green), 0 0 22px var(--green), 0 10px 0 rgba(0,0,0,.45);
+  box-shadow: 0 0 0 3px var(--green), 0 0 22px var(--green), 0 10px 0 var(--shade-5);
 }
 
 .hand-slot.drag-ghost .tile.card {
@@ -128,24 +128,24 @@
 }
 
 .offer .tile.card .card-head {
-  font-size: 19px;
+  font: var(--type-s);
   min-height: 38px;
 }
 
 .offer .tile.card .card-fits i {
-  font-size: 17px;
+  font: var(--type-s);
 }
 
 .shop .offer .tile.card .card-head {
-  font-size: 17px;
+  font: var(--type-s);
 }
 
 .shop .offer .tile.card .card-fits i {
-  font-size: 15px;
+  font: var(--type-xs);
 }
 
 .shop .offer .tile.card .card-head {
-  font-size: 19px;
+  font: var(--type-s);
 }
 
 .hand-slot.fit .tile.card {
@@ -167,7 +167,7 @@
   content: '';
   position: absolute;
   inset: 3px;
-  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  border: var(--bw-1) solid color-mix(in srgb, var(--c) 35%, transparent);
   pointer-events: none;
 }
 
@@ -181,12 +181,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 6px;
-  background: rgba(0, 0, 0, .28);
+  margin: 0 var(--space-3);
+  background: var(--shade-3);
   box-shadow: var(--recessed);
 }
 
 /* Section badges sit on the bottom edge. */
 .card-fits {
-  padding-top: 4px;
+  padding-top: var(--space-2);
 }

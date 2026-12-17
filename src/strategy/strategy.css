@@ -1,14 +1,14 @@
 .strat-cover {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-6);
 }
 
 .strat-sec {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 26px;
+  gap: var(--space-3);
+  font: var(--type-m);
   color: var(--text);
 }
 
@@ -21,20 +21,21 @@
   max-height: 670px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
+  gap: var(--space-6);
+  padding: var(--space-9);
   animation: sheet-in .2s ease-out;
 }
 
 .strat-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 14px 8px;
+  gap: var(--space-7) var(--space-4);
   justify-items: center;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
-  padding: 6px 2px;
+  padding: var(--space-3) var(--space-1);
 }
 
 .strat-foot {
@@ -42,26 +43,26 @@
   align-items: center;
   justify-content: space-between;
   min-height: 32px;
-  font-size: 19px;
-  letter-spacing: 1px;
+  font: var(--type-s);
+  letter-spacing: var(--track-1);
   color: var(--mute);
-  border-top: 2px solid var(--line);
-  padding-top: 10px;
+  border-top: var(--bw-2) solid var(--line);
+  padding-top: var(--space-5);
 }
 
 .strat-open .strat-sec {
-  font-size: 32px;
+  font: var(--type-l);
 }
 
 .garage-side .strat-cover {
   display: grid;
   grid-template-columns: repeat(3, auto);
-  gap: 4px 10px;
+  gap: var(--space-2) var(--space-5);
 }
 
 .garage-side .strat-sec {
-  font-size: 22px;
+  font: var(--type-s);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
 }

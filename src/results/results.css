@@ -2,14 +2,14 @@
   width: 780px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: var(--space-7);
+  padding: var(--space-9);
   animation: sheet-in .3s ease-out;
 }
 
 .sheet-pos {
-  font-size: 44px;
-  padding: 2px 20px;
+  font: var(--type-xl);
+  padding: var(--space-1) var(--space-10);
   background: var(--panel-2);
   color: var(--mute);
   clip-path: var(--cut);
@@ -33,22 +33,22 @@
 .sheet-body {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: var(--space-7);
 }
 
 .sheet-cash {
   background: var(--inset);
-  padding: 10px 12px;
+  padding: var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--space-3);
 }
 
 .cash-row,
 .cash-total {
   display: flex;
   justify-content: space-between;
-  font-size: 23px;
+  font: var(--type-m);
   opacity: 0;
   transform: translateX(-14px);
 }
@@ -73,10 +73,10 @@
 }
 
 .cash-total {
-  border-top: 2px dashed var(--line-2);
+  border-top: var(--bw-2) dashed var(--line-2);
   margin-top: auto;
-  padding-top: 8px;
-  font-size: 38px;
+  padding-top: var(--space-4);
+  font: var(--type-l);
 }
 
 .cash-total b {
@@ -85,16 +85,16 @@
 
 .note-bad {
   color: var(--red);
-  font-size: 20px;
+  font: var(--type-s);
 }
 
 .note-unlock {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
   background: var(--inset);
-  border: 2px solid var(--amber);
+  border: var(--bw-2) solid var(--amber);
   box-shadow: var(--recessed);
 }
 
@@ -102,26 +102,26 @@
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: baseline;
-  column-gap: 8px;
+  column-gap: var(--space-4);
 }
 
 .note-unlock em {
   font-style: normal;
-  font-size: 14px;
-  letter-spacing: 2px;
-  padding: 1px 6px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
+  padding: var(--space-1) var(--space-3);
   background: var(--amber);
   color: var(--ink);
 }
 
 .note-unlock b {
-  font-size: 20px;
+  font: var(--type-s);
   color: var(--amber);
 }
 
 .note-unlock small {
   grid-column: 1 / -1;
-  font-size: 15px;
+  font: var(--type-xs);
   color: var(--mute);
 }
 
@@ -158,14 +158,14 @@
 }
 
 .results .sheet-head {
-  margin-top: 8px;
+  margin-top: var(--space-4);
 }
 
 /* Your finishing position: hidden until the podium is up, then stamped on. */
 .result-stamp {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-6);
   opacity: 0;
 }
 
@@ -175,25 +175,25 @@
 }
 
 .result-stamp b {
-  font-size: 64px;
+  font: var(--type-xl);
   line-height: .9;
-  padding: 2px 18px 6px;
+  padding: var(--space-1) var(--space-9) var(--space-3);
   color: var(--ink);
   background: linear-gradient(180deg, color-mix(in srgb, var(--medal) 80%, white), var(--medal) 45%, color-mix(in srgb, var(--medal) 70%, black));
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(0, 0, 0, .3);
+  box-shadow: inset 0 3px 0 var(--glint-6), inset 0 -4px 0 var(--shade-3);
   clip-path: var(--cut);
   font-weight: normal;
 }
 
 .result-stamp span {
   display: block;
-  font-size: 30px;
-  letter-spacing: 3px;
+  font: var(--type-l);
+  letter-spacing: var(--track-3);
   color: var(--medal);
 }
 
 .result-stamp small {
-  font-size: 18px;
+  font: var(--type-s);
   color: var(--mute);
 }
 
@@ -207,12 +207,12 @@
 .result-field {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-5);
 }
 
 .result-field .so-row {
-  font-size: 20px;
-  padding: 3px 8px;
+  font: var(--type-s);
+  padding: var(--space-2) var(--space-4);
 }
 
 /* On the podium, the panel takes a gold frame once the stamp lands. */
@@ -244,19 +244,18 @@
 .result-title {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .result-title small {
-  font-family: var(--f2);
-  font-size: 17px;
+  font: var(--type-s);
   color: var(--mute);
-  letter-spacing: 1px;
+  letter-spacing: var(--track-1);
 }
 
 .results .plate-title {
-  font-size: 17px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   text-transform: uppercase;
   align-self: flex-start;
   margin-left: 0;
@@ -267,31 +266,31 @@
 }
 
 .results .sheet-cash {
-  padding: 0 12px 12px;
-  gap: 6px;
+  padding: 0 var(--space-6) var(--space-6);
+  gap: var(--space-3);
 }
 
 .results .sheet-cash .plate-title {
-  margin: 0 0 6px -12px;
+  margin: 0 0 var(--space-3) calc(-1 * var(--space-6));
 }
 
 /* Payslip lines run to their amount along a dotted leader. */
 .results .cash-row {
-  font-size: 20px;
-  gap: 8px;
+  font: var(--type-s);
+  gap: var(--space-4);
 }
 
 .results .cash-row span {
   flex: 1;
   display: flex;
-  gap: 8px;
+  gap: var(--space-4);
   align-items: baseline;
 }
 
 .results .cash-row span::after {
   content: '';
   flex: 1;
-  border-bottom: 2px dotted var(--line-2);
+  border-bottom: var(--bw-2) dotted var(--line-2);
 }
 
 /* The bank: a recessed counter with the session's change under it. */
@@ -301,25 +300,25 @@
   align-items: baseline;
   border-top: 0;
   margin-top: auto;
-  padding: 8px 12px 10px;
+  padding: var(--space-4) var(--space-6) var(--space-5);
   background: var(--panel-2);
   box-shadow: var(--recessed);
 }
 
 .results .cash-total span {
-  font-size: 22px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   color: var(--mute);
 }
 
 .results .cash-total b {
-  font-size: 46px;
+  font: var(--type-xl);
   line-height: .9;
 }
 
 .results .cash-total small {
   grid-column: 1 / -1;
   text-align: right;
-  font-size: 16px;
+  font: var(--type-s);
   color: var(--mute);
 }

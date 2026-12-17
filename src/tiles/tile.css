@@ -4,7 +4,7 @@
   height: 118px;
   flex: none;
   background: var(--panel-2);
-  border: 2px solid var(--line-2);
+  border: var(--bw-2) solid var(--line-2);
   cursor: grab;
   transition: transform .1s, border-color .1s;
 }
@@ -12,14 +12,14 @@
 .tile:hover {
   transform: translateY(-3px);
   border-color: var(--text);
-  z-index: 5;
+  z-index: var(--z-5);
 }
 
 .tile.sel {
   border-color: var(--amber);
   box-shadow: 0 0 0 2px var(--amber);
   transform: translateY(-5px);
-  z-index: 4;
+  z-index: var(--z-4);
 }
 
 .tile.dim {
@@ -32,28 +32,27 @@
   display: grid;
   place-items: center;
   background: var(--c);
-  border-bottom: 2px solid var(--ink);
-  background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 6px);
+  border-bottom: var(--bw-2) solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, var(--shade-1) 0 2px, transparent 2px 6px);
 }
 
 .tile-name {
-  font-family: var(--f2);
-  font-size: 16px;
+  font: var(--type-s);
   line-height: .92;
   overflow: hidden;
   max-height: 31px;
   text-transform: uppercase;
   text-align: center;
-  padding: 4px 3px 0;
+  padding: var(--space-2) var(--space-2) 0;
   color: var(--text);
 }
 
 .tile.part {
-  border-top-width: 5px;
+  border-top-width: var(--bw-5);
 }
 
 .tile.r-common {
-  border-top-color: #8f98ab;
+  border-top-color: var(--bevel);
 }
 
 .tile.r-uncommon {
@@ -66,7 +65,7 @@
 
 .tile.r-legendary {
   border-color: var(--amber);
-  box-shadow: 0 0 14px rgba(255,176,0,.55);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--amber) 55%, transparent);
 }
 
 .tile.r-legendary .tile-name {
@@ -77,22 +76,22 @@
   position: absolute;
   left: 2px;
   top: 2px;
-  font-size: 18px;
+  font: var(--type-s);
   background: var(--ink);
   color: var(--amber);
-  padding: 0 5px 1px;
-  z-index: 1;
+  padding: 0 var(--space-3) var(--space-1);
+  z-index: var(--z-1);
 }
 
 .mark {
   position: absolute;
   right: 2px;
   top: 2px;
-  font-size: 17px;
-  padding: 0 4px 1px;
+  font: var(--type-s);
+  padding: 0 var(--space-2) var(--space-1);
   background: var(--ink);
-  z-index: 1;
-  letter-spacing: 1px;
+  z-index: var(--z-1);
+  letter-spacing: var(--track-1);
 }
 
 .mark-q {
@@ -112,11 +111,11 @@
   left: -2px;
   right: -2px;
   top: 42px;
-  font-size: 15px;
-  letter-spacing: 1px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-1);
   text-align: center;
-  padding: 0 0 1px;
-  z-index: 1;
+  padding: 0 0 var(--space-1);
+  z-index: var(--z-1);
 }
 
 .order-on {
@@ -135,12 +134,12 @@
   width: 92px;
   height: 118px;
   flex: none;
-  border: 2px dashed var(--line);
+  border: var(--bw-2) dashed var(--line);
   display: grid;
   place-items: center;
   color: var(--dim);
-  font-size: 17px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
 }
 
 .offer .tile,
@@ -155,15 +154,15 @@
 }
 
 .offer .tile-name {
-  font-size: 19px;
-  padding-top: 6px;
+  font: var(--type-s);
+  padding-top: var(--space-3);
   max-height: 44px;
 }
 
 .plain-font .tile-name {
-  font-size: 11px;
-  font-weight: 600;
+  font: var(--type-xs);
   line-height: 1.05;
+  font-weight: 600;
 }
 
 .build .bay-empty {
@@ -182,26 +181,26 @@
 }
 
 .build-crew .tile.crew .tile-name {
-  font-size: 17px;
+  font: var(--type-s);
   max-height: 50px;
-  padding-top: 5px;
+  padding-top: var(--space-3);
 }
 
 .baytile-top .order {
   top: auto;
   bottom: -2px;
-  font-size: 13px;
+  font: var(--type-xs);
 }
 
 .tile.baytile .tile-name {
-  font-size: 16px;
-  padding: 3px 3px 0;
+  font: var(--type-s);
+  padding: var(--space-2) var(--space-2) 0;
   max-height: 32px;
   flex: none;
 }
 
 .build-bays.many .tile.baytile .tile-name {
-  font-size: 14px;
+  font: var(--type-xs);
 }
 
 .shop .offer .tile,
@@ -221,9 +220,9 @@
 }
 
 .shop .offer .tile-name {
-  font-size: 20px;
+  font: var(--type-s);
   max-height: 44px;
-  padding-top: 8px;
+  padding-top: var(--space-4);
 }
 
 .session-screen .build .bay-empty,
@@ -258,8 +257,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  border-top-width: 2px;
-  border-left-width: 5px;
+  border-top-width: var(--bw-2);
+  border-left-width: var(--bw-5);
   cursor: default;
 }
 
@@ -268,7 +267,7 @@
   height: 100%;
   flex: none;
   border-bottom: 0;
-  border-right: 2px solid var(--ink);
+  border-right: var(--bw-2) solid var(--ink);
 }
 
 .session-screen .build-crew .tile-icon .sprite {
@@ -282,9 +281,9 @@
   min-width: 0;
   max-height: none;
   text-align: left;
-  font-size: 16px;
+  font: var(--type-s);
   line-height: 1;
-  padding: 0 6px;
+  padding: 0 var(--space-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -295,7 +294,7 @@
 }
 
 .session-screen .build .bay-no {
-  font-size: 13px;
+  font: var(--type-xs);
 }
 
 .session-screen .build .tile {
@@ -322,18 +321,18 @@
 }
 
 .tile-icon {
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .25);
+  box-shadow: inset 0 2px 0 var(--glint-4), inset 0 -3px 0 var(--shade-2);
 }
 
 /* The name sits on a darker strip under the art. */
 .tile-name {
-  background: linear-gradient(180deg, rgba(0, 0, 0, .18), transparent 70%);
+  background: linear-gradient(180deg, var(--shade-1), transparent 70%);
 }
 
 /* An empty slot is a hole, not a box. */
 .bay-empty {
   box-shadow: var(--recessed);
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .02) 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(135deg, var(--glint-1) 0 6px, transparent 6px 12px);
 }
 
 .bay-empty::after,
@@ -347,13 +346,13 @@
   top: -2px;
   left: 50%;
   translate: -50% 0;
-  z-index: 2;
-  padding: 1px 8px 2px;
-  font-size: 13px;
-  letter-spacing: 1px;
+  z-index: var(--z-2);
+  padding: var(--space-1) var(--space-4) var(--space-1);
+  font: var(--type-xs);
+  letter-spacing: var(--track-1);
   color: var(--ink);
   background: var(--m);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  box-shadow: 0 2px 0 var(--shade-3);
   white-space: nowrap;
   pointer-events: none;
 }

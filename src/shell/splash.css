@@ -5,10 +5,10 @@
 .splash {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-top);
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, #1d1f23 0%, #15171a 45%, #07080a 100%);
+  background: radial-gradient(ellipse at center, var(--studio-1) 0%, var(--studio-2) 45%, var(--studio-3) 100%);
   cursor: default;
   transition: opacity var(--fade) ease;
 }

@@ -6,11 +6,11 @@
 .arch-track {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  gap: var(--space-5);
+  padding: var(--space-6);
   height: 330px;
   background: var(--panel-2);
-  border: 2px solid var(--line-2);
+  border: var(--bw-2) solid var(--line-2);
   box-shadow: var(--raised);
 }
 
@@ -21,14 +21,14 @@
 }
 
 .at-head b {
-  font-size: 26px;
-  letter-spacing: 1px;
+  font: var(--type-m);
+  letter-spacing: var(--track-1);
 }
 
 .at-head span,
 .at-wx span {
-  font-size: 16px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   color: var(--mute);
 }
 
@@ -38,7 +38,7 @@
   display: grid;
   place-items: center;
   background: var(--inset);
-  border: 2px solid var(--line);
+  border: var(--bw-2) solid var(--line);
   box-shadow: var(--recessed);
   overflow: hidden;
   position: relative;
@@ -47,21 +47,21 @@
 .at-secs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .at-sec {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 16px;
+  gap: var(--space-3);
+  font: var(--type-s);
   color: var(--s);
 }
 
 .at-wx {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
 }
 
 .at-wx span {
@@ -72,19 +72,19 @@
 .arch-track.hidden {
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-3);
   box-shadow: none;
   background:
-    repeating-conic-gradient(rgba(255, 255, 255, .04) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
+    repeating-conic-gradient(var(--glint-2) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
     var(--inset);
 }
 
 .arch-track.hidden b {
-  font-size: 96px;
+  font: var(--type-2xl);
   color: var(--line-2);
 }
 
 .arch-track.hidden small {
-  font-size: 18px;
+  font: var(--type-s);
   color: var(--mute);
 }

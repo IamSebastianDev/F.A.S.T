@@ -1,5 +1,5 @@
 .hand-slot.pad-focus {
-  z-index: 40;
+  z-index: var(--z-hud);
   outline: none !important;
   animation: none;
 }
@@ -7,7 +7,7 @@
 .pad-focus {
   outline: 3px solid var(--text) !important;
   outline-offset: 3px;
-  z-index: 6;
+  z-index: var(--z-6);
   animation: pad-pulse 1s steps(2) infinite;
 }
 

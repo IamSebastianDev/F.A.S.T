@@ -12,7 +12,7 @@
 }
 
 .hand-slot:hover {
-  z-index: 40;
+  z-index: var(--z-hud);
 }
 
 .hand-slot.spent {
@@ -25,7 +25,7 @@
   bottom: 12px;
   pointer-events: none;
   transform-origin: 50% 160%;
-  box-shadow: 0 0 0 2px var(--ink), 0 6px 0 rgba(0,0,0,.4);
+  box-shadow: 0 0 0 2px var(--ink), 0 6px 0 var(--shade-4);
   transform: translateY(var(--sink, 0px)) rotate(var(--rot, 0deg));
   transition: transform .14s ease-out, box-shadow .14s, filter .15s;
 }

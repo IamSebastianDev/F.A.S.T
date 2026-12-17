@@ -1,9 +1,9 @@
 .panel {
   position: relative;
   background: linear-gradient(180deg, var(--panel-2), var(--panel) 120px);
-  border: 2px solid var(--line);
+  border: var(--bw-2) solid var(--line);
   box-shadow: var(--plate), var(--raised);
-  padding: 12px;
+  padding: var(--space-6);
   min-width: 0;
   min-height: 0;
 }
@@ -15,27 +15,26 @@
   top: -2px;
   width: 14px;
   height: 14px;
-  border-left: 3px solid var(--amber);
-  border-top: 3px solid var(--amber);
+  border-left: var(--bw-3) solid var(--amber);
+  border-top: var(--bw-3) solid var(--amber);
   pointer-events: none;
 }
 
 .label {
-  font-size: 19px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   text-transform: uppercase;
   color: var(--mute);
-  margin-bottom: 7px;
+  margin-bottom: var(--space-4);
   white-space: nowrap;
 }
 
 .label small {
   color: var(--dim);
-  letter-spacing: 1px;
+  letter-spacing: var(--track-1);
   text-transform: none;
-  font-family: var(--f2);
-  font-size: 16px;
-  margin-left: 6px;
+  font: var(--type-s);
+  margin-left: var(--space-3);
 }
 
 .label b {
@@ -55,30 +54,30 @@
 }
 
 .cond .label {
-  margin-bottom: 5px;
+  margin-bottom: var(--space-3);
 }
 
 .sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  border-bottom: 2px solid var(--line);
-  padding-bottom: 10px;
+  gap: var(--space-8);
+  border-bottom: var(--bw-2) solid var(--line);
+  padding-bottom: var(--space-5);
 }
 
 .sheet-title {
-  font-size: 40px;
-  letter-spacing: 3px;
+  font: var(--type-l);
+  letter-spacing: var(--track-3);
 }
 
 .hq-menu .label {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-3);
 }
 
 .menu .sheet-title {
   text-align: center;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-3);
 }
 
 .archive .sheet-title {
@@ -90,12 +89,12 @@
 }
 
 .plain-font .label small {
-  font-size: 13px;
+  font: var(--type-xs);
   line-height: 1.2;
 }
 
 .build .label {
-  margin-bottom: 5px;
+  margin-bottom: var(--space-3);
 }
 
 .perf .label {
@@ -103,16 +102,16 @@
 }
 
 .frame .tower .label {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-2);
 }
 
 .build .label {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-2);
 }
 
 .strat-open-text .label {
-  font-size: 22px;
-  margin-bottom: 12px;
+  font: var(--type-s);
+  margin-bottom: var(--space-6);
 }
 
 .ov-next .sheet-title {
@@ -125,24 +124,24 @@
   font-style: normal;
   color: var(--ink);
   background: var(--cyan);
-  padding: 0 12px 2px;
-  margin-right: 10px;
+  padding: 0 var(--space-6) var(--space-1);
+  margin-right: var(--space-5);
   clip-path: var(--cut);
 }
 
 .hud .cond .label {
   margin: 0;
-  font-size: 17px;
+  font: var(--type-s);
 }
 
 .garage-side .strat-open-text .label {
-  font-size: 19px;
-  margin-bottom: 8px;
+  font: var(--type-s);
+  margin-bottom: var(--space-4);
 }
 
 .market-head .label {
   margin-right: auto;
-  font-size: 24px;
+  font: var(--type-m);
 }
 
 /* A panel's first label is its title: on a plate that runs in from the edge, with a slanted end. */
@@ -150,8 +149,8 @@
 .panel > .market-head > .label,
 .plate-title {
   display: inline-block;
-  margin-left: -12px;
-  padding: 3px 18px 4px 12px;
+  margin-left: calc(-1 * var(--space-6));
+  padding: var(--space-2) var(--space-9) var(--space-2) var(--space-6);
   background: var(--inset);
   color: var(--text);
   clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);

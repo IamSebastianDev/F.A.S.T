@@ -4,7 +4,7 @@ import { $unsafeHtml, type Fragment } from '@grainular/nord'
 const spriteCache = new Map<string, string>()
 
 /** 12×12 pixel sprite as inline SVG. Sprites are static, trusted strings. */
-export const sprite = (name: string, size = 48, accent = '#f2f0e6'): Fragment => {
+export const sprite = (name: string, size = 48, accent = 'var(--text)'): Fragment => {
   const key = `${name}|${size}|${accent}`
   let svg = spriteCache.get(key)
   if (!svg) {

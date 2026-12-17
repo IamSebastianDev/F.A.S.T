@@ -1,6 +1,6 @@
 .wordmark {
-  font-size: 44px;
-  letter-spacing: 3px;
+  font: var(--type-xl);
+  letter-spacing: var(--track-3);
   color: var(--amber);
   transform: skewX(-10deg);
   text-shadow: 3px 3px 0 var(--ink);
@@ -9,23 +9,23 @@
 .bank {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-4);
   flex: none;
 }
 
 .bank small {
-  font-size: 17px;
-  letter-spacing: 2px;
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
   color: var(--mute);
 }
 
 .bank b {
-  font-size: 40px;
+  font: var(--type-l);
   color: var(--green);
 }
 
 .ov-head .wordmark {
-  margin-right: 8px;
+  margin-right: var(--space-4);
 }
 
 .ov-head .bank {
@@ -36,19 +36,19 @@
   grid-area: hud;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-7);
   min-width: 0;
 }
 
 .hud .wordmark {
-  font-size: 38px;
+  font: var(--type-l);
   line-height: 1;
 }
 
 .hud-kind {
-  font-size: 26px;
-  letter-spacing: 2px;
-  padding: 2px 14px 4px;
+  font: var(--type-m);
+  letter-spacing: var(--track-2);
+  padding: var(--space-1) var(--space-7) var(--space-2);
   background: var(--cyan);
   color: var(--ink);
   clip-path: var(--cut);
@@ -62,25 +62,25 @@
 }
 
 .hud-track b {
-  font-size: 24px;
+  font: var(--type-m);
   font-weight: normal;
 }
 
 .hud-track small {
-  font-size: 15px;
-  letter-spacing: 2px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
   color: var(--mute);
 }
 
 .hud-secs {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .hud-laps {
   display: flex;
-  gap: 6px;
-  padding: 0 0 8px;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-4);
 }
 
 .hud-mid {
@@ -88,11 +88,11 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  padding-left: 6px;
+  padding-left: var(--space-3);
 }
 
 .hud .bank b {
-  font-size: 34px;
+  font: var(--type-l);
   line-height: 1;
 }
 

@@ -7,10 +7,10 @@
 .arch-legend {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
   background: var(--panel-2);
-  border: 2px solid var(--c);
+  border: var(--bw-2) solid var(--c);
   box-shadow: var(--raised);
 }
 
@@ -25,23 +25,23 @@
 
 .arch-legend div {
   display: grid;
-  gap: 3px;
+  gap: var(--space-2);
 }
 
 .arch-legend div b {
-  font-size: 20px;
+  font: var(--type-s);
   color: var(--c);
 }
 
 .arch-legend em {
   font-style: normal;
-  font-size: 14px;
-  letter-spacing: 2px;
+  font: var(--type-xs);
+  letter-spacing: var(--track-2);
   color: var(--amber);
 }
 
 .arch-legend small {
-  font-size: 16px;
+  font: var(--type-s);
   color: var(--mute);
 }
 
@@ -50,7 +50,7 @@
   --c: var(--line);
   box-shadow: none;
   background:
-    repeating-conic-gradient(rgba(255, 255, 255, .04) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
+    repeating-conic-gradient(var(--glint-2) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
     var(--inset);
 }
 
@@ -59,7 +59,7 @@
 }
 
 .arch-legend.unmet i b {
-  font-size: 40px;
+  font: var(--type-l);
   color: var(--line-2);
 }
 
