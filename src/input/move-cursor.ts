@@ -19,13 +19,15 @@ export const moveCursor = (dir: Dir) => {
   const sc = scope()
   if (!sc) return
   const list = items(sc)
-  if (!cursor.focusEl) {
+  const from = cursor.focusEl
+  cursor.home = null
+  // Nothing focused (waiting for a home group, say): move from where the cursor last was, or start at the top.
+  const origin = from?.getBoundingClientRect() ?? cursor.lastRect
+  if (!origin) {
     focus(list[0] ?? null)
     return
   }
-  cursor.home = null
-  const from = cursor.focusEl
-  const [x, y] = center(from.getBoundingClientRect())
+  const [x, y] = center(origin)
 
   // Prefer what lies inside a 45° cone; otherwise take the closest thing on that side.
   let best: HTMLElement | null = null
@@ -34,7 +36,7 @@ export const moveCursor = (dir: Dir) => {
   let looseScore = Infinity
   for (const el of list) {
     // A button inside the focused card (DELETE on a save) is only reached by going up.
-    if (el === from || (dir !== 'up' && from.contains(el))) continue
+    if (el === from || (from && dir !== 'up' && from.contains(el))) continue
     const [cx, cy] = center(el.getBoundingClientRect())
     const { along, across } = AXIS[dir](cx - x, cy - y)
     if (along < 4) continue

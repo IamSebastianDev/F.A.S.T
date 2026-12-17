@@ -64,8 +64,18 @@ export const syncCursor = () => {
     return
   }
 
-  // The focused element is gone. Remember its home, then take the same item elsewhere, or whatever is closest.
-  if (cursor.inHome) cursor.home = cursor.inHome
+  // The focused element is gone. Out of a home group, the cursor waits with nothing focused until the group is
+  // back (or the player moves). Otherwise it takes the same item elsewhere, or whatever is closest.
+  if (cursor.inHome) {
+    cursor.home = cursor.inHome
+    if (live && !live.isConnected) {
+      cursor.focusEl?.classList.remove('pad-focus')
+      cursor.focusEl = null
+      focus(null)
+      return
+    }
+  }
+  if (cursor.home && !cursor.focusEl) return
   const list = items(sc)
   const same = cursor.follow && cursor.lastKey ? (list.find((el) => subjectKey(subjects.get(el) ?? null) === cursor.lastKey) ?? null) : null
   const close = cursor.lastRect ? nearest(list, cursor.lastRect) : null
