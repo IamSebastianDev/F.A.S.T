@@ -1,0 +1,31 @@
+/*
+ * The studio splash: the mark on anthracite, over everything, window-wide. Its colours are the
+ * studio's, the same as in its other games, not this game's theme.
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #1d1f23 0%, #15171a 45%, #07080a 100%);
+  cursor: default;
+  transition: opacity var(--fade) ease;
+}
+
+.splash img {
+  width: min(720px, 76vw);
+  user-select: none;
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity var(--fade) ease, transform calc(var(--fade) * 3) ease-out;
+}
+
+.splash[data-phase='in'] img {
+  opacity: 1;
+  transform: none;
+}
+
+.splash[data-phase='out'] {
+  opacity: 0;
+}

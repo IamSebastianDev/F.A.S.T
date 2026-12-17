@@ -1,0 +1,70 @@
+import { grain } from '@grainular/grains'
+import { $if, html, mounted } from '@grainular/nord'
+import { settings } from '../settings'
+import { splashShowing } from '../state/splash'
+import './splash.css'
+
+/** The studio's mark, served from public/. */
+const LOGO = `${import.meta.env.BASE_URL}graphics/${encodeURIComponent('Bytewinter Robot Winter Logo.png')}`
+/** How long the mark fades in, stays, and fades out. Reduced motion skips the fades. */
+const FADE_MS = 700
+const HOLD_MS = 1800
+/** If the picture is slow to load, the splash shows anyway after this long. */
+const LOAD_LIMIT_MS = 1500
+
+
+/**
+ * The studio's splash before the title screen: the Bytewinter mark on anthracite, faded in and out.
+ * A click or a key skips it.
+ */
+export const Splash = () => {
+  const phase = grain<'wait' | 'in' | 'out'>('wait')
+
+  const play = mounted<HTMLElement>((el) => {
+    const calm = settings().reduceMotion
+    const fade = calm ? 0 : FADE_MS
+    const timers: number[] = []
+    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
+    let leaving = false
+
+    const leave = () => {
+      if (leaving) return
+      leaving = true
+      timers.forEach(clearTimeout)
+      phase.set('out')
+      later(fade, () => splashShowing.set(false))
+    }
+    const start = () => {
+      if (leaving || phase() !== 'wait') return
+      phase.set('in')
+      later(fade + HOLD_MS, leave)
+    }
+
+    const img = el.querySelector('img')!
+    if (img.complete) start()
+    else {
+      img.addEventListener('load', start, { once: true })
+      later(LOAD_LIMIT_MS, start)
+    }
+    // Capture, so the skip never reaches the title screen underneath.
+    const skip = (e: Event) => {
+      e.preventDefault()
+      e.stopPropagation()
+      leave()
+    }
+    window.addEventListener('keydown', skip, true)
+    el.addEventListener('pointerdown', skip)
+    return () => {
+      timers.forEach(clearTimeout)
+      window.removeEventListener('keydown', skip, true)
+    }
+  })
+
+  return html`${$if(splashShowing).$then(
+    () => html`
+      <section class="splash" data-phase="${phase}" style="--fade:${settings().reduceMotion ? 0 : FADE_MS}ms" ${play}>
+        <img src="${LOGO}" alt="bytewinter" draggable="false" />
+      </section>
+    `,
+  )}`
+}
