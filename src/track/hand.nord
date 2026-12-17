@@ -4,7 +4,6 @@ import { cardFits } from '../game/defs/cards'
 import { sfx } from '../fx/sfx'
 import { strategyView } from '../state/overlays'
 import { HandCard } from '../tiles/hand-card.nord'
-import { Button } from '../ui/button.nord'
 import { CARD_W, HAND_W } from '../ui/constants'
 import { region } from '../ui/region'
 import { scorePop } from './firing.nord'
@@ -20,14 +19,14 @@ const MIN_OVERLAP = 10
 /** Cards overlap more when the hand is larger, so it always fits the band. */
 const overlap = (n: number) => (n > 1 ? Math.max(MIN_OVERLAP, Math.ceil((n * CARD_W - HAND_W) / (n - 1))) : 0)
 
-export type HandProps = { race: Race; onFinish: () => void }
+export type HandProps = { race: Race }
 
-/** Your hand, fanned, with the strategy pile beside it. When the session is over it gives way to the RESULTS button. */
-export const Hand = ({ race, onFinish }: HandProps) => {
+/** Your hand, fanned, with the strategy pile beside it. It empties when the session is over. */
+export const Hand = ({ race }: HandProps) => {
   const { hand, phase, at, track, start, beat } = race
 
   const fan = region(combined([hand, phase, at]), ([cards, p, a]) => {
-    if (p === 'done') return html`<Button variant="go" size="xl" state="hand-done" onClick=${onFinish}>RESULTS</Button>`
+    if (p === 'done') return html``
 
     const mid = (cards.length - 1) / 2
     const section = track.sections[a.sec]

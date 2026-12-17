@@ -27,12 +27,6 @@
   grid-area: hand;
 }
 
-.hand-done {
-  align-self: center;
-  min-width: 320px;
-  animation: sheet-in .25s ease-out, go-pulse 1.8s .3s ease-in-out infinite;
-}
-
 @keyframes sheet-in {
   from {
     transform: translateY(40px);

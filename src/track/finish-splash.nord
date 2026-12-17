@@ -1,0 +1,45 @@
+import { html, mounted, on } from '@grainular/nord'
+import { PLAYER_ID } from '../game/constants'
+import { orderOf } from '../game/session/session'
+import { sfx } from '../fx/sfx'
+import { MEDAL, onPodium } from '../results/medal'
+import { type Race } from './race'
+import './finish-splash.css'
+
+/** How long the flag stays before the results come up on their own. */
+const FINISH_MS = 2600
+
+export type FinishSplashProps = { race: Race; onDone: () => void }
+
+/**
+ * The chequered flag: a banner across the track with FINISH and where you came, then the results open by
+ * themselves. A click, Space or A opens them straight away.
+ */
+export const FinishSplash = ({ race, onDone }: FinishSplashProps) => {
+  const order = orderOf(race.session())
+  const pos = order.indexOf(PLAYER_ID)
+  const out = race.kind === 'RACE' && pos === order.length - 1
+  const colour = out ? 'var(--red)' : (MEDAL[pos] ?? 'var(--text)')
+
+  const life = mounted(() => {
+    sfx.total(onPodium(pos))
+    const timer = window.setTimeout(onDone, FINISH_MS)
+    return () => clearTimeout(timer)
+  })
+
+  return html`
+    <div class="finish-splash" style="--place:${colour}" ${life} ${on('pointerdown', onDone)}>
+      <div class="ff-band">
+        <div class="ff-chequer"></div>
+        <div class="ff-body">
+          <div class="ff-word">FINISH</div>
+          <div class="ff-place">
+            <b>P${pos + 1}</b>
+            <span>${race.kind} · ${race.track.name}<small>${out ? 'LAST IS OUT' : `of ${order.length}`}</small></span>
+          </div>
+        </div>
+        <div class="ff-chequer"></div>
+      </div>
+    </div>
+  `
+}

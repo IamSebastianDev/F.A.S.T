@@ -1,6 +1,6 @@
 // One session on track: its state, and the sequence that plays out when a card is played.
 import { grain } from '@grainular/grains'
-import { did, interrupt, say } from '../coach/coach'
+import { did, say } from '../coach/coach'
 import { handSize } from '../game/car/crew-perks'
 import { PLAYER_ID } from '../game/constants'
 import { DRIVER } from '../game/defs/drivers'
@@ -239,8 +239,7 @@ export const createRace = (start: Run) => {
   const advance = () => {
     const s = session()
     if (isOver(s)) {
-      phase.set('done')
-      return interrupt('finished')
+      return phase.set('done')
     }
     if (s.sec === 0) {
       say('new-lap')

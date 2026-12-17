@@ -1,6 +1,6 @@
 import { combined, derived } from '@grainular/grains'
 import { html, mounted, on } from '@grainular/nord'
-import { did, say } from '../coach/coach'
+import { say } from '../coach/coach'
 import { cardFits } from '../game/defs/cards'
 import { knownIn } from '../game/season/known-in'
 import { type Run, type SessionResult } from '../game/season/run'
@@ -15,8 +15,10 @@ import { run as liveRun } from '../state/run'
 import { Tooltip } from '../tiles/tooltip.nord'
 import { Button } from '../ui/button.nord'
 import { pick } from '../ui/pick'
+import { region } from '../ui/region'
 import { CircuitStage } from './circuit-stage.nord'
 import { ConditionBar } from './condition-bar.nord'
+import { FinishSplash } from './finish-splash.nord'
 import { fireClass, scorePop } from './firing.nord'
 import { Hand } from './hand.nord'
 import { ScorePanel } from './score-panel.nord'
@@ -43,7 +45,6 @@ export const Session = ({ run, onFinish }: SessionProps) => {
 
   const finish = () => {
     if (phase() !== 'done' || liveRun()?.stage !== 'session') return
-    did('finished')
     onFinish(race.summary())
   }
 
@@ -68,6 +69,10 @@ export const Session = ({ run, onFinish }: SessionProps) => {
   })
 
   const pad: PadHandler = (btn) => {
+    if (btn === 'a' && phase() === 'done') {
+      finish()
+      return true
+    }
     if (btn !== 'y') return false
     sfx.select()
     cycleSpeed()
@@ -102,8 +107,9 @@ export const Session = ({ run, onFinish }: SessionProps) => {
         <ScorePanel race=${race} />
         <Tower race=${race} />
       </aside>
-      <Hand race=${race} onFinish=${finish} />
+      <Hand race=${race} />
       <Tooltip known=${known} />
+      ${region(pick(combined([phase, liveRun]), ([p, r]) => p === 'done' && r?.stage === 'session'), (flag) => (flag ? html`<FinishSplash race=${race} onDone=${finish} />` : html``))}
     </div>
   `
 }

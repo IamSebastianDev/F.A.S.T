@@ -146,14 +146,6 @@
       "anchor": ".race-stage",
       "place": "end center"
     },
-    "finished": {
-      "text": "Session over. Open the results to see where you finished.",
-      "ring": [
-        ".hand-done"
-      ],
-      "anchor": ".race-stage",
-      "place": "end center"
-    },
     "payday": {
       "text": "That's prize money from the last session. Every $5 you keep earns $1, up to $5.",
       "ring": [
