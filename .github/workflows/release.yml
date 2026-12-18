@@ -128,7 +128,7 @@ jobs:
           case "${{ matrix.platform }}" in
             macos)
               npx tauri build --target universal-apple-darwin --bundles app
-              APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/F.A.S.T.app"
+              APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/F.A.S.T..app"
               mkdir -p out
               # A plain image to drag to Applications: Tauri's own step scripts Finder, which is not there on a runner.
               STAGE=$(mktemp -d)

@@ -30,7 +30,7 @@ Browser saves belong to one browser on one computer and go when its site data is
 The downloads are not signed, so your system asks before the first start:
 
 - **Windows:** "Windows protected your PC" → **More info** → **Run anyway**.
-- **macOS 14 or newer, with Safari 26:** open F.A.S.T. once and dismiss the warning. Then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine "/Applications/F.A.S.T.app"` in Terminal.
+- **macOS 14 or newer, with Safari 26:** open F.A.S.T. once and dismiss the warning. Then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine "/Applications/F.A.S.T..app"` in Terminal.
 - **Linux:** allow the AppImage to run (`chmod +x FAST_*.AppImage`), then start it.
 
 ### Credits

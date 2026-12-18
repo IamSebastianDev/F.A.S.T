@@ -11,10 +11,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
-# A smaller, faster release binary.
+# A smaller, faster release binary. No `panic = "abort"`: macOS raises an exception when it cancels a file request, which
+# Tauri catches, and catching needs unwinding. With abort the app sometimes crashed at the start.
 [profile.release]
 codegen-units = 1
 lto = true
 opt-level = "s"
-panic = "abort"
 strip = true
