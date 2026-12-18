@@ -14,7 +14,7 @@ How the game plays, how the code is laid out, and the conventions it follows. Fo
 - **Discovery.** A part's traits are hidden until they fire on track; discovered traits stay with the career. Each part bought may carry a hidden defect that applies only to that copy.
 - **Condition.** Wear each section depends on Reliability. Below 50% the car is Damaged, at 0% Broken; both cost Boost.
 - **Shop.** Part rarity is weighted per weekend (`shop.rarity` in `rules.json`), with at most one legendary in a shop (`shop.maxLegendary`). Parts, crew and cards can be sold back.
-- **Careers.** Three slots. A career keeps what you have learned about parts, its unlocks and record, its last car, and one season in progress. The garage autosaves; a session in progress is not saved, so quitting mid-session goes back to the garage before it. Settings and achievements are shared by all careers.
+- **Careers.** Three slots. A career keeps what you have learned about parts, its unlocks and record, its last car, and one season in progress. The garage autosaves; a session in progress is not saved, so quitting mid-session goes back to the garage before it. Settings and achievements are shared by all careers. A new career either discovers everything as it goes, or starts with all parts and traits unlocked; in the second, achievements for finding things are off.
 - **Statistics.** Team HQ shows what a career has done: totals, the best section, and how often each card, part and crew member was used; the end of a season recaps that season. A season counts in its run (`run.stats`), purchases as they happen and a session when it settles, so a session that is quit counts nothing. When the season ends, is abandoned or is replaced, its counts join the career's (`profile.stats`). The rules are in `src/game/stats/`.
 
 ## Controls
@@ -53,7 +53,7 @@ Code is grouped by domain, one exported concern per file, kebab-case. Components
 - `src/main.ts` loads saved data, then `src/start.ts` starts the game; shared styles load before any component's own.
 - `src-tauri/` — the desktop shell.
 - `scripts/check-content.ts` — `npm run check:content` (part of `npm run check`): checks every kind, key and reference in `src/content/` against the types and the other files, and every track's drawn shape.
-- `scripts/sim.ts` — balance probe: `npm run sim` plays 400 seeded seasons with a greedy bot.
+- `scripts/sim.ts` — balance probe: `npm run sim` plays 200 seasons each with a simple bot and one that shops well, with and without some habits, on new seeds every time. `npm run sim -- 200 --seed CODE` repeats a batch, to compare before and after a change.
 
 A season loops overview → garage → session → overview. The garage and the track share one frame: a bar across the top with the session, weather and bank, and the car's bays under it. In the garage the centre is the shop, with the performance radar and the race strategy beside it; on track it is the circuit, the scoring gauges and the running order, with your hand below.
 

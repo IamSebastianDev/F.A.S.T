@@ -35,6 +35,8 @@ const noteRun = (r: Run | null) => {
   if (!r) return
   reportFacts({ on: 'weekend', weekend: r.weekend })
   reportFacts({ on: 'car', parts: r.parts.length, deck: r.deck.length })
+  // A career that started with everything unlocked has found nothing itself.
+  if (K.profile().open) return void (r.stage === 'results' && noteSeason(r))
   reportFacts({ on: 'traits', known: K.profile().traits.length, total: TRAIT_TOTAL })
   reportFacts({ on: 'seen', seen: PARTS.filter((p) => K.hasSeen(p.id)).length, total: PARTS.length })
   if (r.stage === 'results') noteSeason(r)

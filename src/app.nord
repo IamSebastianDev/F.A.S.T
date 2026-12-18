@@ -20,6 +20,7 @@ import { archiveOpen } from './state/archive-open'
 import { seasonSetupOpen } from './state/season-setup-open'
 import { menuOpen } from './state/menu-open'
 import { settingsOpen } from './state/settings-open'
+import { careerSetup } from './state/career-setup'
 import { statsOpen } from './state/stats-open'
 import { strategyView } from './state/strategy-view'
 import { run } from './state/run'
@@ -37,6 +38,7 @@ import { Archive } from './title/archive.nord'
 import { SeasonSetup } from './title/season-setup.nord'
 import { EndScreen } from './title/end-screen.nord'
 import { Hq } from './title/hq.nord'
+import { CareerSetup } from './title/career-setup.nord'
 import { StatsPanel } from './title/stats.nord'
 import { Title } from './title/title.nord'
 import { Session } from './track/session.nord'
@@ -80,6 +82,7 @@ export const App = () => {
         ${$if(menuOpen).$then(() => html`<Menu />`)}
         ${$if(archiveOpen).$then(() => html`<Archive />`)}
         ${$if(statsOpen).$then(() => html`<StatsPanel />`)}
+        ${$if(pick(careerSetup, (i) => i != null)).$then(() => html`<CareerSetup />`)}
         ${$if(seasonSetupOpen).$then(() => html`<SeasonSetup />`)}
         ${$if(pick(strategyView, (v) => !!v)).$then(() => html`<Strategy />`)}
         ${$if(settingsOpen).$then(() => html`<SettingsPanel />`)}

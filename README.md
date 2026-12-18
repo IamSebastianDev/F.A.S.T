@@ -38,7 +38,7 @@ The first runs a dev window, the second makes release builds in `src-tauri/targe
 npm run check
 ```
 
-Type-checks the game, scripts and build config, lints, and checks all content. `npm run sim` plays 400 seeded seasons with a bot, as a balance probe.
+Type-checks the game, scripts and build config, lints, and checks all content. `npm run sim` plays whole seasons with bots, as a balance probe.
 
 How the game plays and how the code fits together is in [DESIGN.md](DESIGN.md).
 

@@ -2,8 +2,10 @@ import { acknowledge } from '../coach/acknowledge'
 import { coachLine } from '../coach/coach-line'
 import { sfx } from '../fx/sfx'
 import { archiveOpen } from '../state/archive-open'
+import { careerSetup } from '../state/career-setup'
 import { openDropdown } from '../state/open-dropdown'
 import { menuOpen } from '../state/menu-open'
+import { seasonSetupOpen } from '../state/season-setup-open'
 import { settingsOpen } from '../state/settings-open'
 import { statsOpen } from '../state/stats-open'
 import { strategyView } from '../state/strategy-view'
@@ -19,6 +21,8 @@ export const back = (): boolean => {
     [strategyView, () => strategyView.set(null)],
     [archiveOpen, () => archiveOpen.set(false)],
     [statsOpen, () => statsOpen.set(false)],
+    [() => careerSetup() != null, () => careerSetup.set(null)],
+    [seasonSetupOpen, () => seasonSetupOpen.set(false)],
     [menuOpen, () => menuOpen.set(false)],
     [selected, () => selected.set(null)],
   ]

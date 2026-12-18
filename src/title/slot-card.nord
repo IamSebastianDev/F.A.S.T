@@ -1,6 +1,7 @@
 import { html, on } from '@grainular/nord'
 import { type Save } from '../game/career/save'
 import { sfx } from '../fx/sfx'
+import { careerSetup } from '../state/career-setup'
 import { deleteSlot } from '../state/delete-slot'
 import { openSlot } from '../state/open-slot'
 import { ConfirmButton } from '../ui/confirm-button.nord'
@@ -10,9 +11,13 @@ import './slot-card.css'
 
 type SlotCardProps = { save: Save | null; index: number }
 
-/** One of the three careers on the title screen. The whole card opens it. */
+/** One of the three careers on the title screen. The whole card opens it; an empty one asks which kind to start. */
 export const SlotCard = ({ save, index }: SlotCardProps) => {
   const open = () => {
+    if (!save) {
+      sfx.click()
+      return careerSetup.set(index)
+    }
     sfx.go()
     openSlot(index)
   }

@@ -1,0 +1,52 @@
+import { html, on } from '@grainular/nord'
+import { sfx } from '../fx/sfx'
+import { blankProfile } from '../game/career/blank-profile'
+import { unlockedProfile } from '../game/career/unlocked-profile'
+import { type Profile } from '../game/career/profile'
+import { PARTS } from '../game/defs/parts'
+import { careerSetup } from '../state/career-setup'
+import { openSlot } from '../state/open-slot'
+import { Button } from '../ui/button.nord'
+import { Dialog } from '../ui/dialog.nord'
+import { sprite } from '../ui/sprite'
+import './career-setup.css'
+
+const LOCKED = PARTS.filter((p) => p.unlock).length
+
+const KINDS: { name: string; icon: string; text: string; profile: () => Profile }[] = [
+  { name: 'Discover', icon: 'lock', text: `Parts show what they do once they fire on track, and ${LOCKED} of them have to be unlocked first.`, profile: blankProfile },
+  { name: 'Everything unlocked', icon: 'unlocked', text: 'Every part can turn up in the shop and every trait is known. Achievements for finding things are off.', profile: unlockedProfile },
+]
+
+/** An empty slot was picked: which kind of career starts in it. */
+export const CareerSetup = () => {
+  const close = () => careerSetup.set(null)
+  const start = (profile: () => Profile) => () => {
+    const slot = careerSetup()
+    if (slot == null) return
+    sfx.go()
+    close()
+    openSlot(slot, profile())
+  }
+  return html`
+    <Dialog onClose=${close}>
+      <div class="panel career-setup">
+        <div class="sheet-head">
+          <span class="sheet-title">NEW CAREER</span>
+          <Button size="sm" onClick=${close}>CANCEL</Button>
+        </div>
+        <div class="career-kinds">
+          ${KINDS.map(
+            (kind) => html`
+              <button class="career-kind" data-nav-start ${on('click', start(kind.profile))}>
+                ${sprite(kind.icon, 48)}
+                <b>${kind.name}</b>
+                <small>${kind.text}</small>
+              </button>
+            `,
+          )}
+        </div>
+      </div>
+    </Dialog>
+  `
+}
