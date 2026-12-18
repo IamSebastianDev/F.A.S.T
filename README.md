@@ -32,6 +32,14 @@ npm run desktop:build
 
 The first runs a dev window, the second makes release builds in `src-tauri/target/release/bundle`.
 
+## Release
+
+```bash
+npm run release
+```
+
+Tags the version in `package.json` and pushes it; GitHub Actions then builds the browser version, macOS, Windows and Linux, and publishes them as a GitHub Release. Add a version (`npm run release -- 1.0.0`) to set the next one first. `npm run web:build` makes only the browser zip, in `releases/`. What goes on the itch.io page is in [docs/itch.md](docs/itch.md).
+
 ## Develop
 
 ```bash
@@ -42,4 +50,4 @@ Type-checks the game, scripts and build config, lints, and checks all content. `
 
 How the game plays and how the code fits together is in [DESIGN.md](DESIGN.md).
 
-Built with [Nørd](https://nordjs.dev). Version 1.0.0-rc.1.
+Built with [Nørd](https://nordjs.dev). The music was made with [Suno](https://suno.com), under a commercial licence. Generative AI helped make the code, the text and the audio.

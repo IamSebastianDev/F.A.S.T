@@ -13,6 +13,9 @@
     "tauri": "tauri",
     "desktop": "tauri dev",
     "desktop:build": "tauri build",
+    "web:build": "sh scripts/build-web.sh",
+    "release": "sh scripts/release.sh",
+    "version": "tsx scripts/sync-version.ts && git add src-tauri/Cargo.toml src-tauri/Cargo.lock",
     "sim": "tsx scripts/sim.ts",
     "check:content": "tsx scripts/check-content.ts"
   },

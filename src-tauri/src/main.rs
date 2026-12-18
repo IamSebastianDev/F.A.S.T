@@ -16,7 +16,10 @@ fn save_dir(app: &AppHandle) -> Result<PathBuf, String> {
 
 /** The file for a key. Keys are the game's own names; anything that could leave the folder is refused. */
 fn save_file(app: &AppHandle, key: &str) -> Result<PathBuf, String> {
-    let plain = !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_');
+    let plain = !key.is_empty()
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_');
     if !plain || key.starts_with('.') {
         return Err(format!("not a save key: {key}"));
     }
@@ -32,7 +35,10 @@ fn load_store(app: AppHandle) -> Result<HashMap<String, String>, String> {
         if path.extension().and_then(|e| e.to_str()) != Some("json") {
             continue;
         }
-        if let (Some(key), Ok(value)) = (path.file_stem().and_then(|s| s.to_str()), fs::read_to_string(&path)) {
+        if let (Some(key), Ok(value)) = (
+            path.file_stem().and_then(|s| s.to_str()),
+            fs::read_to_string(&path),
+        ) {
             entries.insert(key.to_string(), value);
         }
     }
@@ -60,7 +66,11 @@ fn remove_entry(app: AppHandle, key: String) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![load_store, save_entry, remove_entry])
+        .invoke_handler(tauri::generate_handler![
+            load_store,
+            save_entry,
+            remove_entry
+        ])
         .run(tauri::generate_context!())
         .expect("F.A.S.T. failed to start");
 }

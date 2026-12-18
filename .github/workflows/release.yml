@@ -1,0 +1,176 @@
+# Builds every platform when a version tag (v1.2.3) is pushed, and publishes a GitHub Release once all of them
+# succeeded. Start one with `npm run release` (scripts/release.sh). A version such as 1.0.0-rc.1 is a pre-release.
+#
+# Test builds: Actions → Release → Run workflow builds the chosen platforms from a branch and releases nothing; the
+# files are attached to the run.
+#
+# The builds are unsigned (ad-hoc signed on macOS); docs/itch.md has what players need to know.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Test build for
+        type: choice
+        options: [all, web, linux, macos, windows]
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+
+env:
+  TAG: ${{ github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+  CHOSEN: ${{ github.event_name == 'push' && 'all' || inputs.platform }}
+
+jobs:
+  # Which desktop platforms to build, and for a release a draft that every build attaches its files to.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      desktop: ${{ steps.pick.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must match package.json
+        if: github.event_name == 'push'
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          [ "$VERSION" = "$TAG" ] || { echo "::error::tag $TAG, but package.json has $VERSION"; exit 1; }
+      - id: pick
+        # Linux on the oldest Ubuntu available: the result runs on systems at least as new.
+        run: |
+          ALL='[{"os":"macos-latest","platform":"macos"},{"os":"windows-latest","platform":"windows"},{"os":"ubuntu-22.04","platform":"linux"}]'
+          echo "desktop=$(echo "$ALL" | jq -c --arg p "$CHOSEN" '[.[] | select($p == "all" or .platform == $p)]')" >> "$GITHUB_OUTPUT"
+      - name: Create the draft release
+        if: github.event_name == 'push'
+        run: |
+          case "$TAG" in *-*) KIND=--prerelease ;; *) KIND= ;; esac
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --draft --verify-tag --generate-notes --title "F.A.S.T. ${TAG#v}" $KIND
+
+  web:
+    needs: plan
+    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'web'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run web:build
+      - if: github.event_name == 'push'
+        run: gh release upload "$TAG" releases/*/FAST_*_web.zip --clobber
+      - if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-build-web
+          path: releases/*/FAST_*_web.zip
+          retention-days: 14
+
+  desktop:
+    needs: plan
+    if: needs.plan.outputs.desktop != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.desktop) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.platform }}
+      - name: Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
+          # The AppImage carries its own media plugins (bundleMediaFramework): without them the web engine loads the
+          # player's mismatched ones for the music and crashes, on SteamOS for one.
+          sudo apt-get install -y gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl
+          # Tooltips and dialogs are placed with CSS anchors, which the web engine has from 2.50.
+          VERSION=$(pkg-config --modversion webkit2gtk-4.1)
+          echo "WebKitGTK $VERSION"
+          dpkg --compare-versions "$VERSION" ge 2.50 || { echo "::error::WebKitGTK $VERSION is too old for the game"; exit 1; }
+      - run: npm ci
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Rust licences for the notices
+        run: |
+          cargo about generate -c src-tauri/about.toml -m src-tauri/Cargo.toml -o "$RUNNER_TEMP/rust-notices.txt" src-tauri/about.hbs
+          echo "FAST_RUST_NOTICES=$RUNNER_TEMP/rust-notices.txt" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          # A release is named by its tag, a test build by the version and commit.
+          if [ "${{ github.event_name }}" = push ]; then V="${TAG#v}"; else V="$(node -p "require('./package.json').version")-$(git rev-parse --short HEAD)"; fi
+          NAME="FAST_$V"
+          case "${{ matrix.platform }}" in
+            macos)
+              npx tauri build --target universal-apple-darwin --bundles app
+              APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/F.A.S.T.app"
+              mkdir -p out
+              # A plain image to drag to Applications: Tauri's own step scripts Finder, which is not there on a runner.
+              STAGE=$(mktemp -d)
+              cp -R "$APP" "$STAGE/"
+              ln -s /Applications "$STAGE/Applications"
+              hdiutil create -quiet -volname "F.A.S.T. $V" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "out/${NAME}_macos-universal.dmg"
+              ;;
+            windows)
+              npx tauri build --bundles nsis
+              mkdir -p out
+              cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/${NAME}_windows-x64-setup.exe"
+              cp src-tauri/target/release/fast.exe "out/${NAME}_windows-x64-portable.exe"
+              ;;
+            linux)
+              npx tauri build --bundles appimage,deb
+              mkdir -p out
+              cp src-tauri/target/release/bundle/appimage/*.AppImage "out/${NAME}_linux-x86_64.AppImage"
+              cp src-tauri/target/release/bundle/deb/*.deb "out/${NAME}_linux-amd64.deb"
+              # The notices next to the downloads too; the list of crates covers every desktop platform.
+              cp dist/THIRD-PARTY-NOTICES.txt out/
+              ;;
+          esac
+          ls -l out
+      - if: github.event_name == 'push'
+        run: gh release upload "$TAG" out/* --clobber
+      - if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-build-${{ matrix.platform }}
+          path: out/*
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [web, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checksums, then publish
+        run: |
+          mkdir files && cd files
+          gh release download "$TAG" --pattern 'FAST_*'
+          sha256sum -- * > SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --draft=false
