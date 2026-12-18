@@ -1,5 +1,5 @@
-// `npm version` runs this after changing package.json: it copies the version into the Rust crate, so both agree.
-// tauri.conf.json reads package.json by itself. npm then commits and tags.
+// `npm run version-packages` runs this after Changesets has changed package.json: it copies the version into the Rust
+// crate, so both agree. tauri.conf.json reads package.json by itself.
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }

@@ -105,6 +105,6 @@ Every colour, size and space comes from the custom properties in `src/theme.css`
 
 `src-tauri/` is a small [Tauri 2](https://tauri.app) shell: one window around the built game, plus the save-file commands. Windowed, it resizes freely; fullscreen has a resolution setting (16:9 sizes the screen can show, or native). The version comes from `package.json`; the build stamps it and the commit into the settings screen. On Linux, music is read whole and played from memory (`src/fx/track-url.ts`), because the web engine there streams it unreliably.
 
-Every build carries `THIRD-PARTY-NOTICES.txt` (`scripts/notices.ts`): credits, the licences of the packages and fonts, and in the desktop app those of the Rust crates. `.github/workflows/release.yml` builds and publishes releases. The game needs a recent browser engine: it places tooltips and dialogs with CSS anchors, so Safari 26 on macOS and WebKitGTK 2.50 on Linux are the oldest that work.
+Every build carries `THIRD-PARTY-NOTICES.txt` (`scripts/notices.ts`): credits, the licences of the packages and fonts, and in the desktop app those of the Rust crates. `.github/workflows/version.yml` turns changesets into the next version, `release.yml` builds and publishes it. The game needs a recent browser engine: it places tooltips and dialogs with CSS anchors, so Safari 26 on macOS and WebKitGTK 2.50 on Linux are the oldest that work.
 
 The app icon is drawn in `src-tauri/app-icon.png`; regenerate the set with `npx tauri icon src-tauri/app-icon.png -o src-tauri/icons`.

@@ -1,5 +1,5 @@
-# Builds every platform when a version tag (v1.2.3) is pushed, and publishes a GitHub Release once all of them
-# succeeded. Start one with `npm run release` (scripts/release.sh). A version such as 1.0.0-rc.1 is a pre-release.
+# Builds every platform. Run on a version tag (v1.2.3) it publishes a GitHub Release once all of them succeeded;
+# version.yml starts that. A version such as 1.0.0-rc.1 is a pre-release.
 #
 # Test builds: Actions → Release → Run workflow builds the chosen platforms from a branch and releases nothing; the
 # files are attached to the run.
@@ -8,8 +8,6 @@
 name: Release
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       platform:
@@ -27,7 +25,7 @@ concurrency:
 env:
   TAG: ${{ github.ref_name }}
   GH_TOKEN: ${{ github.token }}
-  CHOSEN: ${{ github.event_name == 'push' && 'all' || inputs.platform }}
+  CHOSEN: ${{ github.ref_type == 'tag' && 'all' || inputs.platform }}
 
 jobs:
   # Which desktop platforms to build, and for a release a draft that every build attaches its files to.
@@ -38,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: The tag must match package.json
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         run: |
           VERSION="v$(node -p "require('./package.json').version")"
           [ "$VERSION" = "$TAG" ] || { echo "::error::tag $TAG, but package.json has $VERSION"; exit 1; }
@@ -48,15 +46,18 @@ jobs:
           ALL='[{"os":"macos-latest","platform":"macos"},{"os":"windows-latest","platform":"windows"},{"os":"ubuntu-22.04","platform":"linux"}]'
           echo "desktop=$(echo "$ALL" | jq -c --arg p "$CHOSEN" '[.[] | select($p == "all" or .platform == $p)]')" >> "$GITHUB_OUTPUT"
       - name: Create the draft release
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         run: |
           case "$TAG" in *-*) KIND=--prerelease ;; *) KIND= ;; esac
+          # The notes are the version's section of the changelog.
+          awk -v v="${TAG#v}" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has nothing on ${TAG#v}"; exit 1; }
           gh release view "$TAG" >/dev/null 2>&1 ||
-            gh release create "$TAG" --draft --verify-tag --generate-notes --title "F.A.S.T. ${TAG#v}" $KIND
+            gh release create "$TAG" --draft --verify-tag --notes-file notes.md --title "F.A.S.T. ${TAG#v}" $KIND
 
   web:
     needs: plan
-    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'web'
+    if: github.ref_type == 'tag' || inputs.platform == 'all' || inputs.platform == 'web'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,9 +68,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run web:build
-      - if: github.event_name == 'push'
+      - if: github.ref_type == 'tag'
         run: gh release upload "$TAG" releases/*/FAST_*_web.zip --clobber
-      - if: github.event_name != 'push'
+      - if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: test-build-web
@@ -123,7 +124,7 @@ jobs:
       - name: Build
         run: |
           # A release is named by its tag, a test build by the version and commit.
-          if [ "${{ github.event_name }}" = push ]; then V="${TAG#v}"; else V="$(node -p "require('./package.json').version")-$(git rev-parse --short HEAD)"; fi
+          if [ "${{ github.ref_type }}" = tag ]; then V="${TAG#v}"; else V="$(node -p "require('./package.json').version")-$(git rev-parse --short HEAD)"; fi
           NAME="FAST_$V"
           case "${{ matrix.platform }}" in
             macos)
@@ -152,9 +153,9 @@ jobs:
               ;;
           esac
           ls -l out
-      - if: github.event_name == 'push'
+      - if: github.ref_type == 'tag'
         run: gh release upload "$TAG" out/* --clobber
-      - if: github.event_name != 'push'
+      - if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: test-build-${{ matrix.platform }}
@@ -162,7 +163,7 @@ jobs:
           retention-days: 14
 
   publish:
-    if: github.event_name == 'push'
+    if: github.ref_type == 'tag'
     needs: [web, desktop]
     runs-on: ubuntu-latest
     steps:

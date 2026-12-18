@@ -1,0 +1,48 @@
+# Keeps a pull request open that turns the waiting changesets into the next version and its changelog. Once that is
+# merged, the version is tagged and release.yml builds and publishes it.
+name: Version
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  # To start release.yml: a tag pushed with the workflow's own token starts nothing by itself.
+  actions: write
+
+concurrency:
+  group: version
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - id: changesets
+        uses: changesets/action@v2
+        with:
+          version-script: npm run version-packages
+          commit-message: 'chore: release F.A.S.T.'
+          pr-title: 'chore: release F.A.S.T.'
+          create-github-releases: false
+          push-git-tags: false
+      - name: Tag a new version and start its release
+        if: steps.changesets.outputs.has-changesets == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then echo "$TAG is released already"; exit 0; fi
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+          # Without its tag, a version that failed to start can be tried again by running this job again.
+          gh workflow run release.yml --ref "$TAG" || { git push origin --delete "refs/tags/$TAG"; exit 1; }

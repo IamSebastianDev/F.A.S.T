@@ -1,0 +1,8 @@
+{
+  "$schema": "../node_modules/@changesets/config/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "baseBranch": "main",
+  "access": "restricted",
+  "format": false,
+  "privatePackages": { "version": true, "tag": false }
+}

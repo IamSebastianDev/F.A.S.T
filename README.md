@@ -34,11 +34,17 @@ The first runs a dev window, the second makes release builds in `src-tauri/targe
 
 ## Release
 
+Releases run on [Changesets](https://github.com/changesets/changesets). With a change players should know about, add a note:
+
 ```bash
-npm run release
+npx changeset
 ```
 
-Tags the version in `package.json` and pushes it; GitHub Actions then builds the browser version, macOS, Windows and Linux, and publishes them as a GitHub Release. Add a version (`npm run release -- 1.0.0`) to set the next one first. `npm run web:build` makes only the browser zip, in `releases/`. What goes on the itch.io page is in [docs/itch.md](docs/itch.md).
+Pick patch, minor or major, write what changed, and commit the file it makes in `.changeset/`. Changes without a note are fine; they ship with the next version.
+
+On `main`, GitHub Actions gathers the notes in a pull request, "chore: release F.A.S.T.", which sets the version and writes `CHANGELOG.md`. Merging it releases: the version is tagged, the browser version, macOS, Windows and Linux are built, and a GitHub Release is published with the notes.
+
+For a test build of any branch, run the Release workflow by hand. `npm run web:build` makes only the browser zip, in `releases/`. What goes on the itch.io page is in [docs/itch.md](docs/itch.md).
 
 ## Develop
 
