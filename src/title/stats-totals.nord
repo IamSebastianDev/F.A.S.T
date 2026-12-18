@@ -1,0 +1,55 @@
+import { html } from '@grainular/nord'
+import { CARD } from '../game/defs/card'
+import { TRACK } from '../game/defs/track'
+import { fitRate } from '../game/stats/fit-rate'
+import { type Stats } from '../game/stats/stats'
+import { big } from '../ui/big'
+import './stats-totals.css'
+
+type StatsTotalsProps = { stats: Stats }
+
+const group = (title: string, lines: [label: string, value: string][]) => html`
+  <section class="stats-group" data-nav-item>
+    <span class="plate-title">${title}</span>
+    ${lines.map(([label, value]) => html`<div class="rec"><span>${label}</span><b>${value}</b></div>`)}
+  </section>
+`
+
+/** The totals: the best section on top, then racing, driving and the garage side by side. */
+export const StatsTotals = ({ stats: s }: StatsTotalsProps) => {
+  const best = s.bestSection
+  const where = best ? [CARD[best.card]?.name, TRACK[best.track]?.name].filter(Boolean).join(' · ') : 'Race a session to set one.'
+  return html`
+    <div class="stats-totals">
+      <div class="stats-best">
+        <span>Best section</span>
+        <b>${best ? big(best.pace) : '–'}</b>
+        <small>${where}</small>
+      </div>
+      <div class="stats-groups">
+        ${group('Racing', [
+          ['Sessions', big(s.sessions)],
+          ['Races', big(s.races)],
+          ['Wins', big(s.wins)],
+          ['Podiums', big(s.podiums)],
+          ['Breakdowns', big(s.breakdowns)],
+        ])}
+        ${group('Driving', [
+          ['Cards played', big(s.sections)],
+          ['Cards that fit', big(s.fits)],
+          ['Fit rate', fitRate(s.fits, s.sections)],
+          ['Flawless laps', big(s.flawlessLaps)],
+        ])}
+        ${group('Garage', [
+          ['Earned', `$${big(s.earned)}`],
+          ['Spent', `$${big(s.spent)}`],
+          ['Restocks', big(s.restocks)],
+          ['Parts bought', big(s.partsBought)],
+          ['Parts sold', big(s.partsSold)],
+          ['Cards bought', big(s.cardsBought)],
+          ['Crew hired', big(s.crewHired)],
+        ])}
+      </div>
+    </div>
+  `
+}

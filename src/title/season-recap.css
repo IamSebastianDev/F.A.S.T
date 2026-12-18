@@ -1,0 +1,29 @@
+.season-recap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 240px);
+  gap: var(--space-4);
+  text-align: left;
+}
+
+.season-recap div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  background: var(--panel);
+  box-shadow: var(--raised);
+}
+
+.season-recap span {
+  font: var(--type-s);
+  color: var(--mute);
+}
+
+.season-recap b {
+  font: var(--type-m);
+  font-weight: normal;
+  white-space: nowrap;
+  color: var(--text);
+  user-select: text;
+}

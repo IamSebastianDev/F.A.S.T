@@ -9,7 +9,7 @@
       "place": "start center"
     },
     "sections": {
-      "text": "A lap has four sections. Each one tests a single stat, like top speed or braking.",
+      "text": "A lap has four sections. Each one tests a single stat, written under its name. Buy parts that raise those.",
       "ring": [
         ".ov-secs"
       ],
@@ -97,9 +97,9 @@
       "place": "end center"
     },
     "count": {
-      "text": "Now your car drives the section. Each part kicks in and adds to Base or Boost.",
+      "text": "Now your car drives the section. Base is the stat it tests. That starts at 30, and parts that raise it add more.",
       "ring": [
-        ".race-side .score",
+        ".race-side .gauge.base",
         ".build"
       ],
       "then": "pace",
@@ -107,7 +107,7 @@
       "place": "end center"
     },
     "pace": {
-      "text": "Base times Boost is your pace here. The faster cars move up the order.",
+      "text": "Boost grows with your parts, your crew and a card that fits. Base times Boost is your pace. Faster cars move up.",
       "ring": [
         ".race-side .score"
       ],

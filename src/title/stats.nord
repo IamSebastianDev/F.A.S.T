@@ -1,0 +1,68 @@
+import { grain } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { CATEGORY_COLOR } from '../game/category-color'
+import { CARD } from '../game/defs/card'
+import { CREW } from '../game/defs/crew'
+import { PART } from '../game/defs/part'
+import { fitRate } from '../game/stats/fit-rate'
+import { ranked } from '../game/stats/ranked'
+import { careerStats } from '../state/career-stats'
+import { statsOpen } from '../state/stats-open'
+import { big } from '../ui/big'
+import { Button } from '../ui/button.nord'
+import { type Content } from '../ui/content'
+import { Dialog } from '../ui/dialog.nord'
+import { region } from '../ui/region'
+import { sprite } from '../ui/sprite'
+import { Tabs } from '../ui/tabs.nord'
+import { StatsTotals } from './stats-totals.nord'
+import { UsageList } from './usage-list.nord'
+import './stats.css'
+
+const ICON = 32
+const TABS = [
+  { id: 'totals', label: 'TOTALS' },
+  { id: 'cards', label: 'CARDS' },
+  { id: 'parts', label: 'PARTS' },
+  { id: 'crew', label: 'CREW' },
+]
+
+/** What the open career has done: totals, and how often each card, part and crew member was used. */
+export const StatsPanel = () => {
+  const close = () => statsOpen.set(false)
+  const tab = grain('totals')
+  const stats = careerStats()
+
+  const plays = Object.fromEntries(Object.entries(stats.cards).map(([id, use]) => [id, use.plays]))
+  const cards = ranked(plays, (id) => id in CARD).map(([id, count]) => {
+    const { fits, best } = stats.cards[id]
+    return { icon: sprite(CARD[id].icon, ICON, CARD[id].color), color: CARD[id].color, name: CARD[id].name, count, note: `${fitRate(fits, count)} fit · best ${big(best)}` }
+  })
+  const parts = ranked(stats.parts, (id) => id in PART).map(([id, count]) => {
+    const { category, name } = PART[id]
+    return { icon: sprite(category, ICON), color: CATEGORY_COLOR[category], name, count }
+  })
+  const crew = ranked(stats.crew, (id) => id in CREW).map(([id, count]) => ({
+    icon: sprite('crew', ICON, CREW[id].hue), color: CREW[id].hue, name: CREW[id].name, count,
+  }))
+
+  const PAGES: Record<string, () => Content> = {
+    totals: () => html`<StatsTotals stats=${stats} />`,
+    cards: () => html`<UsageList rows=${cards} unit="plays" empty="No cards played yet." />`,
+    parts: () => html`<UsageList rows=${parts} unit="sessions" empty="No parts raced yet." />`,
+    crew: () => html`<UsageList rows=${crew} unit="sessions" empty="No crew hired yet." />`,
+  }
+
+  return html`
+    <Dialog onClose=${close}>
+      <div class="panel stats">
+        <div class="sheet-head">
+          <span class="sheet-title">STATISTICS</span>
+          <Tabs tabs=${TABS} active=${tab} />
+          <Button size="sm" onClick=${close}>CLOSE</Button>
+        </div>
+        ${region(tab, (id) => html`${PAGES[id]()}`)}
+      </div>
+    </Dialog>
+  `
+}

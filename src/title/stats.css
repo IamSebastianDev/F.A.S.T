@@ -1,0 +1,7 @@
+.stats {
+  width: 940px;
+  height: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}

@@ -7,6 +7,7 @@ import { slot } from '../state/slot'
 import { seasonSetupOpen } from '../state/season-setup-open'
 import { archiveOpen } from '../state/archive-open'
 import { settingsOpen } from '../state/settings-open'
+import { statsOpen } from '../state/stats-open'
 import { Button } from '../ui/button.nord'
 import { ConfirmButton } from '../ui/confirm-button.nord'
 import { region } from '../ui/region'
@@ -40,6 +41,7 @@ export const Hq = () => html`
             : html`<Button variant="go" size="xl" wide onClick=${setup}>NEW SEASON</Button>`,
         )}
         <Button wide onClick=${() => archiveOpen.set(true)}>TECH ARCHIVE</Button>
+        <Button wide onClick=${() => statsOpen.set(true)}>STATISTICS</Button>
         <Button wide onClick=${() => settingsOpen.set(true)}>SETTINGS</Button>
         <Button variant="ghost" wide onClick=${closeSlot}>CHANGE CAREER</Button>
         ${CAN_QUIT ? html`<Button variant="ghost" wide onClick=${quitGame}>QUIT GAME</Button>` : ''}

@@ -1,0 +1,14 @@
+import { type Grain } from '@grainular/grains'
+import { html } from '@grainular/nord'
+import { pick } from '../ui/pick'
+import './wear-line.css'
+
+type WearLineProps = { wear: Grain<number>; reliability: Grain<number> }
+
+/** What Reliability is for: the condition the car loses on every section. */
+export const WearLine = ({ wear, reliability }: WearLineProps) => html`
+  <div class="wear-line">
+    <span>Reliability <b>${pick(reliability, (r) => `${Math.round(r)}`)}</b></span>
+    <span><b>${pick(wear, (w) => (w ? `−${w}%` : 'No wear'))}</b> per section</span>
+  </div>
+`

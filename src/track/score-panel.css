@@ -314,3 +314,13 @@
 .gauge {
   box-shadow: var(--recessed);
 }
+
+/* The label names the stat as well, so it is set a little tighter to fit the longest. */
+.frame .score .gauge.base small {
+  letter-spacing: var(--track-1);
+  white-space: nowrap;
+}
+
+.base-stat {
+  text-transform: uppercase;
+}

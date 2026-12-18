@@ -3,7 +3,7 @@ import { type Weather } from '../defs/weather-type'
 /**
  * What a finished session hands back. `totals` is each driver's summed pace, for the timing sheet; `misses`
  * counts the cards you played that did not fit their section, and `flawlessLaps` the laps without one.
- * `ledAll` is true when you were first after every section.
+ * `plays` is every card you played, in order. `ledAll` is true when you were first after every section.
  */
 export type SessionResult = {
   order: string[]
@@ -13,5 +13,6 @@ export type SessionResult = {
   weather: Weather[]
   misses: number
   flawlessLaps: number
+  plays: { card: string; match: boolean; pace: number }[]
   ledAll: boolean
 }

@@ -1,6 +1,7 @@
 import { grain } from '@grainular/grains'
 import { did } from '../coach/did'
 import { say } from '../coach/say'
+import { radioSilence } from '../coach/radio-silence'
 import { handSize } from '../game/car/hand-size'
 import { PLAYER_ID } from '../game/player-id'
 import { type Step } from '../game/scoring/step'
@@ -139,6 +140,8 @@ export const createRace = (start: Run) => {
   let lapMissed = false
   /** Laps where every card fit its section. */
   let flawlessLaps = 0
+  /** Every card played this session, for the statistics. */
+  const plays: SessionResult['plays'] = []
   /** Stays true while you are first after every section. */
   let ledAll = true
 
@@ -238,6 +241,7 @@ export const createRace = (start: Run) => {
         sfx.discover()
         learn(step.ref)
         say('discover')
+        await radioSilence()
         await holds.hold(Math.max(DISCOVERY_MIN, DISCOVERY / speed()))
         continue
       }
@@ -258,6 +262,7 @@ export const createRace = (start: Run) => {
     countTo(score.pace, FINAL_COUNT / speed())
     condition.set({ value: score.conditionAfter, wear: score.wear })
     played.update((list) => list.map((p, k) => (k === at().sec ? { card, match: score.match, pace: score.pace } : p)))
+    plays.push({ card, match: score.match, pace: score.pace })
     noteSection(score.mult, score.pace)
     sfx.total(strong)
     shake(strong)
@@ -266,6 +271,7 @@ export const createRace = (start: Run) => {
       lapMissed = true
       say('miss')
     }
+    await radioSilence()
     await (holds.skipped() ? wait(AFTER_SKIP) : holds.hold(LAND / Math.sqrt(speed())))
   }
 
@@ -282,6 +288,7 @@ export const createRace = (start: Run) => {
     if (after > before) sfx.overtaken()
     if (blockedBy) buzz(60)
     say('tower')
+    await radioSilence()
     await (holds.skipped() ? wait(AFTER_SKIP) : holds.hold(SETTLE / Math.sqrt(speed())))
   }
 
@@ -325,6 +332,9 @@ export const createRace = (start: Run) => {
     did('play-any')
     phase.set('scoring')
     say('count')
+    // The car waits while Gus explains, so what he talks about is still to come.
+    await radioSilence()
+    if (!alive) return
 
     await holds.hold(LEAD_IN / speed())
     await count(outcome.score.steps)
@@ -370,6 +380,7 @@ export const createRace = (start: Run) => {
       avgPace: s.entrants.reduce((sum, e) => sum + e.total, 0) / s.entrants.length / (s.laps * perLap),
       misses,
       flawlessLaps,
+      plays,
       ledAll,
     }
   }

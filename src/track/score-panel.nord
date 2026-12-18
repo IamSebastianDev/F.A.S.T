@@ -2,6 +2,8 @@ import { combined, derived } from '@grainular/grains'
 import { html } from '@grainular/nord'
 import { PLAYER_ID } from '../game/player-id'
 import { DRIVER } from '../game/defs/driver'
+import { SECTION } from '../game/defs/section'
+import { STAT_NAME } from '../game/defs/stat-name'
 import { orderOf } from '../game/session/order-of'
 import { big } from '../ui/big'
 import { pick } from '../ui/pick'
@@ -14,7 +16,9 @@ type ScorePanelProps = { race: Race }
 
 /** BASE × BOOST = PACE for the section being scored, with what each step added, and what it did to your position. */
 export const ScorePanel = ({ race }: ScorePanelProps) => {
-  const { readout, bump, pace, played, phase, session, at, prevOrder, result } = race
+  const { readout, bump, pace, played, phase, session, at, prevOrder, result, track } = race
+  /** Base is the one stat the section on screen tests. */
+  const tested = pick(at, (a) => STAT_NAME[SECTION[track.sections[a.sec]].stat])
 
   /** The amount the last step added, floating on the gauge it changed. */
   const delta = (gauge: keyof Omit<Bump, 'n'>) =>
@@ -42,7 +46,7 @@ export const ScorePanel = ({ race }: ScorePanelProps) => {
   return html`
     <div class="panel score">
       <div class="score-mult">
-        <div class="gauge base ${bumped('base')}"><small>BASE</small><b>${derived(readout, (r) => big(r.base))}</b>${delta('base')}</div>
+        <div class="gauge base ${bumped('base')}"><small>BASE · <span class="base-stat">${tested}</span></small><b>${derived(readout, (r) => big(r.base))}</b>${delta('base')}</div>
         <span class="op">×</span>
         <div class="gauge boost ${bumped('boost')}"><small>BOOST</small><b>${derived(readout, (r) => r.boost)}</b>${delta('boost')}</div>
       </div>

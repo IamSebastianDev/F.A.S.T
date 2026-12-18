@@ -1,0 +1,37 @@
+import { html, type Fragment } from '@grainular/nord'
+import './usage-list.css'
+
+type UsageRow = { icon: Fragment; color: string; name: string; count: number; note?: string }
+
+type UsageListProps = {
+  /** Most used first. */
+  rows: UsageRow[]
+  /** What the counts count, e.g. "plays". */
+  unit: string
+  /** Shown while there is nothing to list. */
+  empty: string
+}
+
+/** Things by how often they were used: each with a bar against the most used one. */
+export const UsageList = ({ rows, unit, empty }: UsageListProps) => {
+  if (!rows.length) return html`<p class="usage-empty">${empty}</p>`
+  const most = rows[0].count
+  return html`
+    <div class="usage" data-nav-scroll>
+      ${rows.map(
+        (row, i) => html`
+          <div class="usage-row" data-nav-item style="--c:${row.color};--share:${(row.count / most) * 100}%">
+            <b class="usage-rank">${i + 1}</b>
+            <span class="usage-icon">${row.icon}</span>
+            <div class="usage-body">
+              <span class="usage-name">${row.name}</span>
+              <i class="usage-bar"></i>
+            </div>
+            <span class="usage-note">${row.note ?? ''}</span>
+            <span class="usage-count"><b>${row.count}</b> ${row.count === 1 ? unit.replace(/s$/, '') : unit}</span>
+          </div>
+        `,
+      )}
+    </div>
+  `
+}

@@ -10,6 +10,8 @@ import { toggleBrowserFullscreen } from '../platform/toggle-browser-fullscreen'
 import { setSetting } from '../set-setting'
 import { type Settings } from '../settings-type'
 import { settings } from '../settings'
+import { K } from '../game/career/k'
+import { slot } from '../state/slot'
 import { settingsOpen } from '../state/settings-open'
 import { Button } from '../ui/button.nord'
 import { Dropdown } from '../ui/dropdown.nord'
@@ -94,6 +96,17 @@ const WindowRows = () => {
   `
 }
 
+/** Clears what Gus has already said in the open career, so it all comes up again. */
+const ReplayTutorial = () => {
+  const ready = grain(false)
+  const replay = () => {
+    K.forgetLines()
+    setSetting('hints', true)
+    ready.set(true)
+  }
+  return html`<Button size="sm" sound=${sfx.select} onClick=${replay}>${pick(ready, (r) => (r ? 'READY' : 'REPLAY'))}</Button>`
+}
+
 const TABS = [
   { id: 'audio', label: 'AUDIO' },
   { id: 'display', label: 'DISPLAY' },
@@ -118,6 +131,7 @@ const PAGES: Record<string, () => Content> = {
   game: () => html`
     <Row name="Lap speed"><Choice setting="speed" options=${[1, 2, 4].map((v) => ({ value: v, label: `${v}×` }))} /></Row>
     <Row name="Crew chief hints" note="Gus explains each thing once per career"><Toggle flag="hints" /></Row>
+    ${slot() == null ? '' : html`<Row name="Replay tutorial" note="Gus explains everything again as you get to it"><ReplayTutorial /></Row>`}
   `,
 }
 

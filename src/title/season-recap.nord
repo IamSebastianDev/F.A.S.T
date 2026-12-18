@@ -1,0 +1,30 @@
+import { html } from '@grainular/nord'
+import { CARD } from '../game/defs/card'
+import { seedCode } from '../game/session/seed-code'
+import { type Run } from '../game/season/run'
+import { fitRate } from '../game/stats/fit-rate'
+import { ranked } from '../game/stats/ranked'
+import { big } from '../ui/big'
+import './season-recap.css'
+
+type SeasonRecapProps = { run: Run }
+
+/** The season in numbers, under the car that drove it. */
+export const SeasonRecap = ({ run }: SeasonRecapProps) => {
+  const s = run.stats
+  const plays = Object.fromEntries(Object.entries(s.cards).map(([id, use]) => [id, use.plays]))
+  const top = ranked(plays, (id) => id in CARD)[0]
+  const cells: [label: string, value: string][] = [
+    ['Best section', s.bestSection ? big(s.bestSection.pace) : '–'],
+    ['Favourite card', top ? `${CARD[top[0]].name} ×${top[1]}` : '–'],
+    ['Cards that fit', fitRate(s.fits, s.sections)],
+    ['Races won', `${s.wins} of ${s.races}`],
+    ['Money earned', `$${big(s.earned)}`],
+    ['Season seed', seedCode(run.seed)],
+  ]
+  return html`
+    <div class="season-recap">
+      ${cells.map(([label, value]) => html`<div><span>${label}</span><b>${value}</b></div>`)}
+    </div>
+  `
+}

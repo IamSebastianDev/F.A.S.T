@@ -8,13 +8,14 @@ How the game plays, how the code is laid out, and the conventions it follows. Fo
 - **Setup.** A season starts with the car's paint and body (looks only) and a seed. Everything random in the season comes from the seed: the calendar and weather, every shop and restock, card draws, rival picks and pace. Seeds show as eight hex digits; any typed word works too.
 - **Sections.** A lap is a fixed sequence of sections. Each section type scores one stat: Straight (Top Speed), Climb (Power), Sweeper (Handling), Hairpin (Braking), Chicane (Accel).
 - **Driving cards.** You draw a hand each lap and play one card per section. A card that fits the section multiplies Boost; one that does not costs Boost. Some pay differently while leading or in the dry; a card in hand shows what it is worth on the coming section. Cards are bought in the shop and make up your race strategy (6 to 16 cards). The pile beside your hand, and the strategy panel in the garage, show every card and how many are left to draw.
-- **Section pace = BASE × BOOST.** Base is the section's stat. Bays fire left to right, then crew, then the card, then car condition.
+- **Section pace = BASE × BOOST.** Base is the one stat the section tests: 30 to start, plus what parts and crew add to that stat, scaled by the weather. Bays fire left to right, then crew, then the card, then car condition.
 - **Rivals.** Every rival plays a card on every section. Cars ahead of you commit first, so you see their cards before you play; cars behind are hidden until the section runs.
 - **Bay order matters.** Some traits only work in the first or last bay, directly after a given category, or scale with how many parts sit before or after them; an amplifier doubles the +Boost of the next bay; `×Boost` multiplies whatever has been added so far. Tiles with a known positional trait show IN PLACE or WRONG BAY.
 - **Discovery.** A part's traits are hidden until they fire on track; discovered traits stay with the career. Each part bought may carry a hidden defect that applies only to that copy.
 - **Condition.** Wear each section depends on Reliability. Below 50% the car is Damaged, at 0% Broken; both cost Boost.
 - **Shop.** Part rarity is weighted per weekend (`shop.rarity` in `rules.json`), with at most one legendary in a shop (`shop.maxLegendary`). Parts, crew and cards can be sold back.
 - **Careers.** Three slots. A career keeps what you have learned about parts, its unlocks and record, its last car, and one season in progress. The garage autosaves; a session in progress is not saved, so quitting mid-session goes back to the garage before it. Settings and achievements are shared by all careers.
+- **Statistics.** Team HQ shows what a career has done: totals, the best section, and how often each card, part and crew member was used; the end of a season recaps that season. A season counts in its run (`run.stats`), purchases as they happen and a session when it settles, so a session that is quit counts nothing. When the season ends, is abandoned or is replaced, its counts join the career's (`profile.stats`). The rules are in `src/game/stats/`.
 
 ## Controls
 
@@ -47,7 +48,7 @@ Code is grouped by domain, one exported concern per file, kebab-case. Components
 - `src/tiles/` — parts, crew, cards, section badges and weather chips, and the tooltip that describes them.
 - `src/shell/` — what frames every screen: stage scaling, backdrop, top bar, bay row, pause menu, settings, controller hints, toasts.
 - `src/title/`, `src/overview/`, `src/garage/`, `src/strategy/`, `src/track/`, `src/results/` — one folder per screen or dialog. `track/create-race.ts` is a session's state and scoring sequence; `track/circuit/` draws the circuit.
-- `src/coach/` — Gus, the crew chief: his lines, the radio card, and what he points at.
+- `src/coach/` — Gus, the crew chief: his lines, the radio card, and what he points at. A line counts as heard once it is closed after being fully shown; a series that was cut short goes on where it stopped, and the count on track waits while he talks.
 - `src/fx/` — synth sound, music and haptics.
 - `src/main.ts` loads saved data, then `src/start.ts` starts the game; shared styles load before any component's own.
 - `src-tauri/` — the desktop shell.

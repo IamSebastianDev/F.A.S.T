@@ -2,6 +2,9 @@ import { derived } from '@grainular/grains'
 import { html, mounted, on } from '@grainular/nord'
 import { say } from '../coach/say'
 import { displayStats } from '../game/car/display-stats'
+import { displayWear } from '../game/car/display-wear'
+import { trackOf } from '../game/season/track-of'
+import { WearLine } from './wear-line.nord'
 import { knownIn } from '../game/season/known-in'
 import { carOf } from '../game/season/car-of'
 import { kindOf } from '../game/season/kind-of'
@@ -52,6 +55,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
   const carKey = pick(liveRun, (r) => (r ? [r.parts, r.crew, r.shop.parts] : []), sameList)
   const known = derived(carKey, () => knownIn(live()))
   const stats = derived(carKey, () => displayStats(carOf(live()), knownIn(live())))
+  const wear = derived(carKey, () => displayWear(carOf(live()), trackOf(live()).sections.length, knownIn(live())))
 
   const hint = mounted(() => {
     const timer = setTimeout(() => {
@@ -74,6 +78,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
         <div class="panel perf">
           <div class="label">Performance</div>
           <Radar stats=${stats} />
+          <WearLine wear=${wear} reliability=${pick(stats, (s) => s.reliability)} />
         </div>
         <StrategyPile />
         <Button variant="go" size="xl" wide sound=${sfx.click} onClick=${onStart}>${kind === 'RACE' ? 'START RACE' : `START ${kind}`}</Button>

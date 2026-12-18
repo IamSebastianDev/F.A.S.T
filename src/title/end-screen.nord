@@ -14,6 +14,7 @@ import { seasonSetupOpen } from '../state/season-setup-open'
 import { takeOnLegends } from '../state/take-on-legends'
 import { Button } from '../ui/button.nord'
 import { sprite } from '../ui/sprite'
+import { SeasonRecap } from './season-recap.nord'
 import './end-screen.css'
 
 type EndScreenProps = { run: Run; won: boolean }
@@ -43,6 +44,7 @@ export const EndScreen = ({ run, won }: EndScreenProps) => {
       <div class="logo ${tone}">${logo}</div>
       <div class="tagline">${tagline}</div>
       <div class="end-build">${build}</div>
+      <SeasonRecap run=${run} />
       <div class="title-btns">
         ${ladder ? html`<Button variant="go" size="xl" sound=${sfx.go} onClick=${takeOnLegends}>TAKE ON THE LEGENDS</Button>` : ''}
         <Button variant=${ladder ? undefined : 'go'} size="xl" onClick=${() => seasonSetupOpen.set(true)}>NEW SEASON</Button>

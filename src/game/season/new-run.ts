@@ -7,6 +7,7 @@ import { buildSchedule } from './build-schedule'
 import { rollShop } from './roll-shop'
 import { seeded } from '../session/seeded'
 import { type CarLook } from '../defs/car-look'
+import { blankStats } from '../stats/blank-stats'
 import { type Run } from './run'
 
 /** A fresh season from its seed, with the player's car. */
@@ -15,6 +16,6 @@ export const newRun = (seed: number, car: CarLook): Run => {
   return {
     weekend: 1, sessionIdx: 0, stage: 'overview', money: RULES.startMoney, parts: [], crew: [], deck: [...STARTER_DECK],
     alive, schedule: buildSchedule(seeded(seed, 'schedule')), shop: rollShop(1, { crew: [], parts: [] }, K.isUnlocked, RULES.rerollCost, seeded(seed, 'shop', 1, 0)),
-    lastOrder: [...alive].reverse().concat(PLAYER_ID), refPace: RULES.startPace, summary: null, seed, car,
+    lastOrder: [...alive].reverse().concat(PLAYER_ID), refPace: RULES.startPace, summary: null, seed, car, stats: blankStats(),
   }
 }

@@ -5,6 +5,7 @@ import { archiveOpen } from '../state/archive-open'
 import { openDropdown } from '../state/open-dropdown'
 import { menuOpen } from '../state/menu-open'
 import { settingsOpen } from '../state/settings-open'
+import { statsOpen } from '../state/stats-open'
 import { strategyView } from '../state/strategy-view'
 import { selected } from '../state/selected'
 
@@ -17,6 +18,7 @@ export const back = (): boolean => {
     [settingsOpen, () => settingsOpen.set(false)],
     [strategyView, () => strategyView.set(null)],
     [archiveOpen, () => archiveOpen.set(false)],
+    [statsOpen, () => statsOpen.set(false)],
     [menuOpen, () => menuOpen.set(false)],
     [selected, () => selected.set(null)],
   ]

@@ -1,9 +1,9 @@
 import { run } from './run'
 import { persist } from './persist'
-import { stored } from './stored'
+import { foldSeason } from './fold-season'
 
 export const abandonSeason = () => {
-  stored.run = null
+  foldSeason()
   persist()
   run.set(null)
 }

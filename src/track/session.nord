@@ -55,11 +55,17 @@ export const Session = ({ run, onFinish }: SessionProps) => {
   }
 
   const life = mounted(() => {
-    const hint = setTimeout(() => {
+    // Whenever a card is up to be picked, once the lights are out: a card played before that does not lose the lines.
+    const explain = () => {
       if (phase() !== 'choose') return
       say('section')
       const section = race.track.sections[race.at().sec]
       say(race.hand().some((id) => cardFits(id, section)) ? 'play' : 'play-any')
+    }
+    let stop = () => {}
+    const hint = setTimeout(() => {
+      explain()
+      stop = phase.subscribe(explain)
     }, LIGHTS_MS)
     const key = (e: KeyboardEvent) => {
       if ((e.code !== 'Space' && e.code !== 'Enter') || modalOpen()) return
@@ -69,6 +75,7 @@ export const Session = ({ run, onFinish }: SessionProps) => {
     window.addEventListener('keydown', key)
     return () => {
       clearTimeout(hint)
+      stop()
       endRace(race)
       window.removeEventListener('keydown', key)
     }

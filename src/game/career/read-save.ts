@@ -5,6 +5,7 @@ import { CREW } from '../defs/crew'
 import { PART } from '../defs/part'
 import { TRACK } from '../defs/track'
 import { type Run } from '../season/run'
+import { blankStats } from '../stats/blank-stats'
 import { blankProfile } from './blank-profile'
 import { saveKey } from './save-key'
 import { type Save } from './save'
@@ -24,6 +25,6 @@ export const readSave = (i: number): Save | null => {
     const raw = store.get(saveKey(i))
     if (!raw) return null
     const s = JSON.parse(raw) as Save
-    return { v: 1, profile: { ...blankProfile(), ...s.profile }, run: validRun(s.run), updated: s.updated ?? 0 }
+    return { v: 1, profile: { ...blankProfile(), ...s.profile }, run: validRun(s.run && { ...s.run, stats: { ...blankStats(), ...s.run.stats } }), updated: s.updated ?? 0 }
   } catch { return null }
 }

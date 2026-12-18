@@ -17,6 +17,7 @@ import { BASE_STATS } from '../defs/base-stats'
 import { STAT_NAME } from '../defs/stat-name'
 import { STAT_SHORT } from '../defs/stat-short'
 import { WEATHER } from '../defs/weather'
+import { baseWear } from './base-wear'
 import { cardFactor } from './card-factor'
 import { fmt } from './format'
 import { type Score } from './score'
@@ -147,7 +148,7 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
   mult = Math.max(0.1, mult)
   const pace = Math.max(0, Math.round(chips * mult))
 
-  let wear = Math.max(0, RULES.wear.base - reliability * RULES.wear.perReliability) + extraWear
+  let wear = baseWear(reliability) + extraWear
   if (!proof) wear *= WEATHER[ctx.weather].wear
   // A card that does not fit the section is hard on the car.
   wear = Math.round(wear + card.wear + (match || adaptable ? 0 : RULES.wear.miss))

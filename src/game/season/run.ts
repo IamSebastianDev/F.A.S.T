@@ -1,5 +1,6 @@
 import { type PartInstance } from '../car/part-instance'
 import { type CarLook } from '../defs/car-look'
+import { type Stats } from '../stats/stats'
 import { type Weekend } from './weekend'
 import { type Shop } from './shop'
 import { type Stage } from './stage'
@@ -25,6 +26,8 @@ export type Run = {
    * draws, rival picks and pace. The same seed replays the same season, given the same choices and unlocks.
    */
   seed: number
+  /** What this season has counted so far; it joins the career's when the season ends. */
+  stats: Stats
   /** How the player's car looks. */
   car: CarLook
   /** The seven legends of the ladder, in round order; set once the player takes them on after the title. */

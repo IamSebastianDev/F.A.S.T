@@ -1,3 +1,5 @@
+import { mergeStats } from '../stats/merge-stats'
+import { type Stats } from '../stats/stats'
 import { type Profile } from './profile'
 
 const add = (list: string[], v: string) => (list.includes(v) ? list : [...list, v])
@@ -12,4 +14,5 @@ export const profileChanges = {
   best: (p: Profile, weekend: number): Profile => (weekend > p.best ? { ...p, best: weekend } : p),
   title: (p: Profile): Profile => ({ ...p, titles: p.titles + 1 }),
   legends: (p: Profile, beaten: number): Profile => (beaten > p.legends ? { ...p, legends: beaten } : p),
+  stats: (p: Profile, season: Stats): Profile => ({ ...p, stats: mergeStats(p.stats, season) }),
 }

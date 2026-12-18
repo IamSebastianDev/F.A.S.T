@@ -17,6 +17,7 @@ import { sellPart } from '../src/game/season/sell-part'
 import { kindOf } from '../src/game/season/kind-of'
 import { newRun } from '../src/game/season/new-run'
 import { type Run } from '../src/game/season/run'
+import { type SessionResult } from '../src/game/season/session-result'
 import { trackOf } from '../src/game/season/track-of'
 import { weatherOf } from '../src/game/season/weather-of'
 import { aiChoose } from '../src/game/session/ai-choose'
@@ -68,10 +69,12 @@ const drive = (run: Run) => {
   let lapMissed = false
   let flawlessLaps = 0
   let ledAll = true
+  const plays: SessionResult['plays'] = []
   while (!isOver(s)) {
     if (s.sec === 0) ({ hand, pile } = drawHand(pile, STARTER_DECK, handSize(run.crew), deckRng))
     const i = bestCard(hand, s.sections[s.sec], orderOf(s)[0] === PLAYER_ID, s.weather[s.lap - 1])
     const res = resolveSection(s, { parts: run.parts, crew: run.crew, money: run.money }, run.weekend, hand[i], aiChoose(s, pickRng), paceRng)
+    plays.push({ card: hand[i], match: res.score.match, pace: res.score.pace })
     hand = hand.filter((_, k) => k !== i)
     if (!res.score.match) {
       misses++
@@ -96,6 +99,7 @@ const drive = (run: Run) => {
     avgPace: s.entrants.reduce((a, e) => a + e.total, 0) / s.entrants.length / (s.laps * s.sections.length),
     misses,
     flawlessLaps,
+    plays,
     ledAll,
   }
 }

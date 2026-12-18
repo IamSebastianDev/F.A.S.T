@@ -32,6 +32,11 @@ export const initInput = (stage: HTMLElement) => {
     }
     // Typing in a text field: the arrows move its caret and Enter stays with it.
     if (e.target instanceof HTMLInputElement) return
+    // Enter held down is one press: its repeats must not run through dialogs.
+    if (e.code === 'Enter' && e.repeat) {
+      e.preventDefault()
+      return e.stopImmediatePropagation()
+    }
     const dir = ARROW_KEYS[e.code as keyof typeof ARROW_KEYS]
     if (dir) {
       e.preventDefault()

@@ -22,6 +22,8 @@ export const K = {
   see: (partId: string) => add(store.seen, partId),
   heard: (line: string) => store.heard.includes(line),
   hear: (line: string) => add(store.heard, line),
+  /** Let Gus explain everything again. */
+  forgetLines: () => { store.heard = []; changed() },
   best: () => store.best,
   setBest: (n: number) => { if (n > store.best) { store.best = n; changed() } },
   addSeason: () => { store.seasons++; changed() },

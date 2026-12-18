@@ -1,11 +1,11 @@
 import { type Grain } from '@grainular/grains'
 import { createDirective, html } from '@grainular/nord'
-import { type StatKey } from '../game/defs/stat-key'
+import { type PerfKey } from '../game/defs/perf-key'
 import { STAT_SHORT } from '../game/defs/stat-short'
-import { STATS } from '../game/defs/stats'
+import { PERF_STATS } from '../game/defs/perf-stats'
 import './radar.css'
 
-type Stats = Record<StatKey, number>
+type Stats = Record<PerfKey, number>
 
 /** Radius of the "100" ring, and the centre of the drawing. */
 const RING = 88
@@ -13,31 +13,31 @@ const CENTRE = 150
 /** The shape may leave the frame, but not without limit. */
 const MAX_VALUE = 420
 /** Totals above which the diagram changes mood. */
-const SPICY = 380
-const ABSURD = 620
+const SPICY = 320
+const ABSURD = 520
 
 const point = (axis: number, value: number): [number, number] => {
-  const angle = -Math.PI / 2 + (axis * Math.PI * 2) / STATS.length
+  const angle = -Math.PI / 2 + (axis * Math.PI * 2) / PERF_STATS.length
   const r = (Math.max(0, Math.min(value, MAX_VALUE)) / 100) * RING
   return [CENTRE + Math.cos(angle) * r, CENTRE + Math.sin(angle) * r]
 }
-const polygon = (value: (stat: StatKey) => number) =>
-  STATS.map((stat, i) => point(i, value(stat)).map((n) => n.toFixed(1)).join(',')).join(' ')
+const polygon = (value: (stat: PerfKey) => number) =>
+  PERF_STATS.map((stat, i) => point(i, value(stat)).map((n) => n.toFixed(1)).join(',')).join(' ')
 
 const rings = [25, 50, 75, 100].map((v) => `<polygon class="ring ${v === 100 ? 'ring-edge' : ''}" points="${polygon(() => v)}"/>`).join('')
-const spokes = STATS.map((_, i) => {
+const spokes = PERF_STATS.map((_, i) => {
   const [x, y] = point(i, 100)
   return `<line class="ring" x1="${CENTRE}" y1="${CENTRE}" x2="${x}" y2="${y}"/>`
 }).join('')
-const dots = STATS.map(() => '<rect class="dot" width="6" height="6"/>').join('')
-const labels = STATS.map((stat, i) => {
+const dots = PERF_STATS.map(() => '<rect class="dot" width="6" height="6"/>').join('')
+const labels = PERF_STATS.map((stat, i) => {
   const [x, y] = point(i, 130)
   return `<g class="axis"><text class="axis-name" x="${x}" y="${y - 3}" text-anchor="middle">${STAT_SHORT[stat]}</text><text class="axis-val" x="${x}" y="${y + 15}" text-anchor="middle"></text></g>`
 }).join('')
-const SVG = `<svg viewBox="0 0 300 300" width="280" height="280">${rings}${spokes}<polygon class="shape"/>${dots}${labels}</svg>`
+const SVG = `<svg viewBox="20 18 260 248">${rings}${spokes}<polygon class="shape"/>${dots}${labels}</svg>`
 
 const mood = (stats: Stats) => {
-  const total = STATS.reduce((sum, stat) => sum + Math.max(0, stats[stat]), 0)
+  const total = PERF_STATS.reduce((sum, stat) => sum + Math.max(0, stats[stat]), 0)
   return total > ABSURD ? 'absurd' : total > SPICY ? 'spicy' : 'sane'
 }
 const axisClass = (value: number) => (value < 0 ? 'axis neg' : value > 100 ? 'axis over' : 'axis')
@@ -45,7 +45,7 @@ const axisClass = (value: number) => (value < 0 ? 'axis neg' : value > 100 ? 'ax
 type RadarProps = { stats: Grain<Stats> }
 
 /**
- * Six-axis performance diagram, deliberately not clamped to its frame.
+ * Performance diagram, one axis per stat a section can test, deliberately not clamped to its frame.
  * The drawing is built once and patched in place, so the shape eases between builds.
  */
 export const Radar = ({ stats }: RadarProps) => {
@@ -58,7 +58,7 @@ export const Radar = ({ stats }: RadarProps) => {
 
     const paint = (now: Stats) => {
       shape.setAttribute('points', polygon((stat) => now[stat]))
-      STATS.forEach((stat, i) => {
+      PERF_STATS.forEach((stat, i) => {
         const [x, y] = point(i, now[stat])
         dotEls[i].setAttribute('x', `${x - 3}`)
         dotEls[i].setAttribute('y', `${y - 3}`)

@@ -6,6 +6,8 @@ import { CREW } from '../defs/crew'
 import { type Profile } from '../career/profile'
 import { profileChanges } from '../career/profile-changes'
 import { sessionMoney } from '../scoring/session-money'
+import { countStats } from '../stats/count-stats'
+import { sessionStats } from '../stats/session-stats'
 import { discover } from './discover'
 import { carOf } from './car-of'
 import { kindOf } from './kind-of'
@@ -76,7 +78,8 @@ export const finishSession = (run: Run, r: SessionResult, profile: Profile): { r
     }
   }
   // A crew member who quits can take bays with them. The parts in those bays stay, in overflow bays (shell/build-row.nord).
-  next = { ...next, money, alive, crew: next.crew.filter((c) => !quit.includes(c)) }
+  const stats = countStats(run.stats, sessionStats(run, r, lines))
+  next = { ...next, money, alive, stats, crew: next.crew.filter((c) => !quit.includes(c)) }
   const { unlocked, profile: settled } = checkUnlocks(next, known, { brokeDown: kind === 'RACE' && r.condition <= 0, pos, weather: r.weather })
   const done: Run = {
     ...next,
@@ -85,5 +88,7 @@ export const finishSession = (run: Run, r: SessionResult, profile: Profile): { r
     refPace: r.avgPace || run.refPace,
     summary: { kind, order: r.order, totals: r.totals, grid: run.lastOrder.filter((id) => r.order.includes(id)), pos, lines, total: money - run.money, eliminated, quit, unlocked, outcome },
   }
-  return { run: done, profile: settled }
+  // The season is over for good: its counts join the career. A champion keeps theirs, to take to the legends.
+  const ended = outcome === 'over' || outcome === 'legend'
+  return { run: done, profile: ended ? profileChanges.stats(settled, stats) : settled }
 }
