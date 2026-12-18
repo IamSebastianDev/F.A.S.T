@@ -26,13 +26,15 @@ type TooltipProps = {
   known: Grain<Known>
   /** Buttons for a tapped item. With none, tapping does not pin the tooltip. */
   actions?: (s: Subject) => Fragment | string
+  /** A last line while hovering; a tapped item has its buttons there instead. */
+  note?: (s: Subject) => Fragment | string
 }
 
 /**
  * Detail for whatever the pointer or controller cursor is on, as a popover anchored to it with CSS.
  * A tapped item keeps its popover open, with `actions` as buttons, until something else is hovered or it is tapped again.
  */
-export const Tooltip = ({ known, actions }: TooltipProps) => {
+export const Tooltip = ({ known, actions, note }: TooltipProps) => {
   const focus = pick(
     combined([hovered, selected, known]),
     ([h, s, k]) => [h ?? s, actions && s && (!h || subjectKey(h) === subjectKey(s)) ? s : null, k] as const,
@@ -76,7 +78,7 @@ export const Tooltip = ({ known, actions }: TooltipProps) => {
     return html`
       <div class="tip ${tapped ? 'pinned' : ''}" popover="manual" style="position-anchor:${name}" ${showAt(anchor, name)}>
         ${body}
-        ${tapped && actions ? html`<div class="in-actions">${actions(tapped)}</div>` : ''}
+        ${tapped && actions ? html`<div class="in-actions">${actions(tapped)}</div>` : note?.(shown) ?? ''}
       </div>
     `
   })

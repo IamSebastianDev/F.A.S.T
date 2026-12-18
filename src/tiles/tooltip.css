@@ -110,6 +110,10 @@
   margin-top: var(--space-3);
 }
 
+.in-money {
+  color: var(--green);
+}
+
 .in-actions {
   display: flex;
   gap: var(--space-3);

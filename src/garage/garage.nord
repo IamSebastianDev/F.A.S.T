@@ -30,6 +30,7 @@ import { Radar } from './radar.nord'
 import { Shop } from './shop.nord'
 import { StrategyPile } from './strategy-pile.nord'
 import { tileActions } from './tile-actions.nord'
+import { worthNote } from './worth-note.nord'
 import './garage.css'
 
 /** Gus explains the shop once the offers have been dealt. */
@@ -83,7 +84,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
         <StrategyPile />
         <Button variant="go" size="xl" wide sound=${sfx.click} onClick=${onStart}>${kind === 'RACE' ? 'START RACE' : `START ${kind}`}</Button>
       </aside>
-      <Tooltip known=${known} actions=${tileActions} />
+      <Tooltip known=${known} actions=${tileActions} note=${worthNote} />
     </div>
   `
 }
