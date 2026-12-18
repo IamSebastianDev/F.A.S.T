@@ -13,7 +13,7 @@ How the game plays, how the code is laid out, and the conventions it follows. Fo
 - **Bay order matters.** Some traits only work in the first or last bay, directly after a given category, or scale with how many parts sit before or after them; an amplifier doubles the +Boost of the next bay; `×Boost` multiplies whatever has been added so far. Tiles with a known positional trait show IN PLACE or WRONG BAY.
 - **Discovery.** A part's traits are hidden until they fire on track; discovered traits stay with the career. Each part bought may carry a hidden defect that applies only to that copy.
 - **Condition.** Wear each section depends on Reliability. Below 50% the car is Damaged, at 0% Broken; both cost Boost.
-- **Shop.** Part rarity is weighted per weekend (`shop.rarity` in `rules.json`), with at most one legendary in a shop (`shop.maxLegendary`). Parts, crew and cards can be sold back.
+- **Shop.** Part rarity is weighted per weekend (`shop.rarity` in `rules.json`), with at most one legendary in a shop (`shop.maxLegendary`). Legendaries only come with a new delivery, never from a restock, so a season shows one or two however often you restock. Parts, crew and cards can be sold back.
 - **Careers.** Three slots. A career keeps what you have learned about parts, its unlocks and record, its last car, and one season in progress. The garage autosaves; a session in progress is not saved, so quitting mid-session goes back to the garage before it. Settings and achievements are shared by all careers. A new career either discovers everything as it goes, or starts with all parts and traits unlocked; in the second, achievements for finding things are off.
 - **Statistics.** Team HQ shows what a career has done: totals, the best section, and how often each card, part and crew member was used; the end of a season recaps that season. A season counts in its run (`run.stats`), purchases as they happen and a session when it settles, so a session that is quit counts nothing. When the season ends, is abandoned or is replaced, its counts join the career's (`profile.stats`). The rules are in `src/game/stats/`.
 
@@ -53,7 +53,7 @@ Code is grouped by domain, one exported concern per file, kebab-case. Components
 - `src/main.ts` loads saved data, then `src/start.ts` starts the game; shared styles load before any component's own.
 - `src-tauri/` — the desktop shell.
 - `scripts/check-content.ts` — `npm run check:content` (part of `npm run check`): checks every kind, key and reference in `src/content/` against the types and the other files, and every track's drawn shape.
-- `scripts/sim.ts` — balance probe: `npm run sim` plays 200 seasons each with a simple bot and one that shops well, with and without some habits, on new seeds every time. `npm run sim -- 200 --seed CODE` repeats a batch, to compare before and after a change.
+- `scripts/sim.ts` — balance probe: `npm run sim` plays 200 seasons each as a beginner, two experienced players and a perfect one, on new seeds every time. The goal is that an experienced player with most things unlocked reaches weekend 7 in about 90% of seasons, and that seasons can be won without a legendary. `npm run sim -- 200 --seed CODE` repeats a batch, to compare before and after a change.
 
 A season loops overview → garage → session → overview. The garage and the track share one frame: a bar across the top with the session, weather and bank, and the car's bays under it. In the garage the centre is the shop, with the performance radar and the race strategy beside it; on track it is the circuit, the scoring gauges and the running order, with your hand below.
 
@@ -80,7 +80,7 @@ All content is JSON in `src/content/` and contains no code. The engine reads eve
 | `drivers.json` | The player and rivals: stat profile, strength and colour |
 | `cars.json` | The player's paints and car bodies (pixel grids, looks only) |
 | `stats.json` | Stat names and base values |
-| `rules.json` | Everything numeric: prizes, slots, deck limits, wear, condition thresholds, shop odds, rival difficulty (`rivals.curve`, one multiplier per weekend) |
+| `rules.json` | Everything numeric: prizes, slots, deck limits, wear, condition thresholds, shop odds, rival difficulty (`rivals.curve`, one multiplier per weekend, in steps of two to three times; `legends.curve` goes on from it) |
 | `legends.json` | The twenty legends of the ladder: name, colour, profile, a `style` that bends the duel, and three radio lines. Seven are drawn per run; their pace is `legends.curve` in `rules.json` |
 | `modifiers.json` | Modifiers an offer can come with (Pristine, Tuned, Gilded for parts; Mastered, Adaptable for cards). A modified card is a variant id such as `flat:mastered` |
 | `achievements.json` | Achievements: name, text, whether hidden, and a `when` condition checked at a moment. Earned ones belong to the player, across all careers |

@@ -4,9 +4,9 @@
 //   npm run sim -- 500                   more seasons
 //   npm run sim -- --seed 0A3F91C2       the same batch again, to compare before and after a change
 //
-// The simple bot buys the priciest part it can and nothing else. The smart bot knows every trait, tries everything the
-// shop offers on the race ahead, hires crew, trims its cards and restocks. It also plays
-// without restocks and crew, as a player might who overlooks them, and with everything unlocked.
+// The beginner buys the priciest part they can and nothing else. The others know every trait and try everything the shop
+// offers on the race ahead, hire crew, trim their cards and restock: perfectly, or with the wrong idea of some items.
+// The balance aims for an experienced player with most things unlocked to reach the last weekend 90% of the time.
 import { newSeed } from '../src/game/session/new-seed'
 import { hash } from '../src/game/session/hash'
 import { parseSeed } from '../src/game/session/parse-seed'
@@ -14,15 +14,18 @@ import { seedCode } from '../src/game/session/seed-code'
 import { WEEKENDS } from '../src/game/weekends'
 import { playAll } from './sim/play-all'
 import { type Player, type Season } from './sim/play-season'
-import { HABITS } from './sim/habits'
+import { EXPERIENCED, HABITS } from './sim/habits'
 
 const SEASONS = 200
 const PLAYERS: Player[] = [
-  { name: 'Simple bot' },
-  { name: 'Smart bot, no restocks or crew', habits: { ...HABITS, maxRestock: 0, skip: ['crew'] } },
-  { name: 'Smart bot', habits: HABITS },
-  { name: 'Smart bot, everything unlocked', habits: HABITS, unlocked: true },
+  { name: 'Beginner: buys the priciest part, nothing else' },
+  { name: 'Experienced, plays cards one by one', habits: { ...EXPERIENCED, skip: ['planning'] }, unlocked: true },
+  { name: 'Experienced, plans every lap', habits: EXPERIENCED, unlocked: true },
+  { name: 'Perfect', habits: HABITS, unlocked: true },
 ]
+/** The two experienced players, between whom a real one falls, and how often they should see the last weekend. */
+const MEASURED = [1, 2]
+const GOAL = 90
 
 const args = process.argv.slice(2)
 const flag = args.indexOf('--seed')
@@ -52,4 +55,6 @@ console.log(`${count} seasons per player, batch ${seedCode(batch)} (repeat it wi
 const began = performance.now()
 const results = await playAll(PLAYERS, seeds)
 PLAYERS.forEach((player, i) => report(player.name, results[i]))
-console.log(`\n"Went out" is the share of those who started the weekend. Took ${((performance.now() - began) / 1000).toFixed(0)} s.`)
+const reach = MEASURED.map((i) => (results[i].filter((s) => s.races.length >= WEEKENDS).length / count) * 100)
+console.log(`\nGoal: an experienced player reaches weekend ${WEEKENDS} in about ${GOAL}% of seasons. Now: ${Math.round(mean(reach))}% (${reach.map((r) => `${Math.round(r)}%`).join(' and ')}).`)
+console.log(`"Went out" is the share of those who started the weekend. Took ${((performance.now() - began) / 1000).toFixed(0)} s.`)

@@ -38,26 +38,29 @@ const rollPart = (weekend: number, offerable: PartDef[], rng: Rng, without: Rari
 
 /**
  * A shop's parts. No part shows up while it is installed, nor twice in one shop, so a car never holds two of
- * the same; and no more legendaries than the rules allow in one shop.
+ * the same; and no more legendaries than the rules allow in one shop, none at all in a restock.
  */
-const rollParts = (weekend: number, installed: string[], unlocked: (id: string) => boolean, rng: Rng): (PartInstance | null)[] => {
+const rollParts = (weekend: number, installed: string[], unlocked: (id: string) => boolean, rng: Rng, restock: boolean): (PartInstance | null)[] => {
   const parts: PartInstance[] = []
   for (let i = 0; i < RULES.shop.parts; i++) {
     const taken = [...installed, ...parts.map((p) => p.defId)]
     const offerable = PARTS.filter((p) => !taken.includes(p.id) && (!p.unlock || unlocked(p.id)))
     if (!offerable.length) break
     const legendaries = parts.filter((p) => PART[p.defId].rarity === 'legendary').length
-    parts.push(rollPart(weekend, offerable, rng, legendaries >= RULES.shop.maxLegendary ? ['legendary'] : []))
+    parts.push(rollPart(weekend, offerable, rng, restock || legendaries >= RULES.shop.maxLegendary ? ['legendary'] : []))
   }
   // Every part already on the car or in the shop: the rest of the shelf stays empty.
   return Array.from({ length: RULES.shop.parts }, (_, i) => parts[i] ?? null)
 }
 
-/** A shop for the car as it is: its crew and installed parts are not offered again. */
-export const rollShop = (weekend: number, car: { crew: string[]; parts: PartInstance[] }, unlocked: (id: string) => boolean, reroll: number, rng: Rng): Shop => {
+/**
+ * A shop for the car as it is: its crew and installed parts are not offered again. Legendaries only come with a new
+ * delivery, so restocking cannot dig for them.
+ */
+export const rollShop = (weekend: number, car: { crew: string[]; parts: PartInstance[] }, unlocked: (id: string) => boolean, reroll: number, rng: Rng, restock = false): Shop => {
   const free = CREWS.filter((c) => !car.crew.includes(c.id))
   return {
-    parts: rollParts(weekend, car.parts.map((p) => p.defId), unlocked, rng),
+    parts: rollParts(weekend, car.parts.map((p) => p.defId), unlocked, rng, restock),
     crew: free.length ? pick(free, rng).id : null,
     cards: Array.from({ length: RULES.shop.cards }, () => {
       const id = pick(CARDS, rng).id

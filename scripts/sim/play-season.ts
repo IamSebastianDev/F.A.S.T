@@ -28,7 +28,7 @@ export const playSeason = (seed: number, player: Player): Season => {
   while (run.stage !== 'over' && run.stage !== 'champion') {
     run = { ...run, stage: 'shop' }
     run = player.habits ? smartShop(run, player.habits) : simpleShop(run)
-    const result = drive(run, !!player.habits)
+    const result = drive(run, !!player.habits && !player.habits.skip?.includes('planning'))
     if (kindOf(run) === 'RACE') {
       const sections = result.plays.length
       const totals = result.totals!

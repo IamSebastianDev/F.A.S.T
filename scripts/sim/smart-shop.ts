@@ -11,16 +11,27 @@ import { reroll } from '../../src/game/season/reroll'
 import { type Run } from '../../src/game/season/run'
 import { sellCard } from '../../src/game/season/sell-card'
 import { sellPart } from '../../src/game/season/sell-part'
+import { seeded } from '../../src/game/session/seeded'
 import { estimate } from './estimate'
 
 /**
  * How careful with money: a kept dollar's worth, the money a restock must leave, and the most paid for one (0 for
- * never). `skip` is what this player does not bother with.
+ * never). `skip` is what this player does not bother with. `misjudge` is how far off their idea of each part, card
+ * and crew member can be, in log pace: 0.2 is up to a fifth too good or too bad, and they stay wrong all season.
  */
-export type Habits = { thrift: number; reserve: number; maxRestock: number; skip?: ('crew' | 'cards')[] }
+export type Habits = { thrift: number; reserve: number; maxRestock: number; skip?: ('crew' | 'cards' | 'planning')[]; misjudge?: number }
 
 /** A change has to be worth something, or the bot would shuffle forever. */
 const WORTH_IT = 0.004
+
+/** What this player thinks a car is worth: the estimate, and their mistaken opinions of what is on it. */
+const judge = (run: Run, { thrift, misjudge = 0 }: Habits) => {
+  const value = estimate(run, thrift)
+  if (!misjudge) return value
+  const wrong = (id: string) => (seeded(run.seed, 'opinion', id)() * 2 - 1) * misjudge
+  const sum = (ids: string[], share = 1) => ids.reduce((n, id) => n + wrong(id) * share, 0)
+  return value + sum(run.parts.map((p) => p.defId)) + sum(run.crew) + sum(run.deck, 1 / run.deck.length)
+}
 
 const distinct = (deck: string[]) => [...new Set(deck)].map((id) => deck.indexOf(id))
 
@@ -49,32 +60,33 @@ const steps = (run: Run, skip: Habits['skip'] = []): Run[] => {
   return out.filter((r): r is Run => !!r)
 }
 
-const best = (runs: Run[], thrift: number, from: number) =>
+const best = (runs: Run[], habits: Habits, from: number) =>
   runs.reduce<{ run: Run | null; value: number }>(
     (top, run) => {
-      const value = estimate(run, thrift)
+      const value = judge(run, habits)
       return value > top.value ? { run, value } : top
     },
     { run: null, value: from + WORTH_IT },
   )
 
 /** Parts in the order that pays best, one move at a time. */
-const arrange = (run: Run, thrift: number): Run => {
+const arrange = (run: Run, habits: Habits): Run => {
   let r = run
   for (let i = 0; i < r.parts.length; i++) {
     const moves = r.parts.flatMap((p, from) => r.parts.map((_, to) => (from === to ? null : movePartTo(r, p.uid, to)))).filter((x): x is Run => !!x)
-    const next = best(moves, thrift, estimate(r, thrift))
+    const next = best(moves, habits, judge(r, habits))
     if (!next.run) break
     r = next.run
   }
   return r
 }
 
-export const smartShop = (run: Run, { thrift, reserve, maxRestock, skip }: Habits): Run => {
+export const smartShop = (run: Run, habits: Habits): Run => {
+  const { reserve, maxRestock, skip } = habits
   let r = run
-  let value = estimate(r, thrift)
+  let value = judge(r, habits)
   for (;;) {
-    const next = best(steps(r, skip), thrift, value)
+    const next = best(steps(r, skip), habits, value)
     if (next.run) {
       r = next.run
       value = next.value
@@ -82,7 +94,7 @@ export const smartShop = (run: Run, { thrift, reserve, maxRestock, skip }: Habit
     }
     if (r.shop.reroll > maxRestock || r.money - r.shop.reroll < reserve) break
     r = reroll(r)!
-    value = estimate(r, thrift)
+    value = judge(r, habits)
   }
-  return arrange(r, thrift)
+  return arrange(r, habits)
 }
