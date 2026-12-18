@@ -11,6 +11,6 @@ export const reportFacts = (facts: Facts) => {
   const fresh = earnedBy(facts, (id) => id in now.earned)
   if (!fresh.length) return
   saveProgress({ ...now, earned: { ...now.earned, ...Object.fromEntries(fresh.map((a) => [a.id, Date.now()])) } })
-  sfx.discover()
-  for (const a of fresh) toast(`ACHIEVEMENT · ${a.name}`)
+  sfx.trophy()
+  for (const a of fresh) toast({ kind: 'achievement', label: 'ACHIEVEMENT', title: a.name, text: a.text })
 }

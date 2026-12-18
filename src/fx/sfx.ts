@@ -64,6 +64,8 @@ export const sfx = {
   info: () => tone(700, 0.05, 'triangle', 0.04),
   tick: () => tone(420, 0.03, 'triangle', 0.025),
   radio: () => { tone(1250, 0.05, 'square', 0.03); setTimeout(() => tone(1650, 0.07, 'square', 0.03), 70) },
+  /** An achievement: a rising fanfare with a bright ring on top. */
+  trophy: () => { [0, 4, 7, 12].forEach((n, i) => tone(523 * semi(n), 0.12, 'square', 0.05, 0, i * 0.07)); tone(2093, 0.3, 'triangle', 0.04, 0, 0.3); buzz([20, 30, 20, 30, 60]) },
   discover: () => { [0, 7, 12, 19].forEach((n, i) => tone(660 * semi(n), 0.09, 'triangle', 0.06, 0, i * 0.045)); buzz([10, 30, 10]) },
   total: (big: boolean) => {
     const notes = big ? [0, 4, 7, 12, 16] : [0, 7, 12]

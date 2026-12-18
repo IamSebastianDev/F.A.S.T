@@ -1,3 +1,4 @@
 import { grain } from '@grainular/grains'
+import { type ToastItem } from './toast-item'
 
-export const toasts = grain<{ id: number; text: string }[]>([])
+export const toasts = grain<ToastItem[]>([])

@@ -1,7 +1,31 @@
-import { $each, html } from '@grainular/nord'
+import { $each, html, mounted } from '@grainular/nord'
+import { type ToastItem } from '../state/toast-item'
 import { toasts } from '../state/toasts'
+import { sprite } from '../ui/sprite'
+import { TOAST_LEAVE_MS } from '../ui/toast-leave-ms'
+import { TOAST_MS } from '../ui/toast-ms'
 import './toasts.css'
 
-export const Toasts = () => html`
-  <div class="toasts">${$each(toasts).$withKey((t) => t.id).$as((t) => html`<div class="toast">${t.text}</div>`)}</div>
+const ICON: Record<ToastItem['kind'], string> = { achievement: 'trophy', unlock: 'unlocked' }
+
+/** Slides the notice away just before it is removed. */
+const leave = mounted<HTMLElement>((el) => {
+  const timer = window.setTimeout(() => el.classList.add('out'), TOAST_MS - TOAST_LEAVE_MS)
+  return () => clearTimeout(timer)
+})
+
+/** A notice: its icon in a lit tile, a small label, the name, and a line on what it is. */
+const notice = (t: ToastItem) => html`
+  <div class="toast toast-${t.kind}" style="--leave:${TOAST_LEAVE_MS}ms" ${leave}>
+    <span class="toast-icon">${sprite(ICON[t.kind], 36)}</span>
+    <div class="toast-body">
+      <em>${t.label}</em>
+      <b>${t.title}</b>
+      <small>${t.text}</small>
+    </div>
+    <i class="toast-shine"></i>
+  </div>
 `
+
+/** Notices along the top of the screen, newest last. */
+export const Toasts = () => html`<div class="toasts">${$each(toasts).$withKey((t) => t.id).$as(notice)}</div>`

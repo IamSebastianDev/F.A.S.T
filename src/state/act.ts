@@ -20,7 +20,7 @@ export const act = (fn: (r: Run) => Run | null, sound?: () => void): boolean => 
   sound?.()
   const { unlocked, profile } = checkUnlocks(next, K.profile())
   for (const id of unlocked) {
-    toast(`New technology unlocked: ${PART[id].name}`)
+    toast({ kind: 'unlock', label: 'NEW TECHNOLOGY', title: PART[id].name, text: 'Now in the shop.' })
     sfx.discover()
   }
   // The profile and the run are stored together: the run's autosave writes both.
