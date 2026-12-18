@@ -24,6 +24,14 @@ const ground = ({ g, width, height, scale, px }: Brush, weather: Weather) => {
   g.globalAlpha = 1
 }
 
+/** The road from one lap fraction to another, exactly: the end points, and every curve point between them. */
+const span = (path: Path, from: number, to: number): Path['pts'] => {
+  const first = path.indexAt(from) + 1
+  const last = path.indexAt(to)
+  const inner = Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => path.pts[(first + i) % path.pts.length])
+  return [path.at(from), ...inner, path.at(to)]
+}
+
 /** Stroke the points from `from` to `to`, wrapping around the lap. */
 const trace = (g: CanvasRenderingContext2D, pts: Path['pts'], from: number, to: number) => {
   g.beginPath()
@@ -53,9 +61,9 @@ const kerbs = ({ g, time }: Brush, path: Path, sections: SectionColours | undefi
     g.strokeStyle = color
     g.globalAlpha = live || sections.now < 0 ? 1 : 0.6
     g.setLineDash(live ? [] : [4, 4])
-    const from = path.indexAt(k / n)
-    const to = path.indexAt((k + 1) / n)
-    trace(g, path.pts, from, to + (to <= from ? path.pts.length : 0) + 1)
+    // Each kerb runs exactly over its own section, so neighbours meet end to end instead of overlapping.
+    const pts = span(path, k / n, (k + 1) / n)
+    trace(g, pts, 0, pts.length - 1)
   })
   g.globalAlpha = 1
 }

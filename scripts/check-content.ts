@@ -131,13 +131,14 @@ check(rules.legends.curve.length === rules.legends.rounds, 'rules.json legends',
 
 // Tracks and sections.
 
-/** Separate stretches of road must not touch, even with the wide kerb of the section being driven. */
-const MIN_GAP = ROAD.LIVE_KERB_WIDTH + 2
-/** A turn tighter than half the wide kerb folds the kerb's inner edge into a spike. */
-const MIN_RADIUS = ROAD.LIVE_KERB_WIDTH / 2
-/** Points sampled around the lap, and how far along it two of them must be to count as separate stretches. */
-const SAMPLES = 300
+/** Separate stretches of road must not touch, even with the wide kerb of the section being driven, and a little room. */
+const MIN_GAP = ROAD.LIVE_KERB_WIDTH + 3
+/** A turn must leave the wide kerb's inner edge some radius of its own, or the kerb folds into a notch or spike. */
+const MIN_RADIUS = ROAD.LIVE_KERB_WIDTH / 2 + 2
+/** Points sampled around the lap; how far along it two must be to count as separate stretches; and the span a bend is judged over. */
+const SAMPLES = 1200
 const SEPARATE = 45
+const BEND_SPAN = 2.5
 
 /** The closest two separate stretches of a drawn track come, and its tightest turn. */
 const roadShape = (corners: [number, number][]) => {
@@ -146,15 +147,16 @@ const roadShape = (corners: [number, number][]) => {
   const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1])
   const step = pts.reduce((sum, p, i) => sum + dist(p, pts[(i + 1) % SAMPLES]), 0) / SAMPLES
   let gap = Infinity
-  for (let i = 0; i < SAMPLES; i++) {
-    for (let j = i + 1; j < SAMPLES; j++) {
+  for (let i = 0; i < SAMPLES; i += 2) {
+    for (let j = i + 2; j < SAMPLES; j += 2) {
       if (Math.min(j - i, SAMPLES - (j - i)) * step >= SEPARATE) gap = Math.min(gap, dist(pts[i], pts[j]))
     }
   }
-  // The radius of the circle through each point and its neighbours three samples away.
+  // The radius of the circle through each point and its neighbours BEND_SPAN along the road either side.
+  const k = Math.max(1, Math.round(BEND_SPAN / step))
   let radius = Infinity
   for (let i = 0; i < SAMPLES; i++) {
-    const [a, b, c] = [pts[(i - 3 + SAMPLES) % SAMPLES], pts[i], pts[(i + 3) % SAMPLES]]
+    const [a, b, c] = [pts[(i - k + SAMPLES) % SAMPLES], pts[i], pts[(i + k) % SAMPLES]]
     const area = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2
     if (area > 1e-6) radius = Math.min(radius, (dist(a, b) * dist(b, c) * dist(c, a)) / (4 * area))
   }

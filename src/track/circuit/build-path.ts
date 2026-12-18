@@ -4,9 +4,29 @@ import { OUTLINE } from './outline'
 
 type Point = [number, number]
 
-/** Catmull-Rom interpolation of one coordinate between b and c. */
-const spline = (a: number, b: number, c: number, d: number, t: number) =>
-  0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
+/**
+ * A point between p1 and p2 (u from 0 to 1) on a centripetal Catmull-Rom curve through p0..p3. Unlike the
+ * uniform kind, it never forms a cusp or a small loop where corners are unevenly spaced, which would draw the
+ * kerbs with notches and spikes.
+ */
+const spline = (p0: Point, p1: Point, p2: Point, p3: Point, u: number): Point => {
+  const knot = (a: Point, b: Point) => Math.max(1e-6, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])))
+  const t0 = 0
+  const t1 = t0 + knot(p0, p1)
+  const t2 = t1 + knot(p1, p2)
+  const t3 = t2 + knot(p2, p3)
+  const t = t1 + (t2 - t1) * u
+  const lerp = (a: Point, b: Point, ta: number, tb: number): Point => {
+    const w = (t - ta) / (tb - ta)
+    return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]
+  }
+  const a1 = lerp(p0, p1, t0, t1)
+  const a2 = lerp(p1, p2, t1, t2)
+  const a3 = lerp(p2, p3, t2, t3)
+  const b1 = lerp(a1, a2, t0, t2)
+  const b2 = lerp(a2, a3, t1, t3)
+  return lerp(b1, b2, t1, t2)
+}
 
 /** Room kept between the road's centre line and the picture's edge: half the widest kerb, and a little. */
 const EDGE = ROAD.LIVE_KERB_WIDTH / 2 + 2
@@ -39,8 +59,8 @@ export const buildPath = (corners: Point[]) => {
     const p2 = corners[(i + 1) % n]
     const p3 = corners[(i + 2) % n]
     return Array.from({ length: OUTLINE.STEPS }, (_, k): Point => {
-      const t = k / OUTLINE.STEPS
-      return [spline(p0[0], p1[0], p2[0], p3[0], t), spline(p0[1], p1[1], p2[1], p3[1], t) + OUTLINE.OFFSET_Y]
+      const [x, y] = spline(p0, p1, p2, p3, k / OUTLINE.STEPS)
+      return [x, y + OUTLINE.OFFSET_Y]
     })
   })
   const pts = fitInside(curve)
