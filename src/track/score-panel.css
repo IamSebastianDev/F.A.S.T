@@ -241,6 +241,10 @@
   pointer-events: none;
 }
 
+.gauge-delta.times {
+  background: var(--xboost);
+}
+
 .gauge-delta.neg {
   background: var(--red);
 }

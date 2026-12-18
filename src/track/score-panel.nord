@@ -14,6 +14,9 @@ import './score-panel.css'
 
 type ScorePanelProps = { race: Race }
 
+/** Red for a loss (−10, ×0.4), pink for a ×Boost; anything else keeps its gauge's colour. */
+const deltaClass = (amount: string) => (/^(−|×0)/.test(amount) ? 'neg' : amount.startsWith('×') ? 'times' : '')
+
 /** BASE × BOOST = PACE for the section being scored, with what each step added, and what it did to your position. */
 export const ScorePanel = ({ race }: ScorePanelProps) => {
   const { readout, bump, pace, played, phase, session, at, prevOrder, result, track } = race
@@ -22,7 +25,7 @@ export const ScorePanel = ({ race }: ScorePanelProps) => {
 
   /** The amount the last step added, floating on the gauge it changed. */
   const delta = (gauge: keyof Omit<Bump, 'n'>) =>
-    region(bump, (b) => (b[gauge] ? html`<span class="gauge-delta ${b[gauge]!.startsWith('−') ? 'neg' : ''}">${b[gauge]}</span>` : html``))
+    region(bump, (b) => (b[gauge] ? html`<span class="gauge-delta ${deltaClass(b[gauge]!)}">${b[gauge]}</span>` : html``))
   const bumped = (gauge: keyof Omit<Bump, 'n'>) => pick(bump, (b) => (b[gauge] ? `bump-${b.n % 2}` : ''))
 
   /** Whether the card just played fitted its section. */

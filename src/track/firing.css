@@ -15,10 +15,14 @@
   box-shadow: 0 0 0 2px var(--cyan), 0 0 18px var(--cyan);
 }
 
-.fire-mult,
-.fire-xmult {
+.fire-mult {
   border-color: var(--amber) !important;
   box-shadow: 0 0 0 2px var(--amber), 0 0 18px var(--amber);
+}
+
+.fire-xmult {
+  border-color: var(--xboost) !important;
+  box-shadow: 0 0 0 2px var(--xboost), 0 0 18px var(--xboost);
 }
 
 .fire-bad {
@@ -55,7 +59,7 @@
 }
 
 .pop-xmult {
-  background: var(--amber);
+  background: var(--xboost);
   font: var(--type-l);
 }
 

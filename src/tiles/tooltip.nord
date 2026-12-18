@@ -12,6 +12,7 @@ import { tag } from '../ui/tag'
 import { untag } from '../ui/untag'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
+import { cardLine } from './card-line.nord'
 import { SubjectDetail } from './subject-detail.nord'
 import { type Known } from './known'
 import './tooltip.css'
@@ -72,7 +73,7 @@ export const Tooltip = ({ known, actions, note }: TooltipProps) => {
 
     const plainCard = shown.kind === 'card' && !tapped
     if (plainCard && !hasHiddenRule(shown.id)) return html``
-    const body = plainCard ? html`<div class="in-line t-boost">${CARD[shown.id].text}</div>` : html`<SubjectDetail subject=${shown} known=${k} />`
+    const body = plainCard ? cardLine(shown.id) : html`<SubjectDetail subject=${shown} known=${k} />`
 
     const name = anchorName('tip')
     return html`

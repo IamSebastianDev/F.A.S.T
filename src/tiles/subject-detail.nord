@@ -17,6 +17,7 @@ import { WEATHER } from '../game/defs/weather'
 import { describeTrait } from '../game/describe-trait'
 import { traitHint } from '../game/trait-hint'
 import { type Subject } from '../state/subject'
+import { cardLine } from './card-line.nord'
 import { type Known } from './known'
 
 type Of<K extends Subject['kind']> = Extract<Subject, { kind: K }>
@@ -28,7 +29,7 @@ const traitClass = ({ effect }: Trait): string => {
   if (effect.amount < 0) return 't-bad'
   if (effect.kind === 'money') return 't-money'
   if (effect.kind === 'stat') return 't-base'
-  return 't-boost'
+  return effect.kind === 'xmult' ? 't-xboost' : 't-boost'
 }
 
 /** A multiplier as the player reads it: ×2, ×1.5, ×½. */
@@ -55,10 +56,11 @@ const weather = ({ weather }: Of<'weather'>) => {
 
 const crew = ({ id }: Of<'crew'>) => {
   const c = CREW[id]
+  const boost = c.traits?.find((t) => t.effect.kind === 'mult' || t.effect.kind === 'xmult')
   return html`
     <div class="in-title">${c.name}</div>
     <div class="in-sub">Crew · ${c.role}</div>
-    <div class="in-line">${c.text}</div>
+    <div class="in-line ${boost ? traitClass(boost) : ''}">${c.text}</div>
     <div class="in-note">Salary $${c.salary} after every race</div>
   `
 }
@@ -71,7 +73,7 @@ const card = ({ id }: Of<'card'>) => {
     <div class="in-title">${c.name}</div>
     <div class="in-sub">Driving card</div>
     <div class="in-line">${fits}</div>
-    <div class="in-line t-boost">${c.text}</div>
+    ${cardLine(id)}
     ${any ? '' : html`<div class="in-line t-bad">On any other section: ×${MISS_FACTOR} Boost.</div>`}
     ${c.mod ? modLine(CARD_MOD[c.mod]) : ''}
   `

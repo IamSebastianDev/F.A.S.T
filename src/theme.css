@@ -86,12 +86,15 @@
   --dim: #7c879f;
   /* Accents, and their light tints for text on dark. */
   --amber: #ffb000;
+  /* Boost comes in two kinds: +Boost is amber, ×Boost is pink. */
+  --xboost: #ff6bd6;
   --cyan: #3fd0ff;
   --red: #ff4d5e;
   --green: #7be06a;
   --green-dark: #2d8a3d;
   --orange: #ff7a2f;
   --tint-amber: #ffe2a0;
+  --tint-xboost: #ffc4ee;
   --tint-cyan: #c9f1ff;
   --tint-red: #ffb3bb;
   /* The start light before it comes on. */

@@ -28,7 +28,7 @@
 .card-corner b {
   font: var(--type-l);
   line-height: .8;
-  color: var(--amber);
+  color: var(--xboost);
 }
 
 .card-corner b.alt {

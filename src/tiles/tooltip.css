@@ -67,6 +67,11 @@
   color: var(--tint-amber);
 }
 
+.t-xboost {
+  border-left-color: var(--xboost);
+  color: var(--tint-xboost);
+}
+
 .t-money {
   border-left-color: var(--green);
   color: var(--green);

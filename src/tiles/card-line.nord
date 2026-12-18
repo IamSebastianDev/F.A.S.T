@@ -1,0 +1,5 @@
+import { html } from '@grainular/nord'
+import { CARD } from '../game/defs/card'
+
+/** What a driving card does, as a tooltip line, in the colour of ×Boost when it multiplies. */
+export const cardLine = (id: string) => html`<div class="in-line ${CARD[id].factor === 1 ? '' : 't-xboost'}">${CARD[id].text}</div>`
