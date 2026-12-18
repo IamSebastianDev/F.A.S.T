@@ -233,11 +233,11 @@
   }
 }
 
-/* Skipped: everything is simply there. */
+/* Skipped: the reveal starts as if it had long been playing, so everything in it is at its end. Shortening the
+   animations instead would also speed up the endless ones, such as the cursor's blink on the button. */
 .results.instant,
 .results.instant * {
-  animation-delay: 0s !important;
-  animation-duration: .01s !important;
+  animation-delay: -10s !important;
 }
 
 /* ───────── detail ───────── */
