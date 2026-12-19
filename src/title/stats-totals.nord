@@ -46,6 +46,8 @@ export const StatsTotals = ({ stats: s }: StatsTotalsProps) => {
           ['Restocks', big(s.restocks)],
           ['Parts bought', big(s.partsBought)],
           ['Parts sold', big(s.partsSold)],
+          ['Upgrades', big(s.partsUpgraded)],
+          ['Upgrades broken', big(s.partsBroken)],
           ['Cards bought', big(s.cardsBought)],
           ['Crew hired', big(s.crewHired)],
         ])}

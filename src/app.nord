@@ -8,6 +8,7 @@ import { initInput } from './input/init-input'
 import { padConnected } from './input/pad-connected'
 import { usingPad } from './input/using-pad'
 import { Overview } from './overview/overview.nord'
+import { PerkScreen } from './perks/perk-screen.nord'
 import { Results } from './results/results.nord'
 import { Backdrop } from './shell/backdrop.nord'
 import { fitStage } from './shell/fit-stage'
@@ -50,6 +51,7 @@ const SCREENS: Record<ScreenName, (r: Run) => Fragment> = {
   hq: () => html`<Hq />`,
   overview: (r) => html`<Overview run=${r} onContinue=${advanceSeason} />`,
   shop: (r) => html`<Garage run=${r} onStart=${goToStage('session')} onOverview=${goToStage('overview')} />`,
+  perks: (r) => html`<PerkScreen run=${r} />`,
   session: (r) => html`<Session run=${r} onFinish=${finishRun} />`,
   over: (r) => html`<EndScreen run=${r} won=${false} />`,
   champion: (r) => html`<EndScreen run=${r} won=${true} />`,

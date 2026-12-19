@@ -12,10 +12,10 @@ import { stored } from './stored'
 /** The active career as last written. */
 export const career = grain<Save | null>(null)
 
-// Autosave: the overview and the garage are saved as they change; a finished session saves the overview that follows it.
+// Autosave: the overview, the garage and the choice of a perk are saved as they change; a finished session saves the overview that follows it.
 // A fresh champion is saved too, so the legends can still be taken on after quitting.
 // A session in progress is never saved, so quitting mid-session returns to the garage before it.
-const SAVED_AS_IS = ['shop', 'overview', 'champion']
+const SAVED_AS_IS = ['shop', 'overview', 'perks', 'champion']
 /** Results that lead somewhere the run can be picked up again. */
 const resumes = (r: Run) => r.stage === 'results' && (r.summary?.outcome === 'continue' || (r.summary?.outcome === 'champion' && !inLadder(r)))
 run.subscribe((r) => {

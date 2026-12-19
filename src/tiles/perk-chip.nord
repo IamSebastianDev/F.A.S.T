@@ -1,0 +1,14 @@
+import { html } from '@grainular/nord'
+import { PERK } from '../game/defs/perk'
+import { sprite } from '../ui/sprite'
+import { bindTile } from './bind-tile'
+import './perk-chip.css'
+
+const noTap = () => {}
+
+/** A perk the driver has, as a small badge; what it does is in the tooltip. */
+export const PerkChip = ({ id }: { id: string }) => {
+  const { icon, color } = PERK[id]
+  const { grab, reg, enter, leave } = bindTile({ subject: { kind: 'perk', id }, onTap: noTap })
+  return html`<div class="perk-chip" style="--c:${color}" ${grab} ${reg} ${enter} ${leave}>${sprite(icon, 24, color)}</div>`
+}

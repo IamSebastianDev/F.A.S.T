@@ -3,6 +3,7 @@ import { AI } from '../ai'
 import { RULES } from '../rules'
 import { WEEKENDS } from '../weekends'
 import { CARD } from '../defs/card'
+import { cardFits } from '../defs/card-fits'
 import { DRIVER } from '../defs/driver'
 import { type LegendDef } from '../defs/legend-def'
 import { LEGEND } from '../defs/legend'
@@ -51,5 +52,5 @@ export const aiPace = (id: string, weekend: number, section: SectionType, card: 
   const curve = legend ? RULES.legends.curve[Math.min(weekend - WEEKENDS, RULES.legends.curve.length) - 1] : AI.curve[Math.min(weekend, AI.curve.length) - 1]
   const mult = d.strength * curve * (legend ? styleFactor(legend, section, weather, at) : 1)
   const spread = spreadOf(id)
-  return Math.round(chips * mult * cardFactor(card, section, { leading: at.leading, weather }) * (1 - spread / 2 + rng() * spread))
+  return Math.round(chips * mult * cardFactor(card, cardFits(card, section), { leading: at.leading, weather }) * (1 - spread / 2 + rng() * spread))
 }

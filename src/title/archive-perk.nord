@@ -1,0 +1,17 @@
+import { html } from '@grainular/nord'
+import { type PerkDef } from '../game/defs/perk-def'
+import { sprite } from '../ui/sprite'
+import './archive-perk.css'
+
+type ArchivePerkProps = { perk: PerkDef; found: boolean }
+
+/** A perk's row in the archive; its name and effect once it has been chosen in a season. */
+export const ArchivePerk = ({ perk, found }: ArchivePerkProps) => html`
+  <div class="arch-perk ${found ? '' : 'unmet'}" style="${found ? `--c:${perk.color}` : ''}" data-nav-item>
+    <i>${found ? sprite(perk.icon, 40, perk.color) : html`<b>?</b>`}</i>
+    <div>
+      <b>${found ? perk.name : 'Unknown perk'}</b>
+      <small>${found ? perk.text : 'Choose it after a race.'}</small>
+    </div>
+  </div>
+`

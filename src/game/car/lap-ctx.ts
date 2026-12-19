@@ -15,4 +15,9 @@ export type LapCtx = {
   card: string
   /** Fitting cards already played this lap. */
   streak: number
+  /** 0 for the first section of the lap. */
+  sec: number
+  quali: boolean
+  /** Whether a wrong card has already been made to fit this lap. */
+  improvised: boolean
 }

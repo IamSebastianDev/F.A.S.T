@@ -7,6 +7,8 @@ export type Score = {
   pace: number
   wear: number
   match: boolean
+  /** A wrong card that a perk made fit. */
+  improvised: boolean
   conditionBefore: number
   conditionAfter: number
   reliability: number

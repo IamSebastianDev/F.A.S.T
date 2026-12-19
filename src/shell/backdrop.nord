@@ -8,6 +8,7 @@ import './backdrop.css'
 const MOOD: Record<Stage, string> = {
   overview: 'garage',
   shop: 'garage',
+  perks: 'garage',
   session: 'track',
   results: 'track',
   over: 'over',

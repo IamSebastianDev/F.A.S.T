@@ -46,17 +46,16 @@ export const Strategy = () => {
   const close = () => strategyView.set(null)
   const picked = grain<number | null>(null)
 
-  /** Take a card out of the deck, unless it is already as small as a deck may be. */
+  /** Take a card out of the deck. Not possible without the race points, or when the deck is as small as it may be. */
   const removeAt = (idx: number) => {
     picked.set(null)
-    if (run()!.deck.length <= DECK_SIZE.MIN) return
     if (removeCard(idx)) strategyView.set({ deck: run()!.deck, edit: true })
   }
   const remove = () => {
     const idx = picked()
     if (idx != null) removeAt(idx)
   }
-  /** Controller: X removes the card under the cursor, as X sells in the garage. */
+  /** Controller: X removes the card under the cursor. */
   const pad: PadHandler = (btn, subject) => {
     if (btn !== 'x' || subject?.kind !== 'card' || subject.idx == null) return false
     removeAt(subject.idx)
@@ -74,11 +73,12 @@ export const Strategy = () => {
         <CardTile id=${id} subject=${{ kind: 'card', id, owned: true, idx }} onTap=${pickCard(idx)} state=${pick(picked, (p) => (p === idx ? 'sel' : ''))} />
       </div>
     `)
-    const count = view.pile ? `${view.pile.length} of ${view.deck.length} left to draw` : `${view.deck.length} cards · hand of ${RULES.handSize}`
-    const locked = pick(picked, (p) => (p == null || view.deck.length <= DECK_SIZE.MIN ? 'off' : ''))
+    const points = run()?.racePoints ?? 0
+    const count = view.pile ? `${view.pile.length} of ${view.deck.length} left to draw` : `${view.deck.length} cards, at least ${DECK_SIZE.MIN} · hand of ${RULES.handSize} · ${points} RP left`
+    const locked = pick(picked, (p) => (p == null || view.deck.length <= DECK_SIZE.MIN || points < RULES.cardRemoveCost ? 'off' : ''))
 
     return html`
-      <div class="panel strategy" ${view.edit ? onPad(pad, [{ btn: 'X', text: `Remove +$${RULES.cardSellValue}` }]) : ''}>
+      <div class="panel strategy" ${view.edit ? onPad(pad, [{ btn: 'X', text: `Remove ${RULES.cardRemoveCost} RP` }]) : ''}>
         <div class="sheet-head">
           <span class="sheet-title">RACE STRATEGY</span>
           <div class="strat-cover">
@@ -89,7 +89,7 @@ export const Strategy = () => {
         <div class="strat-grid" data-nav-scroll>${cards}</div>
         <div class="strat-foot">
           <span>${count}</span>
-          ${view.edit ? html`<Button size="sm" variant="danger" state=${locked} sound=${() => {}} onClick=${remove}>REMOVE +$${RULES.cardSellValue}</Button>` : ''}
+          ${view.edit ? html`<Button size="sm" variant="danger" state=${locked} sound=${() => {}} onClick=${remove}>REMOVE ${RULES.cardRemoveCost} RP</Button>` : ''}
         </div>
       </div>
     `

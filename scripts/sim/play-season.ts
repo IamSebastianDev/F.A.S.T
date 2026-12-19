@@ -9,6 +9,7 @@ import { kindOf } from '../../src/game/season/kind-of'
 import { newRun } from '../../src/game/season/new-run'
 import { type Stats } from '../../src/game/stats/stats'
 import { drive } from './drive'
+import { pickPerk } from './pick-perk'
 import { simpleShop } from './simple-shop'
 import { smartShop, type Habits } from './smart-shop'
 
@@ -26,6 +27,7 @@ export const playSeason = (seed: number, player: Player): Season => {
   let run = newRun(seed, DEFAULT_CAR)
   const races: Race[] = []
   while (run.stage !== 'over' && run.stage !== 'champion') {
+    if (run.stage === 'perks') run = pickPerk(run, !!player.habits)
     run = { ...run, stage: 'shop' }
     run = player.habits ? smartShop(run, player.habits) : simpleShop(run)
     const result = drive(run, !!player.habits && !player.habits.skip?.includes('planning'))

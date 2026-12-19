@@ -1,4 +1,4 @@
 import { RULES } from '../rules'
-import { perk } from './perk'
+import { crewBonus } from './crew-bonus'
 
-export const handSize = (crew: string[]) => RULES.handSize + perk(crew, 'handSize')
+export const handSize = (crew: string[]) => RULES.handSize + crewBonus(crew, 'handSize')

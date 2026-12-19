@@ -1,0 +1,16 @@
+import { html } from '@grainular/nord'
+import { PERK } from '../game/defs/perk'
+import { sprite } from '../ui/sprite'
+import './perk-card.css'
+
+/** A perk laid out in full: its art, its name and what it does. */
+export const PerkCard = ({ id }: { id: string }) => {
+  const { icon, color, name, text } = PERK[id]
+  return html`
+    <div class="perk-card" style="--c:${color}">
+      <i>${sprite(icon, 96, color)}</i>
+      <b>${name}</b>
+      <p>${text}</p>
+    </div>
+  `
+}

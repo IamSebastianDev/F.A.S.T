@@ -23,7 +23,7 @@ type BuildRowProps = {
   crewDrop?: Directive
   /** uid of the part that was just dropped, for the landing animation. */
   landed?: () => string
-  /** Reactive classes and score pops per part and crew member, while a section is being scored. */
+  /** Reactive classes and pops per part and crew member: while a section is being scored, or a part is upgraded. */
   partState?: (uid: string) => Subscribable<string>
   partPop?: (uid: string) => Fragment
   crewState?: (id: string) => Subscribable<string>

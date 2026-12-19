@@ -9,6 +9,7 @@ import { type ScreenName } from './screen-name'
 const SCREEN: Record<Run['stage'], ScreenName> = {
   overview: 'overview',
   shop: 'shop',
+  perks: 'perks',
   session: 'session',
   results: 'session',
   over: 'over',

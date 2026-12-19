@@ -1,0 +1,15 @@
+.perk-chip {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--c) 16%, var(--inset));
+  border: var(--bw-2) solid var(--c);
+  box-shadow: var(--raised);
+}
+
+.perk-chip:hover {
+  filter: brightness(1.3);
+}

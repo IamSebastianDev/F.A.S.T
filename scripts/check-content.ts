@@ -13,6 +13,7 @@ import legends from '../src/content/legends.json'
 import modifiers from '../src/content/modifiers.json'
 import music from '../src/content/music.json'
 import parts from '../src/content/parts.json'
+import perks from '../src/content/perks.json'
 import rules from '../src/content/rules.json'
 import sections from '../src/content/sections.json'
 import stats from '../src/content/stats.json'
@@ -31,8 +32,8 @@ import { ROAD } from '../src/track/circuit/road'
 /** A list of every member of a union: the compiler rejects it if one is missing or unknown. */
 const every = <T extends string>() => <const L extends readonly T[]>(list: L & ([T] extends [L[number]] ? unknown : 'is missing a member')) => list as readonly T[]
 
-const EFFECTS = every<Effect['kind']>()(['stat', 'mult', 'xmult', 'money', 'wear', 'weatherproof', 'amp'])
-const PERS = every<Per>()(['engine', 'part', 'defect', 'money5', 'before', 'after', 'streak', 'kind'])
+const EFFECTS = every<Effect['kind']>()(['stat', 'base', 'mult', 'xmult', 'money', 'wear', 'weatherproof', 'amp'])
+const PERS = every<Per>()(['engine', 'part', 'defect', 'money5', 'before', 'after', 'streak', 'kind', 'ahead', 'empty', 'level', 'point'])
 const UNLOCKS = every<Unlock['kind']>()(['breakdown', 'category', 'money', 'win'])
 const STYLES = every<LegendStyle['kind']>()(['clean', 'wall', 'steady', 'gambler', 'chaser', 'weather', 'section', 'lap', 'quali'])
 const MOMENTS = every<AchievementWhen['on']>()(['session', 'section', 'legend', 'weekend', 'weekend-flawless', 'season', 'car', 'traits', 'tracks', 'seen'])
@@ -75,7 +76,7 @@ const traitCheck = (t: AnyTrait, where: string) => {
   if (t.effect?.kind !== 'weatherproof') check(typeof t.effect?.amount === 'number', where, 'effect has no amount')
   if (t.per != null) oneOf(t.per, PERS, where, 'per')
   const w = t.when ?? {}
-  for (const k of Object.keys(w)) oneOf(k, ['weather', 'lap', 'pos', 'state', 'bay', 'after', 'section', 'match'], where, 'condition')
+  for (const k of Object.keys(w)) oneOf(k, ['weather', 'lap', 'pos', 'state', 'bay', 'after', 'section', 'match', 'opening', 'quali'], where, 'condition')
   for (const x of (w.weather as string[] | undefined) ?? []) oneOf(x, WEATHERS, where, 'weather')
   for (const x of (w.section as string[] | undefined) ?? []) oneOf(x, SECTIONS, where, 'section')
   if (w.lap != null) oneOf(w.lap, LAPS, where, 'lap')
@@ -113,6 +114,14 @@ for (const c of cards as unknown as { id: string; icon: string; fits: string | s
 }
 unique(crew, 'crew.json')
 for (const c of crew as unknown as { id: string; traits?: AnyTrait[] }[]) (c.traits ?? []).forEach((t, i) => traitCheck(t, `crew.json ${c.id} trait ${i}`))
+unique(perks, 'perks.json')
+for (const p of perks as unknown as { id: string; icon: string; traits?: AnyTrait[]; fitsIn?: string[] }[]) {
+  const at = `perks.json ${p.id}`
+  check(p.icon in SPRITES, at, `sprite "${p.icon}" does not exist`)
+  check(Object.keys(p).some((k) => !['id', 'name', 'icon', 'color', 'text'].includes(k)), at, 'does nothing')
+  ;(p.traits ?? []).forEach((t, i) => traitCheck(t, `${at} trait ${i}`))
+  for (const w of p.fitsIn ?? []) oneOf(w, WEATHERS, at, 'weather')
+}
 unique([...drivers, ...legends], 'drivers.json + legends.json')
 for (const d of [...drivers, ...legends] as unknown as { id: string; profile: Record<string, number> }[]) {
   for (const s of PERF) check(typeof d.profile[s] === 'number', `${d.id}`, `profile has no ${s}`)

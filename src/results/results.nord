@@ -8,6 +8,7 @@ import { stepLabel } from '../game/season/step-label'
 import { type Run } from '../game/season/run'
 import { type Summary } from '../game/season/summary'
 import { trackOf } from '../game/season/track-of'
+import { type Deeds } from '../game/session/deeds'
 import { buzz } from '../fx/buzz'
 import { sfx } from '../fx/sfx'
 import { modalOpen } from '../state/modal-open'
@@ -38,6 +39,12 @@ const COUNT_MS = 600
 const STAMPED = 1
 const LISTED = 2
 const PAYSLIP = 3
+
+const DEEDS: [keyof Deeds, (n: number) => string][] = [
+  ['flawless', (n) => `flawless ${n === 1 ? 'lap' : 'laps'}`],
+  ['fastest', (n) => `fastest ${n === 1 ? 'lap' : 'laps'}`],
+  ['overtakes', (n) => (n === 1 ? 'overtake' : 'overtakes')],
+]
 
 const signed = (amount: number) => `${amount < 0 ? '−' : '+'}$${Math.abs(amount)}`
 
@@ -161,6 +168,14 @@ export const Results = ({ run, onContinue }: ResultsProps) => {
       : html``,
   )
 
+  const earned = summary.points
+  const points = html`
+    <div class="cash-points ${pick(done, (d) => (d ? 'in' : ''))}">
+      <span>Race points</span><b>${run.racePoints}</b>
+      <small>${earned ? `+${earned}: ${DEEDS.filter(([k]) => summary.deeds[k]).map(([k, label]) => `${summary.deeds[k]} ${label(summary.deeds[k])}`).join(', ')}` : 'None this session'}</small>
+    </div>
+  `
+
   const medal = podium ? MEDAL[summary.pos] : out ? 'var(--red)' : 'var(--text)'
   const stage = pick(beat, (b) => `${b >= STAMPED ? 'stamped' : ''} ${b >= LISTED ? 'listed' : ''}`)
 
@@ -197,6 +212,7 @@ export const Results = ({ run, onContinue }: ResultsProps) => {
               </div>
             `)}
             <div class="cash-total ${pick(done, (d) => (d ? 'in' : ''))}"><span>Bank</span><b>$${pick(bank, big)}</b><small>${signed(summary.total)} this session</small></div>
+            ${points}
             ${notes}
           </div>
         </div>

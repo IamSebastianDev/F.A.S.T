@@ -34,6 +34,20 @@
   background-image: repeating-linear-gradient(90deg, var(--shade-1) 0 2px, transparent 2px 6px);
 }
 
+/* In the garage the art gets half the tile, with room for a larger icon above the IN PLACE strip. */
+.garage-screen .baytile-top {
+  height: 66px;
+}
+
+.garage-screen .baytile-top:has(.order) {
+  padding-bottom: 14px;
+}
+
+.garage-screen .baytile-top .sprite {
+  width: 42px;
+  height: 42px;
+}
+
 /* The name takes the room under the icon, up to two lines. */
 .baytile .tile-name {
   flex: 1;

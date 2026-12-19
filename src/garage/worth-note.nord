@@ -1,7 +1,8 @@
 import { html, type Fragment } from '@grainular/nord'
 import { sellValue } from '../game/car/sell-value'
+import { run } from '../state/run'
 import { type Subject } from '../state/subject'
 
 /** What a fitted part sells for right now, at the foot of its tooltip. */
 export const worthNote = (s: Subject): Fragment | string =>
-  s.kind === 'part' && s.owned ? html`<div class="in-note">Sells for <b class="in-money">$${sellValue(s.part)}</b></div>` : ''
+  s.kind === 'part' && s.owned ? html`<div class="in-note">Sells for <b class="in-money">$${sellValue(s.part, run()?.perks ?? [])}</b></div>` : ''

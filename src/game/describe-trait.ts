@@ -8,6 +8,7 @@ export const describeTrait = (t: Trait): string => {
   const e = t.effect
   let s = ''
   if (e.kind === 'stat') s = `${e.amount >= 0 ? '+' : '−'}${Math.abs(e.amount)} ${STAT_NAME[e.stat]}`
+  else if (e.kind === 'base') s = `+${e.amount} Base`
   else if (e.kind === 'mult') s = `${e.amount >= 0 ? '+' : '−'}${fmt(Math.abs(e.amount))} Boost`
   else if (e.kind === 'xmult') s = `×${fmt(e.amount)} Boost`
   else if (e.kind === 'money') s = `${e.amount >= 0 ? '+' : '−'}$${Math.abs(e.amount)}`
@@ -19,6 +20,7 @@ export const describeTrait = (t: Trait): string => {
       engine: ' per Engine part', part: ' per installed part', defect: ' per defect on your car',
       money5: ' per $5 held', before: ' per part in earlier bays', after: ' per part in later bays',
       streak: ' per fitting card played earlier this lap', kind: ' per part of its kind',
+      ahead: ' per car ahead', empty: ' per empty bay', level: ' per part level', point: ' per unspent race point',
     }[t.per]
   }
   if (t.cap) s += ` (max ${fmt(t.cap)})`

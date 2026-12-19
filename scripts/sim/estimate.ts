@@ -9,6 +9,7 @@ import { sessionMoney } from '../../src/game/scoring/session-money'
 import { drawHand } from '../../src/game/session/draw-hand'
 import { seeded } from '../../src/game/session/seeded'
 import { shuffle } from '../../src/game/session/shuffle'
+import { carOf } from '../../src/game/season/car-of'
 import { trackOf } from '../../src/game/season/track-of'
 import { type Run } from '../../src/game/season/run'
 import { WEEKENDS } from '../../src/game/weekends'
@@ -26,7 +27,7 @@ const HORIZON = 6
 const paceOver = (run: Run, { sections, weather }: Session): number => {
   // A defect nobody has seen yet is not priced in.
   const parts = run.parts.map((p) => (p.defect && !p.defectKnown ? { ...p, defect: null } : p))
-  const car = { parts, crew: run.crew, money: run.money }
+  const car = { ...carOf(run), parts }
   const laps = weather.map((w, l) =>
     sections.map((_, sec) => cellOf(car, { weather: w, lap: l + 1, laps: weather.length, sections, sec, pos: POS, field: FIELD, condition: 100, streak: sec })),
   )
@@ -52,7 +53,7 @@ export const estimate = (run: Run, thrift: number): number => {
   const race: Session = { sections: trackOf(run).sections, weather: weekend.weather.RACE, weight: 0.6 }
   const left = (WEEKENDS - run.weekend) * 3 + (2 - run.sessionIdx)
   const soon = Math.min(left, HORIZON)
-  const cash = sessionMoney({ parts: run.parts, crew: run.crew, money: run.money }).reduce((sum, m) => sum + m.amount, 0)
+  const cash = sessionMoney(carOf(run)).reduce((sum, m) => sum + m.amount, 0)
   const salaries = run.crew.reduce((sum, id) => sum + CREW[id].salary, 0) / 3
   const purse = run.money + soon * (interest(run.money, run.crew) + cash - salaries)
   return race.weight * paceOver(run, race) + AVERAGE.weight * paceOver(run, AVERAGE) + thrift * (soon / HORIZON) * purse

@@ -382,6 +382,7 @@ export const createRace = (start: Run) => {
       flawlessLaps,
       plays,
       ledAll,
+      deeds: s.deeds,
     }
   }
 

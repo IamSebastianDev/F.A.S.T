@@ -5,6 +5,7 @@ import { CARD } from '../game/defs/card'
 import { CREW } from '../game/defs/crew'
 import { partPrice } from '../game/car/part-price'
 import { sfx } from '../fx/sfx'
+import { run } from '../state/run'
 import { selected } from '../state/selected'
 import { type Subject } from '../state/subject'
 import { Button } from '../ui/button.nord'
@@ -15,6 +16,7 @@ import { hire } from './hire'
 import { removeCard } from './remove-card'
 import { sell } from './sell'
 import { shift } from './shift'
+import { upgradeButton } from './upgrade-button.nord'
 
 type Of<K extends Subject['kind']> = Extract<Subject, { kind: K }>
 
@@ -26,9 +28,10 @@ const move = (uid: string, by: -1 | 1) => () => {
 const part = (s: Of<'part'>) =>
   s.owned
     ? html`
+        ${upgradeButton(s.part)}
         <Button size="sm" sound=${sfx.select} onClick=${move(s.part.uid, -1)}>◀ EARLIER</Button>
         <Button size="sm" sound=${sfx.select} onClick=${move(s.part.uid, 1)}>LATER ▶</Button>
-        <Button size="sm" variant="danger" sound=${() => {}} onClick=${() => sell(s.part.uid)}>SELL $${sellValue(s.part)}</Button>
+        <Button size="sm" variant="danger" sound=${() => {}} onClick=${() => sell(s.part.uid)}>SELL $${sellValue(s.part, run()?.perks ?? [])}</Button>
       `
     : html`<Button size="sm" variant="go" sound=${() => {}} onClick=${() => buyPartAt(s.shopIdx!)}>BUY $${partPrice(s.part)}</Button>`
 
@@ -39,10 +42,10 @@ const crew = (s: Of<'crew'>) =>
 
 const card = (s: Of<'card'>) =>
   s.owned
-    ? html`<Button size="sm" variant="danger" sound=${() => {}} onClick=${() => removeCard(s.idx)}>REMOVE +$${RULES.cardSellValue}</Button>`
-    : html`<Button size="sm" variant="go" sound=${() => {}} onClick=${() => buyCardAt(s.idx)}>BUY $${CARD[s.id].cost}</Button>`
+    ? html`<Button size="sm" variant="danger" sound=${() => {}} onClick=${() => removeCard(s.idx)}>REMOVE ${RULES.cardRemoveCost} RP</Button>`
+    : html`<Button size="sm" variant="go" sound=${() => {}} onClick=${() => buyCardAt(s.idx)}>BUY ${CARD[s.id].cost} RP</Button>`
 
-const ACTIONS: { [K in Subject['kind']]: (s: Of<K>) => Fragment | string } = { part, crew, card, weather: () => '', hidden: () => '' }
+const ACTIONS: { [K in Subject['kind']]: (s: Of<K>) => Fragment | string } = { part, crew, card, weather: () => '', perk: () => '', hidden: () => '' }
 
-/** The buttons under the tooltip of a tapped tile: buy it, sell it, or move it. */
+/** The buttons under the tooltip of a tapped tile: buy it, sell it, upgrade it or move it. */
 export const tileActions = (s: Subject): Fragment | string => (ACTIONS[s.kind] as (s: Subject) => Fragment | string)(s)

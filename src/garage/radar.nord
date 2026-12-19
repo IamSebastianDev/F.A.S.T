@@ -7,31 +7,38 @@ import './radar.css'
 
 type Stats = Record<PerfKey, number>
 
-/** Radius of the "100" ring, and the centre of the drawing. */
+/** Radius of the outer ring, and the centre of the drawing. */
 const RING = 88
 const CENTRE = 150
-/** The shape may leave the frame, but not without limit. */
-const MAX_VALUE = 420
+/** What the outer ring can stand for: the next step once a stat is well past it, so the shape pokes out but never covers the labels. */
+const SCALES = [100, 150, 200, 300, 400, 600, 800, 1200]
+const OVERSHOOT = 1.25
 /** Totals above which the diagram changes mood. */
 const SPICY = 320
 const ABSURD = 520
 
-const point = (axis: number, value: number): [number, number] => {
+const scaleFor = (stats: Stats) => {
+  const top = Math.max(...PERF_STATS.map((stat) => stats[stat]))
+  return SCALES.find((s) => top <= s * OVERSHOOT) ?? top
+}
+
+/** Where a value sits on an axis, as a share of the outer ring. */
+const point = (axis: number, share: number): [number, number] => {
   const angle = -Math.PI / 2 + (axis * Math.PI * 2) / PERF_STATS.length
-  const r = (Math.max(0, Math.min(value, MAX_VALUE)) / 100) * RING
+  const r = Math.max(0, share) * RING
   return [CENTRE + Math.cos(angle) * r, CENTRE + Math.sin(angle) * r]
 }
-const polygon = (value: (stat: PerfKey) => number) =>
-  PERF_STATS.map((stat, i) => point(i, value(stat)).map((n) => n.toFixed(1)).join(',')).join(' ')
+const polygon = (share: (stat: PerfKey) => number) =>
+  PERF_STATS.map((stat, i) => point(i, share(stat)).map((n) => n.toFixed(1)).join(',')).join(' ')
 
-const rings = [25, 50, 75, 100].map((v) => `<polygon class="ring ${v === 100 ? 'ring-edge' : ''}" points="${polygon(() => v)}"/>`).join('')
+const rings = [0.25, 0.5, 0.75, 1].map((v) => `<polygon class="ring ${v === 1 ? 'ring-edge' : ''}" points="${polygon(() => v)}"/>`).join('')
 const spokes = PERF_STATS.map((_, i) => {
-  const [x, y] = point(i, 100)
+  const [x, y] = point(i, 1)
   return `<line class="ring" x1="${CENTRE}" y1="${CENTRE}" x2="${x}" y2="${y}"/>`
 }).join('')
 const dots = PERF_STATS.map(() => '<rect class="dot" width="6" height="6"/>').join('')
 const labels = PERF_STATS.map((stat, i) => {
-  const [x, y] = point(i, 130)
+  const [x, y] = point(i, 1.3)
   return `<g class="axis"><text class="axis-name" x="${x}" y="${y - 3}" text-anchor="middle">${STAT_SHORT[stat]}</text><text class="axis-val" x="${x}" y="${y + 15}" text-anchor="middle"></text></g>`
 }).join('')
 const SVG = `<svg viewBox="20 18 260 248">${rings}${spokes}<polygon class="shape"/>${dots}${labels}</svg>`
@@ -45,7 +52,7 @@ const axisClass = (value: number) => (value < 0 ? 'axis neg' : value > 100 ? 'ax
 type RadarProps = { stats: Grain<Stats> }
 
 /**
- * Performance diagram, one axis per stat a section can test, deliberately not clamped to its frame.
+ * Performance diagram, one axis per stat a section can test, which may poke out of its frame.
  * The drawing is built once and patched in place, so the shape eases between builds.
  */
 export const Radar = ({ stats }: RadarProps) => {
@@ -57,9 +64,10 @@ export const Radar = ({ stats }: RadarProps) => {
     const axisEls = svg.querySelectorAll('.axis')
 
     const paint = (now: Stats) => {
-      shape.setAttribute('points', polygon((stat) => now[stat]))
+      const scale = scaleFor(now)
+      shape.setAttribute('points', polygon((stat) => now[stat] / scale))
       PERF_STATS.forEach((stat, i) => {
-        const [x, y] = point(i, now[stat])
+        const [x, y] = point(i, now[stat] / scale)
         dotEls[i].setAttribute('x', `${x - 3}`)
         dotEls[i].setAttribute('y', `${y - 3}`)
         axisEls[i].setAttribute('class', axisClass(now[stat]))

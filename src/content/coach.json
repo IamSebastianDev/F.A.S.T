@@ -149,10 +149,22 @@
     "payday": {
       "text": "That's prize money from the last session. Every $5 you keep earns $1, up to $5.",
       "ring": [
-        ".wallet"
+        ".wallet:not(.points)"
       ],
       "anchor": ".shop",
       "place": "end start"
+    },
+    "upgrade": {
+      "text": "Overtakes, flawless laps and fastest laps earn race points. They buy driving cards, and levels for your parts: click one. From level 2 on it can break, and then it's back to standard.",
+      "ring": [".wallet.points", ".build .baytile"],
+      "anchor": ".shop",
+      "place": "end start"
+    },
+    "perks": {
+      "text": "Good race. Pick something to take with you. Every race you survive gets you one more.",
+      "ring": [".perk-choices"],
+      "anchor": ".perk-screen",
+      "place": "end center"
     },
     "race-day": {
       "text": "This is the race. Finish last and your season is over.",
