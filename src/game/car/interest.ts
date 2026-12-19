@@ -1,6 +1,6 @@
 import { RULES } from '../rules'
-import { perk } from './perk'
+import { crewBonus } from './crew-bonus'
 
-const interestCap = (crew: string[]) => RULES.interestCap + perk(crew, 'interestCap')
+const interestCap = (crew: string[]) => RULES.interestCap + crewBonus(crew, 'interestCap')
 
 export const interest = (money: number, crew: string[]) => Math.min(interestCap(crew), Math.floor(Math.max(0, money) / RULES.interestPer))

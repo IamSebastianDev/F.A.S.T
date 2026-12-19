@@ -16,18 +16,17 @@ import { pick } from '../ui/pick'
 import { region } from '../ui/region'
 import { sameList } from '../ui/same-list'
 import { fire } from './fire'
-import { removeCard } from './remove-card'
 import { restock } from './restock'
 import { sell } from './sell'
 import { Offer } from './offer.nord'
+import { RacePoints } from './race-points.nord'
 import { Wallet } from './wallet.nord'
 import './shop.css'
 
-/** Anything owned can be dragged back onto the shop to sell it. */
+/** Parts and crew can be dragged back onto the shop to sell them. */
 const SELLS: { [K in Payload['kind']]?: (p: Extract<Payload, { kind: K }>) => unknown } = {
   part: (p) => sell(p.uid),
   crew: (p) => fire(p.id),
-  card: (p) => removeCard(p.i),
 }
 const sellZone = drop(
   (p) => p.kind in SELLS,
@@ -50,7 +49,7 @@ const offers = (r: Run, deal: boolean) => {
     : html`<Offer />`
   const cards = r.shop.cards.map((id, i) =>
     id
-      ? html`<Offer price=${CARD[id].cost} afford=${r.money >= CARD[id].cost}>
+      ? html`<Offer points price=${CARD[id].cost} afford=${r.racePoints >= CARD[id].cost}>
           <CardTile id=${id} subject=${{ kind: 'card', id, owned: false, idx: i }} payload=${{ kind: 'shop-card', i }} />
         </Offer>`
       : html`<Offer />`,
@@ -81,7 +80,7 @@ export const Shop = () => {
   })
   // Offers are dealt in when the shop opens and after a restock, not on every purchase.
   let deal = true
-  const stock = pick(run, (r) => (r ? [r.shop, r.money, r.crew] : []), sameList)
+  const stock = pick(run, (r) => (r ? [r.shop, r.money, r.racePoints, r.crew] : []), sameList)
   const reroll = () => {
     deal = true
     restock()
@@ -91,6 +90,7 @@ export const Shop = () => {
     <div class="panel shop" ${sellZone} ${noting}>
       <div class="market-head">
         <div class="label">Shop</div>
+        <RacePoints />
         <Wallet />
         ${region(pick(run, (r) => r?.shop.reroll ?? 0), (cost) => html`
           <Button variant="amber" state="restock" sound=${() => {}} onClick=${reroll}>RESTOCK <b>$${cost}</b></Button>

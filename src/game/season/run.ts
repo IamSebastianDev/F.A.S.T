@@ -11,6 +11,12 @@ export type Run = {
   sessionIdx: number
   stage: Stage
   money: number
+  /** Earned by driving well, spent on part levels. */
+  racePoints: number
+  /** The driver's perks, one chosen after every race. */
+  perks: string[]
+  /** The last weekend a lucky wrench saved an upgrade. */
+  wrenchUsed: number
   parts: PartInstance[]
   crew: string[]
   /** Driving cards. A hand is drawn from these every lap. */

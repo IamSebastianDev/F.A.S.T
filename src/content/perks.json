@@ -1,0 +1,22 @@
+[
+  {"id": "improviser", "name": "Improviser", "icon": "hand", "color": "#73eff7", "text": "Your first wrong card each lap counts as fitting.", "improvise": true},
+  {"id": "raindancer", "name": "Rain Dancer", "icon": "rain", "color": "#41a6f6", "text": "Every card fits in Rain.", "fitsIn": ["rain"]},
+  {"id": "smooth", "name": "Smooth Hands", "icon": "coast", "color": "#94b0c2", "text": "Cards cost half their wear.", "cardWear": 0.5},
+  {"id": "holeshot", "name": "Holeshot", "icon": "push", "color": "#ffd23f", "text": "×2 Boost on the first section of every session.", "traits": [{"effect": {"kind": "xmult", "amount": 2}, "when": {"opening": true}}]},
+  {"id": "zone", "name": "In the Zone", "icon": "line", "color": "#a7f070", "text": "+0.5 Boost for every fitting card already played this lap.", "traits": [{"effect": {"kind": "mult", "amount": 0.5}, "per": "streak"}]},
+  {"id": "icecold", "name": "Ice Cold", "icon": "cold", "color": "#73eff7", "text": "×1.5 Boost on the final lap.", "traits": [{"effect": {"kind": "xmult", "amount": 1.5}, "when": {"lap": "final"}}]},
+  {"id": "frontrunner", "name": "Front Runner", "icon": "trophy", "color": "#ffd23f", "text": "×1.3 Boost while leading.", "traits": [{"effect": {"kind": "xmult", "amount": 1.3}, "when": {"pos": "lead"}}]},
+  {"id": "hunter", "name": "Hunter", "icon": "slip", "color": "#ef7d57", "text": "+0.5 Boost for every car ahead of you.", "traits": [{"effect": {"kind": "mult", "amount": 0.5}, "per": "ahead"}]},
+  {"id": "carver", "name": "Corner Carver", "icon": "sec-sweeper", "color": "#a7f070", "text": "×1.3 Boost in Sweeper and Hairpin sections.", "traits": [{"effect": {"kind": "xmult", "amount": 1.3}, "when": {"section": ["sweeper", "hairpin"]}}]},
+  {"id": "leadfoot", "name": "Lead Foot", "icon": "sec-straight", "color": "#41a6f6", "text": "×1.3 Boost in Straight and Climb sections.", "traits": [{"effect": {"kind": "xmult", "amount": 1.3}, "when": {"section": ["straight", "climb"]}}]},
+  {"id": "onelap", "name": "One-Lap Wonder", "icon": "stopwatch", "color": "#ef7d57", "text": "×1.5 Boost in Q1 and Q2.", "traits": [{"effect": {"kind": "xmult", "amount": 1.5}, "when": {"quali": true}}]},
+  {"id": "nerves", "name": "Nerves of Steel", "icon": "defend", "color": "#94b0c2", "text": "A Damaged car costs you no Boost. A Broken one still does.", "steady": true},
+  {"id": "secondwind", "name": "Second Wind", "icon": "wind", "color": "#38b764", "text": "+15 condition after every lap.", "lapRepair": 15},
+  {"id": "minimalist", "name": "Minimalist", "icon": "Chassis", "color": "#ef7d57", "text": "+1 Boost for every empty bay.", "traits": [{"effect": {"kind": "mult", "amount": 1}, "per": "empty"}]},
+  {"id": "showman", "name": "Showman", "icon": "overboost", "color": "#ff7a2f", "text": "Overtakes earn double race points.", "overtakePoints": 2},
+  {"id": "wrench", "name": "Lucky Wrench", "icon": "wrench", "color": "#ffcd75", "text": "The first upgrade that breaks each weekend keeps its level instead.", "wrench": true},
+  {"id": "hoarder", "name": "Point Hoarder", "icon": "star", "color": "#3fd0ff", "text": "+1 Base for every race point you have not spent.", "traits": [{"effect": {"kind": "base", "amount": 1}, "per": "point"}]},
+  {"id": "tinkerer", "name": "Tinkerer", "icon": "rank", "color": "#ffcd75", "text": "+2 Base for every level on your parts.", "traits": [{"effect": {"kind": "base", "amount": 2}, "per": "level"}]},
+  {"id": "haggler", "name": "Haggler", "icon": "coin", "color": "#ffcd3c", "text": "Your parts sell for their full price.", "fullPrice": true},
+  {"id": "stormrider", "name": "Storm Rider", "icon": "storm", "color": "#a7f070", "text": "Hot and EM Storm laps wear the car no more than any other.", "calmWear": true}
+]

@@ -1,5 +1,6 @@
 import { derived } from '@grainular/grains'
 import { html } from '@grainular/nord'
+import { perkWith } from '../game/car/perk-with'
 import { RULES } from '../game/rules'
 import { pick } from '../ui/pick'
 import { fireClass } from './fire-class'
@@ -9,18 +10,20 @@ import './condition-bar.css'
 const { damagedBelow, damagedFactor, brokenFactor } = RULES.condition
 
 const state = (value: number) => (value <= 0 ? 'broken' : value < damagedBelow ? 'damaged' : '')
-const NOTE: Record<string, string> = { broken: `BROKEN ×${brokenFactor}`, damaged: `DAMAGED ×${damagedFactor}`, '': '' }
+const note = (value: number, steady: boolean) =>
+  ({ broken: `BROKEN ×${brokenFactor}`, damaged: steady ? 'DAMAGED' : `DAMAGED ×${damagedFactor}`, '': '' })[state(value)]
 
 type ConditionBarProps = { race: Race }
 
 /** The car's condition, the wear the last section cost, and what the damage is doing to its pace. */
 export const ConditionBar = ({ race }: ConditionBarProps) => {
   const { condition, beat } = race
+  const steady = !!perkWith(race.start.perks, 'steady')
   return html`
     <div class="cond ${pick(condition, (c) => state(c.value))} ${fireClass(beat, (t) => t.kind === 'condition')}">
       <div class="label">Condition <b>${derived(condition, (c) => Math.round(c.value))}%</b> <i>${derived(condition, (c) => (c.wear == null ? '' : `−${c.wear}`))}</i></div>
       <div class="cond-bar"><i style="width:${derived(condition, (c) => c.value)}%"></i><span></span></div>
-      <div class="cond-note">${derived(condition, (c) => NOTE[state(c.value)])}</div>
+      <div class="cond-note">${derived(condition, (c) => note(c.value, steady))}</div>
     </div>
   `
 }

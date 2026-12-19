@@ -1,6 +1,6 @@
 import { combined } from '@grainular/grains'
 import { html, on } from '@grainular/nord'
-import { cardFits } from '../game/defs/card-fits'
+import { cardSuits } from '../game/car/card-suits'
 import { CARD } from '../game/defs/card'
 import { PLAYER_ID } from '../game/player-id'
 import { cardFactor } from '../game/scoring/card-factor'
@@ -36,14 +36,15 @@ export const Hand = ({ race }: HandProps) => {
     const section = track.sections[a.sec]
     // A hand is dealt in only at the start of a lap.
     const dealt = p === 'choose' && a.sec === 0
-    const state = (id: string) => (p !== 'choose' ? 'spent' : cardFits(id, section) ? 'fit' : 'unfit')
+    const weather = race.currentWeather()
+    const suits = (id: string) => cardSuits(start.perks, id, section, weather)
+    const state = (id: string) => (p !== 'choose' ? 'spent' : suits(id) ? 'fit' : 'unfit')
     // Some cards pay differently while leading or in the dry: show what each is worth on the coming section.
     const leading = orderOf(race.session())[0] === PLAYER_ID
-    const weather = race.currentWeather()
     const worth = (id: string) => {
       const c = CARD[id]
       const live = c.factorLeading != null || c.factorDry != null
-      return live && cardFits(id, section) ? cardFactor(id, section, { leading, weather }) : undefined
+      return live && suits(id) ? cardFactor(id, true, { leading, weather }) : undefined
     }
     const place = (i: number) => `--rot:${(i - mid) * FAN_TURN}deg;--sink:${Math.round((i - mid) ** 2 * FAN_SINK)}px;--i:${i}`
 
@@ -72,7 +73,7 @@ export const Hand = ({ race }: HandProps) => {
         <b>${region(combined([hand, at]), () => html`${race.pile().length}`)}</b>
       </button>
       ${fan}
-      ${scorePop(beat, (t) => t.kind === 'card')}
+      ${scorePop(beat, (t) => t.kind === 'card' || t.kind === 'perk')}
     </section>
   `
 }

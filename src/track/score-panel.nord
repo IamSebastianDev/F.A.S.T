@@ -5,6 +5,7 @@ import { DRIVER } from '../game/defs/driver'
 import { SECTION } from '../game/defs/section'
 import { STAT_NAME } from '../game/defs/stat-name'
 import { orderOf } from '../game/session/order-of'
+import { pointsFor } from '../game/session/points-for'
 import { big } from '../ui/big'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
@@ -38,12 +39,15 @@ export const ScorePanel = ({ race }: ScorePanelProps) => {
     const pos = race.position()
     if (p === 'done') return html`<b>Chequered flag.</b> P${pos + 1} of ${orderOf(session()).length}.`
     if (p !== 'settle') return html``
+    const deeds = result()?.deeds
+    const points = deeds ? pointsFor(deeds, race.start.perks) : 0
+    const gain = points ? html`<span class="msg-points">+${points} RP</span>` : ''
     const blocker = result()?.blockedBy
-    if (blocker) return html`<span class="msg-bad">Blocked by ${DRIVER[blocker].name}'s Defend!</span>`
+    if (blocker) return html`<span class="msg-bad">Blocked by ${DRIVER[blocker].name}'s Defend!</span>${gain}`
     const was = prevOrder()?.indexOf(PLAYER_ID) ?? pos
-    if (pos < was) return html`<span class="msg-good">▲ Up to P${pos + 1}</span>`
-    if (pos > was) return html`<span class="msg-bad">▼ Down to P${pos + 1}</span>`
-    return html`Holding P${pos + 1}.`
+    if (pos < was) return html`<span class="msg-good">▲ Up to P${pos + 1}</span>${gain}`
+    if (pos > was) return html`<span class="msg-bad">▼ Down to P${pos + 1}</span>${gain}`
+    return html`Holding P${pos + 1}.${gain}`
   })
 
   return html`

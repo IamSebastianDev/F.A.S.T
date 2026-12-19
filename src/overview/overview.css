@@ -24,3 +24,9 @@
 .screen.overview {
   grid-template-columns: 340px minmax(0, 1fr);
 }
+
+/* The driver's perks, across from the way to the garage. */
+.ov-foot .perk-row {
+  margin-right: auto;
+  align-self: center;
+}

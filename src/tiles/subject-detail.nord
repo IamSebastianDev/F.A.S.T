@@ -1,4 +1,6 @@
 import { html, type Fragment } from '@grainular/nord'
+import { levelStat } from '../game/car/level-stat'
+import { type PartInstance } from '../game/car/part-instance'
 import { MISS_FACTOR } from '../game/miss-factor'
 import { RARITY_COLOR } from '../game/rarity-color'
 import { CARD } from '../game/defs/card'
@@ -8,6 +10,7 @@ import { CARD_MOD } from '../game/defs/card-mod'
 import { type ModifierDef } from '../game/defs/modifier-def'
 import { PART_MOD } from '../game/defs/part-mod'
 import { PART } from '../game/defs/part'
+import { PERK } from '../game/defs/perk'
 import { SECTION } from '../game/defs/section'
 import { type SectionType } from '../game/defs/section-type'
 import { STAT_NAME } from '../game/defs/stat-name'
@@ -79,6 +82,9 @@ const card = ({ id }: Of<'card'>) => {
   `
 }
 
+/** A trait as this part has it: a stat is shown with the part's level in it. */
+const atLevel = (part: PartInstance, t: Trait): Trait => (t.effect.kind === 'stat' ? { ...t, effect: { ...t.effect, amount: levelStat(part, t.effect.amount) } } : t)
+
 /** A modifier's name and what it does, in its colour. */
 const modLine = (m: ModifierDef) => html`<div class="in-mod" style="--m:${m.color}"><b>${m.name}</b> ${m.text}</div>`
 
@@ -87,24 +93,30 @@ const part = ({ part }: Of<'part'>, known: Known) => {
   const defect = part.defect && known({ uid: part.uid, trait: 'defect' }) ? DEFECT[part.defect] : null
   const lines = def.traits.map((trait, i) =>
     known({ uid: part.uid, trait: i })
-      ? html`<div class="in-line ${traitClass(trait)}">${describeTrait(trait)}</div>`
+      ? html`<div class="in-line ${traitClass(trait)}">${describeTrait(atLevel(part, trait))}</div>`
       : html`<div class="in-line t-unknown">??? <small>· affects ${traitHint(trait)}</small></div>`,
   )
   return html`
     <div class="in-title">${def.name}</div>
-    <div class="in-sub"><span style="color:${RARITY_COLOR[def.rarity]}">${def.rarity}</span> · ${def.category}</div>
+    <div class="in-sub"><span style="color:${RARITY_COLOR[def.rarity]}">${def.rarity}</span> · ${def.category}${part.level ? ` · Level ${part.level}` : ''}</div>
     ${lines}
     ${defect ? html`<div class="in-defect"><b>Defect · ${defect.name}</b>${describeTrait(defect.trait)}<small>${defect.counter}</small></div>` : ''}
     ${part.mod ? modLine(PART_MOD[part.mod]) : ''}
   `
 }
 
+const perk = ({ id }: Of<'perk'>) => html`
+  <div class="in-title" style="color:${PERK[id].color}">${PERK[id].name}</div>
+  <div class="in-sub">Perk · for the season</div>
+  <div class="in-line">${PERK[id].text}</div>
+`
+
 const hidden = ({ title, text }: Of<'hidden'>) => html`
   <div class="in-title">${title}</div>
   <div class="in-line">${text}</div>
 `
 
-const DETAIL: { [K in Subject['kind']]: (s: Of<K>, known: Known) => Fragment } = { weather, crew, card, part, hidden }
+const DETAIL: { [K in Subject['kind']]: (s: Of<K>, known: Known) => Fragment } = { weather, crew, card, part, perk, hidden }
 
 type SubjectDetailProps = { subject: Subject; known: Known }
 

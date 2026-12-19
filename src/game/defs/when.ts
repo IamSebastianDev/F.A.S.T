@@ -15,4 +15,8 @@ export type When = {
   section?: SectionType[]
   /** Whether the driving card you played fits the section. */
   match?: boolean
+  /** The first section of a session. */
+  opening?: boolean
+  /** In Q1 and Q2. */
+  quali?: boolean
 }

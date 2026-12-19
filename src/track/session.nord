@@ -1,7 +1,7 @@
 import { combined, derived } from '@grainular/grains'
 import { html, mounted, on } from '@grainular/nord'
 import { say } from '../coach/say'
-import { cardFits } from '../game/defs/card-fits'
+import { cardSuits } from '../game/car/card-suits'
 import { knownIn } from '../game/season/known-in'
 import { type Run } from '../game/season/run'
 import { type SessionResult } from '../game/season/session-result'
@@ -60,7 +60,7 @@ export const Session = ({ run, onFinish }: SessionProps) => {
       if (phase() !== 'choose') return
       say('section')
       const section = race.track.sections[race.at().sec]
-      say(race.hand().some((id) => cardFits(id, section)) ? 'play' : 'play-any')
+      say(race.hand().some((id) => cardSuits(run.perks, id, section, race.currentWeather())) ? 'play' : 'play-any')
     }
     let stop = () => {}
     const hint = setTimeout(() => {

@@ -33,7 +33,7 @@ const rollPart = (weekend: number, offerable: PartDef[], rng: Rng, without: Rari
   const rarity = rollRarity(weekend, rng, [...without, ...empty])
   const def = pick(offerable.filter((p) => p.rarity === rarity), rng)
   const defect = rng() < RULES.shop.defectChance ? pick(DEFECTS, rng).id : null
-  return { uid: newUid(), defId: def.id, defect, defectKnown: false, mod: rollModifier(PART_MODS, rng) }
+  return { uid: newUid(), defId: def.id, defect, defectKnown: false, mod: rollModifier(PART_MODS, rng), level: 0 }
 }
 
 /**

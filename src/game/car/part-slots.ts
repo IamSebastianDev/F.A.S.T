@@ -1,4 +1,4 @@
 import { RULES } from '../rules'
-import { perk } from './perk'
+import { crewBonus } from './crew-bonus'
 
-export const partSlots = (crew: string[]) => RULES.partSlots + perk(crew, 'partSlots')
+export const partSlots = (crew: string[]) => RULES.partSlots + crewBonus(crew, 'partSlots')

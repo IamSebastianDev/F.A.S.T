@@ -1,0 +1,34 @@
+import { html, type Fragment } from '@grainular/nord'
+import { nextLevel } from '../game/car/next-level'
+import { type PartInstance } from '../game/car/part-instance'
+import { statTraits } from '../game/car/stat-traits'
+import { PART } from '../game/defs/part'
+import { knownIn } from '../game/season/known-in'
+import { run } from '../state/run'
+import { Button } from '../ui/button.nord'
+import { pick } from '../ui/pick'
+import { charging } from './charging'
+import { upgrade } from './upgrade'
+import './upgrade-button.css'
+
+/** Spend race points on a part's next level: what it gives, what it costs and what it risks. */
+export const upgradeButton = (part: PartInstance): Fragment | string => {
+  const r = run()
+  if (!r) return ''
+  const known = knownIn(r)
+  const stats = statTraits(part)
+  if (!stats.some((trait) => known({ uid: part.uid, trait }))) {
+    // A part without stats has nothing to upgrade, but only says so by staying quiet once all of it is known.
+    const open = PART[part.defId].traits.every((_, trait) => known({ uid: part.uid, trait }))
+    return open ? '' : html`<div class="upgrade-note">Race it until a stat shows, then you can upgrade it.</div>`
+  }
+  const next = nextLevel(part)
+  if (!next) return html`<div class="upgrade-note">Top level.</div>`
+  const poor = r.racePoints < next.cost
+  return html`
+    <div class="upgrade ${poor ? 'poor' : ''}">
+      <Button variant="amber" wide state=${pick(charging, (c) => (c ? 'busy' : ''))} sound=${() => {}} onClick=${() => upgrade(part.uid)}>UPGRADE <b>${next.cost} RP</b></Button>
+      <small>Stats ×${next.from} ▸ <em>×${next.to}</em><span class="${next.risk ? 'risk' : ''}">${next.risk ? `${Math.round(next.risk * 100)}% to break` : 'No risk'}</span></small>
+    </div>
+  `
+}

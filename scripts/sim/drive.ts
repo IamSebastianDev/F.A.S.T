@@ -36,7 +36,7 @@ export const drive = (run: Run, ahead: boolean): SessionResult => {
   const choose = () => {
     const pos = orderOf(s).indexOf(PLAYER_ID) + 1
     const weather = s.weather[s.lap - 1]
-    if (!ahead) return bestCard(hand, s.sections[s.sec], pos === 1, weather)
+    if (!ahead) return bestCard(hand, s.sections[s.sec], pos === 1, weather, run.perks)
     const at = { weather, lap: s.lap, laps: s.laps, sections: s.sections, pos, field: s.entrants.length, condition: s.condition }
     const cells = s.sections.slice(s.sec).map((_, k) => cellOf(car, { ...at, sec: s.sec + k, streak: s.streak + k }))
     const perLap = (cells.reduce((sum, c) => sum + c.pace * 1.5, 0) / cells.length) * s.sections.length
@@ -70,5 +70,6 @@ export const drive = (run: Run, ahead: boolean): SessionResult => {
     flawlessLaps,
     plays,
     ledAll,
+    deeds: s.deeds,
   }
 }

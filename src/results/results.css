@@ -326,3 +326,27 @@
   font: var(--type-s);
   color: var(--mute);
 }
+
+/* Race points, under the bank. */
+.cash-points {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font: var(--type-m);
+  opacity: 0;
+}
+
+.cash-points.in {
+  opacity: 1;
+  transition: opacity .18s ease-out;
+}
+
+.cash-points b {
+  font-weight: normal;
+  color: var(--cyan);
+}
+
+.cash-points small {
+  grid-column: 1 / -1;
+  font: var(--type-s);
+  color: var(--mute);
+}

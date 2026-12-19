@@ -1,6 +1,8 @@
 import { type Car } from '../car/car'
+import { cardSuits } from '../car/card-suits'
+import { perkWith } from '../car/perk-with'
 import { type TraitRef } from '../car/trait-ref'
-import { perk } from '../car/perk'
+import { crewBonus } from '../car/crew-bonus'
 import { partTraits } from '../car/part-traits'
 import { withModifier } from '../car/with-modifier'
 import { isActive } from '../car/is-active'
@@ -9,9 +11,10 @@ import { scaled } from '../car/scaled'
 import { isWeatherproof } from '../car/is-weatherproof'
 import { weatherFactor } from '../car/weather-factor'
 import { RULES } from '../rules'
-import { cardFits } from '../defs/card-fits'
 import { CARD } from '../defs/card'
+import { cardFits } from '../defs/card-fits'
 import { CREW } from '../defs/crew'
+import { PERK } from '../defs/perk'
 import { SECTION } from '../defs/section'
 import { BASE_STATS } from '../defs/base-stats'
 import { STAT_NAME } from '../defs/stat-name'
@@ -25,11 +28,13 @@ import { type StepTarget } from './step-target'
 import { type Step } from './step'
 import { type Tone } from './tone'
 
-/** One section: the section's stat is BASE, then bays fire in order, then crew, then the card. */
+/** One section: the section's stat is BASE, then bays fire in order, then crew, perks and the card. */
 export const scoreSection = (car: Car, ctx: LapCtx): Score => {
   const steps: Step[] = []
   const card = CARD[ctx.card]
-  const match = cardFits(ctx.card, ctx.section)
+  const suits = cardSuits(car.perks, ctx.card, ctx.section, ctx.weather)
+  const improvised = !suits && !ctx.improvised && !!perkWith(car.perks, 'improvise')
+  const match = suits || improvised
   const proof = isWeatherproof(car, ctx.card)
   const stat = SECTION[ctx.section].stat
   const wf = weatherFactor(stat, ctx.weather, proof)
@@ -48,7 +53,7 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
 
   // Repairs land first so the car is judged in its repaired state.
   if (card.repair) condition = Math.min(100, condition + card.repair)
-  const live: LapCtx = { ...ctx, condition }
+  const live = { ...ctx, condition, match }
 
   // 2. Parts, left to right. An amplifier boosts the +Boost of whatever sits in the next bay.
   let ampNext = 1
@@ -116,8 +121,32 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
     }
   }
 
-  // 4. The driving card.
-  const f = cardFactor(ctx.card, ctx.section, { leading: ctx.pos === 1, weather: ctx.weather })
+  // 4. The driver's perks, the same way.
+  for (const id of car.perks) {
+    const target: StepTarget = { kind: 'perk', id }
+    const { name } = PERK[id]
+    for (const t of PERK[id].traits ?? []) {
+      const e = t.effect
+      if (!isActive(t.when, live)) continue
+      const v = scaled(t, car, -1, ctx.streak, ctx.pos)
+      if (e.kind === 'mult' && v !== 0) {
+        const m = v * surge
+        mult += m
+        push(target, `${name} +${fmt(m)} Boost`, 'mult')
+      } else if (e.kind === 'xmult') {
+        mult *= v
+        push(target, `${name} ×${fmt(v)} Boost`, 'xmult')
+      } else if (e.kind === 'base' && v !== 0) {
+        chips += v * wf
+        push(target, `${name} +${fmt(v)} Base`, 'chips')
+      }
+    }
+    if (improvised && PERK[id].improvise) push(target, 'IMPROVISED', 'info')
+    if (match && !improvised && PERK[id].fitsIn?.includes(ctx.weather) && !cardFits(ctx.card, ctx.section)) push(target, `${name}: every card fits`, 'info')
+  }
+
+  // 5. The driving card.
+  const f = cardFactor(ctx.card, match, { leading: ctx.pos === 1, weather: ctx.weather })
   if (card.repair) push({ kind: 'card' }, `+${card.repair} Condition`, 'info')
   // Adaptable: a wrong section costs nothing. Mastered: a fitting card's ×Boost counts twice.
   const adaptable = card.mod === 'adaptable'
@@ -135,12 +164,12 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
   else if (card.block) push({ kind: 'card' }, 'HOLD THE LINE', 'info')
   else if (!card.repair) push({ kind: 'card' }, 'NO BOOST', 'info')
 
-  // 5. Car condition.
+  // 6. Car condition.
   const C = RULES.condition
   if (condition <= 0) {
     mult *= C.brokenFactor
     push({ kind: 'condition' }, `BROKEN ×${fmt(C.brokenFactor)}`, 'bad')
-  } else if (condition < C.damagedBelow) {
+  } else if (condition < C.damagedBelow && !perkWith(car.perks, 'steady')) {
     mult *= C.damagedFactor
     push({ kind: 'condition' }, `DAMAGED ×${fmt(C.damagedFactor)}`, 'bad')
   }
@@ -149,12 +178,13 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
   const pace = Math.max(0, Math.round(chips * mult))
 
   let wear = baseWear(reliability) + extraWear
-  if (!proof) wear *= WEATHER[ctx.weather].wear
+  if (!proof && !perkWith(car.perks, 'calmWear')) wear *= WEATHER[ctx.weather].wear
   // A card that does not fit the section is hard on the car.
-  wear = Math.round(wear + card.wear + (match || adaptable ? 0 : RULES.wear.miss))
+  wear = Math.round(wear + card.wear * (perkWith(car.perks, 'cardWear')?.cardWear ?? 1) + (match || adaptable ? 0 : RULES.wear.miss))
   let after = condition - wear
-  after += perk(car.crew, 'repair')
+  after += crewBonus(car.crew, 'repair')
+  if (ctx.sec === ctx.perLap - 1) after += perkWith(car.perks, 'lapRepair')?.lapRepair ?? 0
   after = Math.max(0, Math.min(100, after))
 
-  return { steps, chips: Math.round(chips), mult: Math.round(mult * 100) / 100, pace, wear, match, conditionBefore: condition, conditionAfter: after, reliability }
+  return { steps, chips: Math.round(chips), mult: Math.round(mult * 100) / 100, pace, wear, match, improvised, conditionBefore: condition, conditionAfter: after, reliability }
 }

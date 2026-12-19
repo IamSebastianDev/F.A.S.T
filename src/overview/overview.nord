@@ -9,6 +9,7 @@ import { PLAYER_ID } from '../game/player-id'
 import { kindOf } from '../game/season/kind-of'
 import { type Run } from '../game/season/run'
 import { Classification } from '../results/classification.nord'
+import { PerkRow } from '../shell/perk-row.nord'
 import { Tooltip } from '../tiles/tooltip.nord'
 import { Button } from '../ui/button.nord'
 import { Challenger } from './challenger.nord'
@@ -56,7 +57,7 @@ export const Overview = ({ run, onContinue }: OverviewProps) => {
           `}
       <NextSession run=${run} />
       <Tooltip known=${grain(() => false)} />
-      <footer class="ov-foot"><Button variant="go" size="xl" onClick=${onContinue}>GARAGE</Button></footer>
+      <footer class="ov-foot"><PerkRow /><Button variant="go" size="xl" onClick=${onContinue}>GARAGE</Button></footer>
     </div>
   `
 }

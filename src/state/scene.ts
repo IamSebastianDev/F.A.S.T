@@ -10,5 +10,6 @@ export const SCENE: Record<ScreenName, Scene> = {
   legend: 'menu',
   overview: 'garage',
   shop: 'garage',
+  perks: 'garage',
   session: 'race',
 }

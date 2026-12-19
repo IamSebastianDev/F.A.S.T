@@ -1,1 +1,1 @@
-export type ScreenName = 'title' | 'hq' | 'overview' | 'shop' | 'session' | 'over' | 'champion' | 'legend'
+export type ScreenName = 'title' | 'hq' | 'overview' | 'shop' | 'perks' | 'session' | 'over' | 'champion' | 'legend'

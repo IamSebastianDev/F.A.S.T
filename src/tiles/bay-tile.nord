@@ -5,6 +5,7 @@ import { DEFECT } from '../game/defs/defect'
 import { PART } from '../game/defs/part'
 import { sprite } from '../ui/sprite'
 import { bindTile } from './bind-tile'
+import { chevrons } from './chevrons.nord'
 import { type Known } from './known'
 import { type TileProps } from './tile-props'
 import './bay-tile.css'
@@ -34,6 +35,7 @@ export const BayTile = (props: BayTileProps) => {
         ${sprite(def.category, 32)}
         ${order ? html`<span class="order order-${order}">${ORDER_TEXT[order]}</span>` : ''}
       </div>
+      ${chevrons(part.level)}
       <div class="tile-name">${def.name}</div>
       ${defect ? html`<div class="baytile-defect">! ${defect.name}</div>` : ''}
       ${pop}

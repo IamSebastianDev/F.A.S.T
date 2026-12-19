@@ -1,0 +1,4 @@
+.perk-row {
+  display: flex;
+  gap: var(--space-3);
+}

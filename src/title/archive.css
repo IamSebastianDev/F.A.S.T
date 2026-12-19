@@ -22,7 +22,7 @@
   white-space: nowrap;
 }
 
-/* Five tabs share the header with the title: a little tighter than elsewhere. */
+/* Seven tabs share the header with the title: tighter than elsewhere. */
 .archive .tab {
   font: var(--type-s);
   letter-spacing: var(--track-1);

@@ -10,6 +10,7 @@ import { type PartDef } from '../game/defs/part-def'
 import { PARTS } from '../game/defs/parts'
 import { ACHIEVEMENTS } from '../game/defs/achievements'
 import { LEGENDS } from '../game/defs/legends'
+import { PERKS } from '../game/defs/perks'
 import { TRACKS } from '../game/defs/tracks'
 import { achievements } from '../state/achievements'
 import { archiveOpen } from '../state/archive-open'
@@ -25,6 +26,7 @@ import { region } from '../ui/region'
 import { Tabs } from '../ui/tabs.nord'
 import { ArchiveAward } from './archive-award.nord'
 import { ArchiveLegend } from './archive-legend.nord'
+import { ArchivePerk } from './archive-perk.nord'
 import { ArchiveTrack } from './archive-track.nord'
 import { TRAIT_TOTAL } from './trait-total'
 import './archive.css'
@@ -39,6 +41,7 @@ const isLocked = (part: PartDef) => !!part.unlock && !K.isUnlocked(part.id)
 const partSeen = (part: PartDef) => part.rarity === 'common' || K.hasSeen(part.id)
 const cardSeen = (id: string) => STARTER_DECK.includes(id) || K.hasSeen(`card:${id}`)
 const crewSeen = (id: string) => K.hasSeen(`crew:${id}`)
+const perkSeen = (id: string) => K.hasSeen(`perk:${id}`)
 const trackSeen = (id: string) => K.hasSeen(`track:${id}`)
 const legendMet = (id: string) => K.hasSeen(`legend:${id}`)
 
@@ -58,7 +61,7 @@ const partTile = (part: PartDef) => {
     const subject = { kind: 'hidden', id: part.id, title: `Unknown ${part.rarity} part`, text: NOT_SEEN } as const
     return html`<HiddenTile color=${RARITY_COLOR[part.rarity]} subject=${subject} onTap=${noTap} />`
   }
-  const instance = { uid: `${UID}${part.id}`, defId: part.id, defect: null, defectKnown: true, mod: null }
+  const instance = { uid: `${UID}${part.id}`, defId: part.id, defect: null, defectKnown: true, mod: null, level: 0 }
   return html`<PartTile part=${instance} known=${known} subject=${{ kind: 'part', part: instance, owned: true }} onTap=${noTap} />`
 }
 
@@ -72,7 +75,7 @@ const crewTile = (id: string) =>
     ? html`<CrewTile id=${id} subject=${{ kind: 'crew', id, owned: true }} onTap=${noTap} />`
     : html`<HiddenTile subject=${{ kind: 'hidden', id: `crew:${id}`, title: 'Unknown crew', text: NOT_SEEN }} onTap=${noTap} />`
 
-/** Every part, card, crew member and circuit in the game, and what this career has found of them. Hover one for detail. */
+/** Every part, card, crew member, perk and circuit in the game, and what this career has found of them. Hover one for detail. */
 export const Archive = () => {
   const close = () => archiveOpen.set(false)
   const tab = grain('parts')
@@ -82,6 +85,7 @@ export const Archive = () => {
   const traitsKnown = PARTS.reduce((n, p) => n + p.traits.filter((_, i) => K.knows(p.id, i)).length, 0)
   const cardsFound = CARDS.filter((c) => cardSeen(c.id)).length
   const crewFound = CREWS.filter((c) => crewSeen(c.id)).length
+  const perksFound = PERKS.filter((p) => perkSeen(p.id)).length
   const tracksFound = TRACKS.filter((t) => trackSeen(t.id)).length
   const legendsMet = LEGENDS.filter((l) => legendMet(l.id)).length
   const { earned } = achievements()
@@ -91,6 +95,7 @@ export const Archive = () => {
     { id: 'parts', label: `PARTS ${partsFound}/${PARTS.length}` },
     { id: 'cards', label: `CARDS ${cardsFound}/${CARDS.length}` },
     { id: 'crew', label: `CREW ${crewFound}/${CREWS.length}` },
+    { id: 'perks', label: `PERKS ${perksFound}/${PERKS.length}` },
     { id: 'tracks', label: `TRACKS ${tracksFound}/${TRACKS.length}` },
     { id: 'legends', label: `LEGENDS ${legendsMet}/${LEGENDS.length}` },
     { id: 'awards', label: `AWARDS ${awardsEarned}/${ACHIEVEMENTS.length}` },
@@ -99,6 +104,7 @@ export const Archive = () => {
     parts: () => parts.map(partTile),
     cards: () => CARDS.map((c) => cardTile(c.id)),
     crew: () => CREWS.map((c) => crewTile(c.id)),
+    perks: () => PERKS.map((p) => html`<ArchivePerk perk=${p} found=${perkSeen(p.id)} />`),
     tracks: () => TRACKS.map((t) => html`<ArchiveTrack track=${t} found=${trackSeen(t.id)} />`),
     legends: () => LEGENDS.map((l) => html`<ArchiveLegend legend=${l} met=${legendMet(l.id)} />`),
     // Achievements are the player's, across every career.

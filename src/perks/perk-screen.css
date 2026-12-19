@@ -1,0 +1,106 @@
+.perk-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.perk-screen .ov-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-9);
+}
+
+.perk-menu {
+  margin-left: auto;
+}
+
+.perk-title {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-9);
+}
+
+.perk-title b {
+  font: var(--type-xl);
+  font-weight: normal;
+  letter-spacing: var(--track-3);
+}
+
+.perk-title small {
+  font: var(--type-m);
+  color: var(--mute);
+}
+
+.perk-choices {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-13);
+  padding-top: var(--space-9);
+}
+
+.perk-choice {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform .14s cubic-bezier(.2, 1.6, .4, 1), opacity .25s, filter .25s;
+  animation: perk-deal .42s calc(var(--i) * 110ms) cubic-bezier(.2, 1.4, .4, 1) both;
+}
+
+.perk-choice:hover {
+  transform: translateY(-10px);
+}
+
+.perk-choice:hover .perk-card {
+  box-shadow: 0 0 0 2px var(--text), 0 0 34px color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+.perk-choice.chosen {
+  animation: perk-chosen .75s ease-out both;
+}
+
+.perk-choice.passed {
+  opacity: .2;
+  filter: grayscale(1);
+  transform: translateY(16px) scale(.95);
+  pointer-events: none;
+}
+
+.perk-new {
+  position: absolute;
+  right: -8px;
+  top: -12px;
+  padding: var(--space-1) var(--space-6) var(--space-2);
+  font: var(--type-s);
+  letter-spacing: var(--track-2);
+  color: var(--ink);
+  background: var(--amber);
+  clip-path: var(--cut);
+}
+
+@keyframes perk-deal {
+  from {
+    transform: translateY(90px) rotate(5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes perk-chosen {
+  0% {
+    transform: translateY(-10px);
+  }
+  25% {
+    transform: translateY(-18px) scale(1.1);
+    filter: brightness(2);
+  }
+  60%, 100% {
+    transform: translateY(-14px) scale(1.06);
+    filter: none;
+  }
+}

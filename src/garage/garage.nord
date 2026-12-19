@@ -9,6 +9,7 @@ import { knownIn } from '../game/season/known-in'
 import { carOf } from '../game/season/car-of'
 import { kindOf } from '../game/season/kind-of'
 import { type Run } from '../game/season/run'
+import { upgradePart } from '../game/season/upgrade-part'
 import { sfx } from '../fx/sfx'
 import { onPad } from '../input/on-pad'
 import { BuildRow } from '../shell/build-row.nord'
@@ -21,6 +22,8 @@ import { drop } from '../ui/drag/drop'
 import { pick } from '../ui/pick'
 import { sameList } from '../ui/same-list'
 import { buyPartAt } from './buy-part-at'
+import { forgeFx } from './forge-fx.nord'
+import { forgeState } from './forge-state'
 import { hire } from './hire'
 import { justLanded } from './just-landed'
 import { moveTo } from './move-to'
@@ -53,7 +56,7 @@ type GarageProps = { run: Run; onStart: () => void; onOverview: () => void }
 export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
   const kind = kindOf(run)
   const live = () => liveRun() ?? run
-  const carKey = pick(liveRun, (r) => (r ? [r.parts, r.crew, r.shop.parts] : []), sameList)
+  const carKey = pick(liveRun, (r) => (r ? [r.parts, r.crew, r.shop.parts, r.racePoints] : []), sameList)
   const known = derived(carKey, () => knownIn(live()))
   const stats = derived(carKey, () => displayStats(carOf(live()), knownIn(live())))
   const wear = derived(carKey, () => displayWear(carOf(live()), trackOf(live()).sections.length, knownIn(live())))
@@ -62,6 +65,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
     const timer = setTimeout(() => {
       if (live().sessionIdx > 0 || live().weekend > 1) say('payday')
       if (!live().parts.length) say('shop')
+      if (live().parts.some((p) => upgradePart(live(), p.uid))) say('upgrade')
     }, SHOP_HINT_MS)
     return () => clearTimeout(timer)
   })
@@ -73,7 +77,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
   return html`
     <div class="screen frame garage-screen" ${onPad(garagePad, GARAGE_HINTS)} ${hint} ${deselect}>
       <Hud run=${run} tools=${html`<Button size="sm" onClick=${onOverview}>OVERVIEW</Button>`} />
-      <BuildRow editable bayDrop=${bayDrop} crewDrop=${crewDrop} landed=${justLanded} />
+      <BuildRow editable bayDrop=${bayDrop} crewDrop=${crewDrop} landed=${justLanded} partState=${forgeState} partPop=${forgeFx} />
       <section class="center"><Shop /></section>
       <aside class="garage-side">
         <div class="panel perf">

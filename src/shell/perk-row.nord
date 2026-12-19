@@ -1,0 +1,10 @@
+import { html } from '@grainular/nord'
+import { run } from '../state/run'
+import { PerkChip } from '../tiles/perk-chip.nord'
+import { pick } from '../ui/pick'
+import { region } from '../ui/region'
+import './perk-row.css'
+
+/** The driver's perks, in the order they were chosen. */
+export const PerkRow = () =>
+  region(pick(run, (r) => r?.perks), (perks) => (perks?.length ? html`<div class="perk-row">${perks.map((id) => html`<PerkChip id=${id} />`)}</div>` : html``))

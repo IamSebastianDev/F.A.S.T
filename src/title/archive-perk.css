@@ -1,0 +1,61 @@
+/* Perks as rows, two to a line, like the legends. */
+.arch-grid.arch-perks {
+  grid-template-columns: repeat(2, 1fr);
+  align-content: start;
+}
+
+.arch-perk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background: var(--panel-2);
+  border: var(--bw-2) solid var(--c);
+  box-shadow: var(--raised);
+}
+
+.arch-perk i {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  background: color-mix(in srgb, var(--c) 16%, var(--inset));
+}
+
+.arch-perk div {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.arch-perk div b {
+  font: var(--type-s);
+  color: var(--c);
+}
+
+.arch-perk small {
+  font: var(--type-s);
+  line-height: 1.15;
+  color: var(--mute);
+}
+
+.arch-perk.unmet {
+  --c: var(--line);
+  box-shadow: none;
+  background:
+    repeating-conic-gradient(var(--glint-2) 0 25%, transparent 0 50%) 0 0 / 8px 8px,
+    var(--inset);
+}
+
+.arch-perk.unmet i {
+  background: transparent;
+}
+
+.arch-perk.unmet i b {
+  font: var(--type-l);
+  color: var(--line-2);
+}
+
+.arch-perk.unmet div b {
+  color: var(--mute);
+}

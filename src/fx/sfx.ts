@@ -56,6 +56,16 @@ export const sfx = {
   error: () => { tone(140, 0.16, 'sawtooth', 0.06, -40); buzz([20, 40, 20]) },
   buy: () => { [0, 4, 7, 12].forEach((n, i) => tone(523 * semi(n), 0.08, 'square', 0.05, 0, i * 0.05)); buzz(18) },
   sell: () => { [12, 7, 0].forEach((n, i) => tone(392 * semi(n), 0.07, 'triangle', 0.06, 0, i * 0.05)); buzz(10) },
+  /** A part being forced to its next level. */
+  charge: (risky: boolean) => { tone(110, risky ? 0.65 : 0.18, 'sawtooth', 0.04, risky ? 440 : 160); buzz(risky ? [10, 60, 12, 50, 16, 40, 22] : 8) },
+  /** It held: a hammer blow and a chord, higher with every level. */
+  upgrade: (level: number) => { noise(0.1, 0.08); tone(130, 0.14, 'square', 0.07, -60); [0, 4, 7, 12].forEach((n, i) => tone(392 * semi(n + level * 2), 0.14, 'square', 0.05, 0, 0.06 + i * 0.05)); buzz([40, 30, 20]) },
+  /** It nearly broke: the crack, then relief. */
+  saved: () => { noise(0.15, 0.1); tone(320, 0.15, 'sawtooth', 0.06, -160); [0, 5, 9].forEach((n, i) => tone(523 * semi(n), 0.1, 'triangle', 0.05, 0, 0.18 + i * 0.06)); buzz([60, 40, 20]) },
+  /** A perk chosen. */
+  perk: () => { [0, 7, 12, 16, 19].forEach((n, i) => tone(440 * semi(n), 0.14, 'square', 0.045, 0, i * 0.055)); noise(0.2, 0.03, 0.2); buzz([20, 20, 50]) },
+  /** It broke: a crack, and the pieces on the floor. */
+  broke: () => { noise(0.45, 0.12); tone(320, 0.5, 'sawtooth', 0.08, -280); [0, 1, 2, 3].forEach((i) => tone(1500 - i * 260, 0.04, 'triangle', 0.04, -300, 0.22 + i * 0.09)); buzz([120, 30, 60, 30, 30]) },
   reroll: () => { noise(0.12, 0.04); tone(300, 0.1, 'square', 0.03, 400); buzz(12) },
   chips: (i: number) => { tone(262 * semi(Math.min(i, 28)), 0.07, 'square', 0.045); buzz(5) },
   mult: (i: number) => { tone(330 * semi(Math.min(i, 28)), 0.1, 'sawtooth', 0.045, 120); buzz(9) },

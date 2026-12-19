@@ -141,4 +141,29 @@ export const SPRITES: Record<string, string[]> = {
     '............', '....ssss....', '...ss..ss...', '...s....s...', '...s....s...', '..yyyyyyyy..',
     '..yyyddyyy..', '..yyyddyyy..', '..yyyydyyy..', '..yyyyyyyy..', '............', '............',
   ],
+  /** A gold coin. */
+  coin: [
+    '............', '....dddd....', '..ddyyyydd..', '..dyywwyyd..', '.dyywyyyyyd.', '.dyywyyyyyd.',
+    '.dyywyyyyyd.', '.dyyywwyyyd.', '..dyyyyyyd..', '..ddyyyydd..', '....dddd....', '............',
+  ],
+  /** A spanner in the accent colour. */
+  wrench: [
+    '.......aa...', '......aa..a.', '......aa.aa.', '......aaaaa.', '.....aaaaa..', '....aaa.....',
+    '...aaa......', '..aaa.......', '.aaa........', 'aaa.........', 'aa..........', '............',
+  ],
+  /** A stopwatch. */
+  stopwatch: [
+    '....aaaa....', '.....aa.....', '...aaaaaa...', '..awwwwwwa..', '.awwwrwwwwa.', '.awwwrwwwwa.',
+    '.awwwrrrwwa.', '.awwwwwwwwa.', '.awwwwwwwwa.', '..awwwwwwa..', '...aaaaaa...', '............',
+  ],
+  /** Two chevrons, as on an upgraded part. */
+  rank: [
+    '............', '.....aa.....', '...aaaaaa...', '.aaaa..aaaa.', '.aa......aa.', '............',
+    '.....aa.....', '...aaaaaa...', '.aaaa..aaaa.', '.aa......aa.', '............', '............',
+  ],
+  /** A star in the accent colour. */
+  star: [
+    '.....aa.....', '.....aa.....', '....aaaa....', 'aaaaaaaaaaaa', '.aaaaaaaaaa.', '..aaaaaaaa..',
+    '...aaaaaa...', '..aaaaaaaa..', '..aaa..aaa..', '.aaa....aaa.', '.aa......aa.', '............',
+  ],
 }

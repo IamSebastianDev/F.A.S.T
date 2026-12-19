@@ -1,0 +1,68 @@
+import { grain } from '@grainular/grains'
+import { html, mounted, on } from '@grainular/nord'
+import { say } from '../coach/say'
+import { sfx } from '../fx/sfx'
+import { K } from '../game/career/k'
+import { PERK } from '../game/defs/perk'
+import { choosePerk } from '../game/season/choose-perk'
+import { perkOffers } from '../game/season/perk-offers'
+import { type Run } from '../game/season/run'
+import { inLadder } from '../game/season/in-ladder'
+import { PerkRow } from '../shell/perk-row.nord'
+import { menuOpen } from '../state/menu-open'
+import { updateRun } from '../state/update-run'
+import { PerkCard } from '../tiles/perk-card.nord'
+import { Tooltip } from '../tiles/tooltip.nord'
+import { Button } from '../ui/button.nord'
+import { pick } from '../ui/pick'
+import './perk-screen.css'
+
+/** The chosen card has its moment before the season moves on. */
+const CHOSEN_MS = 750
+/** The cards are dealt before Gus speaks. */
+const DEALT_MS = 800
+
+type PerkScreenProps = { run: Run }
+
+/** After a race: one of three perks, for the rest of the season. */
+export const PerkScreen = ({ run }: PerkScreenProps) => {
+  const offers = perkOffers(run)
+  const chosen = grain('')
+
+  const choose = (id: string) => () => {
+    if (chosen()) return
+    chosen.set(id)
+    sfx.perk()
+    K.see(`perk:${id}`)
+    setTimeout(() => updateRun((r) => choosePerk(r, id)), CHOSEN_MS)
+  }
+  const hint = mounted(() => {
+    sfx.discover()
+    const timer = setTimeout(() => say('perks'), DEALT_MS)
+    return () => clearTimeout(timer)
+  })
+  const state = (id: string) => pick(chosen, (c) => (c === id ? 'chosen' : c ? 'passed' : ''))
+
+  return html`
+    <div class="screen perk-screen" ${hint}>
+      <header class="ov-head">
+        <div class="wordmark">F.A.S.T.</div>
+        <PerkRow />
+        <span class="perk-menu"><Button size="sm" onClick=${() => menuOpen.set(true)}>MENU</Button></span>
+      </header>
+      <div class="perk-title">
+        <b>CHOOSE A PERK</b>
+        <small>It stays with you ${inLadder(run) ? 'until the last legend' : 'for the rest of the season'}.</small>
+      </div>
+      <div class="perk-choices">
+        ${offers.map((id, i) => html`
+          <button class="perk-choice ${state(id)}" style="--i:${i};--c:${PERK[id].color}" data-nav-start ${on('click', choose(id))} ${on('pointerenter', () => sfx.hover())}>
+            <PerkCard id=${id} />
+            ${K.hasSeen(`perk:${id}`) ? '' : html`<span class="perk-new">NEW</span>`}
+          </button>
+        `)}
+      </div>
+      <Tooltip known=${grain(() => false)} />
+    </div>
+  `
+}

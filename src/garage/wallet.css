@@ -43,6 +43,15 @@
   background: var(--red);
 }
 
+.wallet.points {
+  border-left-color: var(--cyan);
+}
+
+.wallet.points b,
+.wallet.points small {
+  color: var(--cyan);
+}
+
 @keyframes wallet-hit {
   30% {
     transform: scale(1.25);
