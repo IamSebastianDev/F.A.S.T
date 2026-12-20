@@ -5,7 +5,7 @@ import { Coach } from './coach/coach.nord'
 import { type Run } from './game/season/run'
 import { Garage } from './garage/garage.nord'
 import { initInput } from './input/init-input'
-import { padConnected } from './input/pad-connected'
+import { inputDevice } from './input/input-device'
 import { usingPad } from './input/using-pad'
 import { Overview } from './overview/overview.nord'
 import { PerkScreen } from './perks/perk-screen.nord'
@@ -88,7 +88,7 @@ export const App = () => {
         ${$if(seasonSetupOpen).$then(() => html`<SeasonSetup />`)}
         ${$if(pick(strategyView, (v) => !!v)).$then(() => html`<Strategy />`)}
         ${$if(settingsOpen).$then(() => html`<SettingsPanel />`)}
-        ${$if(pick(combined([usingPad, padConnected]), ([keys, pad]) => keys || pad)).$then(() => html`<PadHints />`)}
+        ${$if(pick(combined([usingPad, inputDevice]), ([cursor, device]) => cursor || device !== 'keys')).$then(() => html`<PadHints />`)}
         <Toasts />
       </div>
     </div>

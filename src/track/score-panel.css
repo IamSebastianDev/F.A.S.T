@@ -328,9 +328,3 @@
 .base-stat {
   text-transform: uppercase;
 }
-
-/* Race points a section earned, beside the verdict. */
-.msg-points {
-  margin-left: var(--space-4);
-  color: var(--cyan);
-}

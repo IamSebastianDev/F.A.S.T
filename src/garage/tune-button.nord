@@ -1,0 +1,22 @@
+import { html, type Fragment } from '@grainular/nord'
+import { type PartInstance } from '../game/car/part-instance'
+import { tuningPrice } from '../game/car/tuning-price'
+import { PART_MOD } from '../game/defs/part-mod'
+import { run } from '../state/run'
+import { Button } from '../ui/button.nord'
+import { tune } from './tune'
+import './tune-button.css'
+
+/** Puts the modifier on offer on this part. It says so when that replaces one. */
+export const tuneButton = (part: PartInstance): Fragment | string => {
+  const r = run()
+  const mod = r?.shop.tuning
+  if (!r || !mod || part.mod === mod) return ''
+  const price = tuningPrice(mod, r.perks)
+  return html`
+    <div class="tune ${r.money < price ? 'poor' : ''}" style="--m:${PART_MOD[mod].color}">
+      <Button wide sound=${() => {}} onClick=${() => tune(part.uid)}>${PART_MOD[mod].name} <b>$${price}</b></Button>
+      ${part.mod ? html`<small>Replaces ${PART_MOD[part.mod].name}.</small>` : ''}
+    </div>
+  `
+}

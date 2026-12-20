@@ -5,15 +5,13 @@ import './offer.css'
 type OfferProps = {
   /** Leave out for an item that has been sold. */
   price?: number
-  /** Paid in race points instead of money. */
-  points?: boolean
   /** False when the player cannot pay for it. */
   afford?: boolean
   children?: Fragment
 }
 
 /** A shop item with its price underneath, or the gap it left. */
-export const Offer = ({ price, points = false, afford = true, children }: OfferProps) =>
+export const Offer = ({ price, afford = true, children }: OfferProps) =>
   price == null || !children
     ? html`<div class="offer"><EmptyBay label="SOLD" /><div class="price none"></div></div>`
-    : html`<div class="offer">${children}<div class="price ${points ? 'points' : ''} ${afford ? '' : 'broke'}">${points ? `${price} RP` : `$${price}`}</div></div>`
+    : html`<div class="offer">${children}<div class="price ${afford ? '' : 'broke'}">$${price}</div></div>`

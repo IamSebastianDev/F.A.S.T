@@ -4,7 +4,7 @@ import { type Car } from './car'
 import { partSlots } from './part-slots'
 
 /** `bay` is the index of the part the trait belongs to; only positional rules need it. */
-export const countFor = (per: Per | undefined, car: Car, bay = -1, streak = 0, pos = 1): number => {
+export const countFor = (per: Per | undefined, car: Car, bay = -1, streak = 0, pos = 1, stack = 0): number => {
   if (!per) return 1
   if (per === 'streak') return streak
   if (per === 'before') return Math.max(0, bay)
@@ -14,9 +14,9 @@ export const countFor = (per: Per | undefined, car: Car, bay = -1, streak = 0, p
   if (per === 'kind') return bay < 0 ? 0 : car.parts.filter((p) => PART[p.defId].category === PART[car.parts[bay].defId].category).length
   if (per === 'defect') return car.parts.filter((p) => p.defect).length
   if (per === 'ahead') return pos - 1
-  if (per === 'empty') return Math.max(0, partSlots(car.crew) - car.parts.length)
-  if (per === 'level') return car.parts.reduce((n, p) => n + p.level, 0)
-  if (per === 'point') return car.racePoints
+  if (per === 'empty') return Math.max(0, partSlots(car) - car.parts.length)
+  if (per === 'modded') return car.parts.filter((p) => p.mod).length
+  if (per === 'stack') return stack
   // money5
   return Math.floor(Math.max(0, car.money) / 5)
 }

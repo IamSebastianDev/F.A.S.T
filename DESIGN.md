@@ -7,12 +7,13 @@ How the game plays, how the code is laid out, and the conventions it follows. Fo
 - **Season.** Seven race weekends of elimination. A weekend is shop → Q1 → shop → Q2 → shop → race. Q1 and Q2 are short races for prize money and grid position; nobody is eliminated. Last place in the race is out. Eight drivers start; the final is one against one. A champion can go on to the ladder: seven legends, one duel each.
 - **Setup.** A season starts with the car's paint and body (looks only) and a seed. Everything random in the season comes from the seed: the calendar and weather, every shop and restock, card draws, rival picks and pace. Seeds show as eight hex digits; any typed word works too.
 - **Sections.** A lap is a fixed sequence of sections. Each section type scores one stat: Straight (Top Speed), Climb (Power), Sweeper (Handling), Hairpin (Braking), Chicane (Accel).
-- **Driving cards.** You draw a hand each lap and play one card per section. A card that fits the section multiplies Boost; one that does not costs Boost. Some pay differently while leading or in the dry; a card in hand shows what it is worth on the coming section. Cards make up your race strategy (10 to 16 cards). They are bought with race points, and removing one costs race points too (`cardRemoveCost`). A season starts with the minimum of 10, so cards can be swapped for better ones but the deck never gets smaller and more predictable. The pile beside your hand, and the strategy panel in the garage, show every card and how many are left to draw.
+- **Driving cards.** You draw a hand each lap and play one card per section. A card that fits the section multiplies Boost; one that does not costs Boost. Some pay differently while leading or in the dry; a card in hand shows what it is worth on the coming section. Cards make up your race strategy (10 to 16 cards). They are bought in the shop, and removing one costs money too (`cardRemoveCost`). A season starts with the minimum of 10, so cards can be swapped for better ones but the deck never gets smaller and more predictable. The pile beside your hand, and the strategy panel in the garage, show every card and how many are left to draw.
 - **Section pace = BASE × BOOST.** Base is the one stat the section tests: 30 to start, plus what parts and crew add to that stat, scaled by the weather. Bays fire left to right, then crew, then the card, then car condition.
 - **Rivals.** Every rival plays a card on every section. Cars ahead of you commit first, so you see their cards before you play; cars behind are hidden until the section runs.
 - **Bay order matters.** Some traits only work in the first or last bay, directly after a given category, or scale with how many parts sit before or after them; an amplifier doubles the +Boost of the next bay; `×Boost` multiplies whatever has been added so far. Tiles with a known positional trait show IN PLACE or WRONG BAY.
 - **Discovery.** A part's traits are hidden until they fire on track; discovered traits stay with the career. Each part bought may carry a hidden defect that applies only to that copy.
-- **Part levels.** Flawless laps, fastest laps and overtakes earn race points (`racePoints` in `rules.json`). In the garage they buy a fitted part its next level, which multiplies the stats it adds, not its Boost (`levels`). From level 2 on it can break instead, back to standard. A part needs a stat you have seen before it can be upgraded. Chevrons on the tile show the level.
+- **Tuning.** Every shop offers one modifier (`modifiers.json`) to put on a fitted part for money. A part holds one; a new one replaces it. Parts in the shop rarely come with one already. Modifiers are the way to grow Base: All-Round stats count on every section, Stripped trades a part's Boost for four times its stats.
+- **Crew that repeat and stack.** Some crew make parts trigger again (`again` in `crew.json`); others count something from the day they are hired (`stack`), kept in `run.stacks` and lost when they leave. A double does the work of the other crew member.
 - **Perks.** After every race you survive you choose one of three perks, for the rest of the season (`perks.json`, `perkChoices` in `rules.json`). They belong to the driver and change how you drive; crew give plain bonuses. The three come from the season's seed. Perks score after the crew and before the card, where a perk that counts shows by name; the overview lists the ones you have. The archive collects every perk you have chosen.
 - **Condition.** Wear each section depends on Reliability. Below 50% the car is Damaged, at 0% Broken; both cost Boost.
 - **Shop.** Part rarity is weighted per weekend (`shop.rarity` in `rules.json`), with at most one legendary in a shop (`shop.maxLegendary`). Legendaries only come with a new delivery, never from a restock, so a season shows one or two however often you restock. Parts can be sold back.
@@ -23,7 +24,11 @@ How the game plays, how the code is laid out, and the conventions it follows. Fo
 
 Mouse: drag shop items onto a bay or the race strategy to buy, between bays to reorder, back onto the shop to sell; tap to select, with actions in the tooltip. On track, tap a card to play it.
 
-Controller (the Gamepad API, standard mapping) and keyboard move a cursor between tiles and buttons with the D-pad, left stick or arrow keys. A (Enter) buys, selects or plays; B goes back; X sells or removes; LB/RB move a fitted part, or switch tabs in a dialog; Y restocks in the garage and changes playback speed on track; Start (Esc) pauses. Button labels follow the controller: Xbox, PlayStation or Nintendo. Haptic cues also rumble the controller.
+Controller (the Gamepad API, standard mapping) and keyboard move a cursor between tiles and buttons with the D-pad, left stick or arrow keys. A (Enter) buys, selects or plays; B goes back; X sells or removes; LB/RB move a fitted part, or switch tabs in a dialog; Y restocks in the garage and changes playback speed on track; Start (Esc) pauses. Labels follow the device last used: the keyboard, or an Xbox, PlayStation or Nintendo controller. Haptic cues also rumble the controller.
+
+### Intents
+
+Every device is an adapter in `src/input/` (`bind-keyboard.ts`, `bind-pointer.ts`, `create-gamepads.ts`) that turns its presses into intents (`intent.ts`): move, act, back, menu. `act.ts` is the one place where they reach the game. Screens and dialogs never see a button: `onAction` gives them an action (`confirm`, `remove`, `special`, `previous`, `next`), and their hints name controls, which the strip shows as the buttons of the device in use (`pad-bindings.ts`). A new device needs one adapter.
 
 ### Cursor navigation
 
@@ -35,7 +40,7 @@ The cursor (`src/input/`) moves spatially between buttons, tiles, career slots, 
 - `data-nav-group="name"` with `data-nav-remember`: reopening puts the cursor where it was (settings, archive).
 - `data-nav-scroll` on a list: the focused item is scrolled into view, and the cursor stays in the list until its edge.
 
-Closing a dialog returns the cursor to where it was on the screen. Screens and dialogs register their face-button actions and hints with the `onPad` directive; the actions of the layer the cursor is in apply.
+Closing a dialog returns the cursor to where it was on the screen. Screens and dialogs register their actions and hints with the `onAction` directive; the actions of the layer the cursor is in apply.
 
 ## Code layout
 
@@ -45,7 +50,7 @@ Code is grouped by domain, one exported concern per file, kebab-case. Components
 - `src/game/` — the rules, with no DOM code. `defs/` types and loads each kind of content, `car/` evaluates traits and perks, `scoring/` scores a section, `session/` runs a session, the rivals and the seeded random streams, `season/` holds the run and its transitions, `career/` is saves and career knowledge.
 - `src/state/` — app-level grains: the run and `act()`, careers and autosave, open dialogs, the hovered and selected subject, toasts, screen shake.
 - `src/platform/` — browser and desktop differences: the save store, display and fullscreen, quitting.
-- `src/input/` — controller and keyboard: the cursor, gamepad polling, pause and back.
+- `src/input/` — controller and keyboard: an adapter per device, the intents they speak in, the cursor, pause and back.
 - `src/ui/` — primitives any screen can use: `Button`, `ConfirmButton`, `Dialog`, `Dropdown`, `Tabs`, drag and drop, sprites, and the `pick` and `region` helpers.
 - `src/tiles/` — parts, crew, cards, section badges and weather chips, and the tooltip that describes them.
 - `src/shell/` — what frames every screen: stage scaling, backdrop, top bar, bay row, pause menu, settings, controller hints, toasts.
@@ -75,7 +80,7 @@ All content is JSON in `src/content/` and contains no code. The engine reads eve
 | `parts.json` | Parts: category, rarity, cost, traits, and the unlock condition for hidden parts |
 | `defects.json` | Per-copy defects (one trait each) |
 | `cards.json` | Driving cards: the sections they fit, Boost factor, wear, and flags such as `block` and `weatherproof` |
-| `crew.json` | Crew: cost, salary, traits, and perks such as `partSlots`, `handSize`, `repair`, `income`, `reveal` |
+| `crew.json` | Crew: rarity (the same odds as parts), cost, salary, traits, and perks such as `partSlots`, `handSize`, `repair`, `income`, `reveal` |
 | `tracks.json` | Tracks: the section sequence of a lap, lap count, weather pool, and the drawn path |
 | `sections.json` | Section types: the stat each scores, and the card a rival plays when they read it right |
 | `weather.json` | Weather: stat multipliers, wear multiplier, Boost multiplier |
@@ -85,7 +90,7 @@ All content is JSON in `src/content/` and contains no code. The engine reads eve
 | `rules.json` | Everything numeric: prizes, slots, deck limits, wear, condition thresholds, shop odds, rival difficulty (`rivals.curve`, one multiplier per weekend, in steps of two to three times; `legends.curve` goes on from it) |
 | `perks.json` | The twenty perks: name, art, text and effect, as traits or one of the fields in `perk-def.ts` |
 | `legends.json` | The twenty legends of the ladder: name, colour, profile, a `style` that bends the duel, and three radio lines. Seven are drawn per run; their pace is `legends.curve` in `rules.json` |
-| `modifiers.json` | Modifiers an offer can come with (Pristine, Tuned, Gilded for parts; Mastered, Adaptable for cards). A modified card is a variant id such as `flat:mastered` |
+| `modifiers.json` | Modifiers an offer can come with (six for parts, such as Pristine and Stripped; Mastered, Adaptable for cards). A modified card is a variant id such as `flat:mastered` |
 | `achievements.json` | Achievements: name, text, whether hidden, and a `when` condition checked at a moment. Earned ones belong to the player, across all careers |
 | `coach.json` | Gus's lines and when he says them |
 | `music.json` | Background tracks and the scenes they play in; files live in `public/music/` as AAC |

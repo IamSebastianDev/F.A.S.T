@@ -47,7 +47,8 @@
   color: var(--text);
 }
 
-.tile.part {
+.tile.part,
+.tile.crew {
   border-top-width: var(--bw-5);
 }
 
@@ -262,6 +263,18 @@
   cursor: default;
 }
 
+.session-screen .build-crew .tile.crew.r-common {
+  border-left-color: var(--bevel);
+}
+
+.session-screen .build-crew .tile.crew.r-uncommon {
+  border-left-color: var(--green);
+}
+
+.session-screen .build-crew .tile.crew.r-rare {
+  border-left-color: var(--orange);
+}
+
 .session-screen .build-crew .tile.crew .tile-icon {
   width: 42px;
   height: 100%;
@@ -338,21 +351,4 @@
 .bay-empty::after,
 .hidden-tile::after {
   display: none;
-}
-
-/* A modifier: a small coloured ribbon across the top of a part or card. */
-.mod-ribbon {
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  translate: -50% 0;
-  z-index: var(--z-2);
-  padding: var(--space-1) var(--space-4) var(--space-1);
-  font: var(--type-xs);
-  letter-spacing: var(--track-1);
-  color: var(--ink);
-  background: var(--m);
-  box-shadow: 0 2px 0 var(--shade-3);
-  white-space: nowrap;
-  pointer-events: none;
 }

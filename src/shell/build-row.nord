@@ -23,7 +23,7 @@ type BuildRowProps = {
   crewDrop?: Directive
   /** uid of the part that was just dropped, for the landing animation. */
   landed?: () => string
-  /** Reactive classes and pops per part and crew member: while a section is being scored, or a part is upgraded. */
+  /** Reactive classes and score pops per part and crew member, while a section is being scored. */
   partState?: (uid: string) => Subscribable<string>
   partPop?: (uid: string) => Fragment
   crewState?: (id: string) => Subscribable<string>
@@ -39,7 +39,7 @@ export const BuildRow = ({ editable = false, bayDrop, crewDrop, landed, partStat
     if (!r) return html``
     const known = knownIn(r)
     // Bays past capacity (a crew member who brought them has gone) stay while they hold a part: overflow.
-    const capacity = partSlots(r.crew)
+    const capacity = partSlots(r)
     const slots = Math.max(capacity, r.parts.length)
 
     const bays = Array.from({ length: slots }, (_, i) => {

@@ -115,7 +115,7 @@ export const createRace = (start: Run) => {
     return drawn.hand
   }
 
-  const session = grain(createSession(kind, weather, track.sections, start.alive, start.lastOrder, start.refPace))
+  const session = grain(createSession(kind, weather, track.sections, start.alive, start.lastOrder, start.refPace, start.stacks))
   /** The card each rival has picked for the section on screen. */
   const rivals = grain(aiChoose(session(), pickRng))
   const phase = grain<Phase>('choose')
@@ -382,7 +382,8 @@ export const createRace = (start: Run) => {
       flawlessLaps,
       plays,
       ledAll,
-      deeds: s.deeds,
+      overtakes: s.overtakes,
+      stacks: s.stacks,
     }
   }
 

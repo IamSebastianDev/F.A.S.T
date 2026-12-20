@@ -1,0 +1,30 @@
+.tune {
+  flex: 1 0 100%;
+}
+
+.tune .btn {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-8) var(--space-5);
+  color: var(--m);
+}
+
+.tune .btn b {
+  font-weight: normal;
+  color: var(--amber);
+}
+
+.tune.poor .btn {
+  color: var(--dim);
+}
+
+.tune.poor .btn b {
+  color: var(--red);
+}
+
+.tune small {
+  display: block;
+  margin-top: var(--space-2);
+  font: var(--type-s);
+  color: var(--mute);
+}

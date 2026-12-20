@@ -22,10 +22,10 @@ export type PerkDef = {
   calmWear?: boolean
   /** Condition restored after every lap. */
   lapRepair?: number
-  /** Race points an overtake is worth, times the usual. */
-  overtakePoints?: number
-  /** The first upgrade to break each weekend keeps its level. */
-  wrench?: boolean
+  /** Money for every place gained. */
+  overtakeCash?: number
+  /** What tuning costs, times the usual. */
+  tuningCost?: number
   /** Parts sell for what they cost. */
   fullPrice?: boolean
 }

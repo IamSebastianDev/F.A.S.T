@@ -11,7 +11,7 @@ export const simpleShop = (run: Run): Run => {
   for (const { p, i } of offers) {
     const cost = PART[p!.defId].cost
     if (r.money < cost) continue
-    if (r.parts.length >= partSlots(r.crew)) {
+    if (r.parts.length >= partSlots(r)) {
       const cheapest = [...r.parts].sort((a, b) => PART[a.defId].cost - PART[b.defId].cost)[0]
       if (PART[cheapest.defId].cost >= cost) continue
       r = sellPart(r, cheapest.uid)

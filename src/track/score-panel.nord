@@ -5,7 +5,6 @@ import { DRIVER } from '../game/defs/driver'
 import { SECTION } from '../game/defs/section'
 import { STAT_NAME } from '../game/defs/stat-name'
 import { orderOf } from '../game/session/order-of'
-import { pointsFor } from '../game/session/points-for'
 import { big } from '../ui/big'
 import { pick } from '../ui/pick'
 import { region } from '../ui/region'
@@ -39,15 +38,12 @@ export const ScorePanel = ({ race }: ScorePanelProps) => {
     const pos = race.position()
     if (p === 'done') return html`<b>Chequered flag.</b> P${pos + 1} of ${orderOf(session()).length}.`
     if (p !== 'settle') return html``
-    const deeds = result()?.deeds
-    const points = deeds ? pointsFor(deeds, race.start.perks) : 0
-    const gain = points ? html`<span class="msg-points">+${points} RP</span>` : ''
     const blocker = result()?.blockedBy
-    if (blocker) return html`<span class="msg-bad">Blocked by ${DRIVER[blocker].name}'s Defend!</span>${gain}`
+    if (blocker) return html`<span class="msg-bad">Blocked by ${DRIVER[blocker].name}'s Defend!</span>`
     const was = prevOrder()?.indexOf(PLAYER_ID) ?? pos
-    if (pos < was) return html`<span class="msg-good">▲ Up to P${pos + 1}</span>${gain}`
-    if (pos > was) return html`<span class="msg-bad">▼ Down to P${pos + 1}</span>${gain}`
-    return html`Holding P${pos + 1}.${gain}`
+    if (pos < was) return html`<span class="msg-good">▲ Up to P${pos + 1}</span>`
+    if (pos > was) return html`<span class="msg-bad">▼ Down to P${pos + 1}</span>`
+    return html`Holding P${pos + 1}.`
   })
 
   return html`
@@ -55,7 +51,7 @@ export const ScorePanel = ({ race }: ScorePanelProps) => {
       <div class="score-mult">
         <div class="gauge base ${bumped('base')}"><small>BASE · <span class="base-stat">${tested}</span></small><b>${derived(readout, (r) => big(r.base))}</b>${delta('base')}</div>
         <span class="op">×</span>
-        <div class="gauge boost ${bumped('boost')}"><small>BOOST</small><b>${derived(readout, (r) => r.boost)}</b>${delta('boost')}</div>
+        <div class="gauge boost ${bumped('boost')}"><small>BOOST</small><b>${derived(readout, (r) => (r.boost < 1000 ? r.boost : big(r.boost)))}</b>${delta('boost')}</div>
       </div>
       <div class="gauge lap ${pick(readout, (r) => (r.total ? 'boom' : ''))}"><small>PACE ${fit}</small><b>${derived(pace, big)}</b></div>
       <div class="msg">${verdict}</div>

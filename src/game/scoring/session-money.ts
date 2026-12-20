@@ -1,3 +1,4 @@
+import { actingCrew } from '../car/acting-crew'
 import { type Car } from '../car/car'
 import { type TraitRef } from '../car/trait-ref'
 import { partTraits } from '../car/part-traits'
@@ -12,11 +13,11 @@ export const sessionMoney = (car: Car): { label: string; amount: number; ref?: T
   const out: { label: string; amount: number; ref?: TraitRef }[] = []
   car.parts.forEach((p, bay) => {
     for (const [t, i] of partTraits(p)) {
-      if (t.effect.kind !== 'money') continue
+      if (t.effect.kind !== 'money' || i === 'mod') continue
       const v = withModifier(p, t, scaled(t, car, bay))
       if (v !== 0) out.push({ label: i === 'defect' ? DEFECT[p.defect!].name : PART[p.defId].name, amount: v, ref: { uid: p.uid, trait: i } })
     }
   })
-  for (const id of car.crew) if (CREW[id].income) out.push({ label: CREW[id].name, amount: CREW[id].income! })
+  for (const { id, as } of actingCrew(car.crew)) if (CREW[as].income) out.push({ label: CREW[id].name, amount: CREW[as].income! })
   return out
 }

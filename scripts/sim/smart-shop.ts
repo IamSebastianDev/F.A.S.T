@@ -1,5 +1,4 @@
-// A player who knows the parts: tries every purchase, place, swap and upgrade, and takes what helps most for the money
-// and race points.
+// A player who knows the parts: tries every purchase, place and swap on offer, and takes what helps most for the money.
 import { CREW_SLOTS } from '../../src/game/crew-slots'
 import { DECK_SIZE } from '../../src/game/deck-size'
 import { partSlots } from '../../src/game/car/part-slots'
@@ -12,9 +11,7 @@ import { reroll } from '../../src/game/season/reroll'
 import { type Run } from '../../src/game/season/run'
 import { scrapCard } from '../../src/game/season/scrap-card'
 import { sellPart } from '../../src/game/season/sell-part'
-import { upgradePart } from '../../src/game/season/upgrade-part'
-import { nextLevel } from '../../src/game/car/next-level'
-import { perkWith } from '../../src/game/car/perk-with'
+import { tunePart } from '../../src/game/season/tune-part'
 import { seeded } from '../../src/game/session/seeded'
 import { estimate } from './estimate'
 
@@ -44,7 +41,7 @@ const steps = (run: Run, skip: Habits['skip'] = []): Run[] => {
   const out: (Run | null)[] = []
   run.shop.parts.forEach((offer, i) => {
     if (!offer) return
-    if (run.parts.length < partSlots(run.crew)) for (let bay = 0; bay <= run.parts.length; bay++) out.push(buyPart(run, i, bay))
+    if (run.parts.length < partSlots(run)) for (let bay = 0; bay <= run.parts.length; bay++) out.push(buyPart(run, i, bay))
     else run.parts.forEach((p, bay) => out.push(buyPart(sellPart(run, p.uid), i, bay)))
   })
   const cards = !skip.includes('cards')
@@ -57,6 +54,7 @@ const steps = (run: Run, skip: Habits['skip'] = []): Run[] => {
     }
   })
   if (cards && run.deck.length > DECK_SIZE.MIN) for (const k of distinct(run.deck)) out.push(scrapCard(run, k))
+  if (run.shop.tuning) for (const p of run.parts) out.push(tunePart(run, p.uid))
   if (run.shop.crew && !skip.includes('crew')) {
     if (run.crew.length < CREW_SLOTS) out.push(buyCrew(run))
     else run.crew.forEach((id) => out.push(buyCrew(fireCrew(run, id))))
@@ -72,21 +70,6 @@ const best = (runs: Run[], habits: Habits, from: number) =>
     },
     { run: null, value: from + WORTH_IT },
   )
-
-/** The upgrade with the best odds: what the car is worth if it holds and if it breaks, weighed by the risk shown in the game. */
-const bestUpgrade = (run: Run, habits: Habits) => {
-  const wrench = run.wrenchUsed !== run.weekend && !!perkWith(run.perks, 'wrench')
-  let top: { uid: string; value: number } | null = null
-  for (const part of run.parts) {
-    const next = nextLevel(part)
-    if (!next || !upgradePart(run, part.uid)) continue
-    const at = (level: number) =>
-      judge({ ...run, racePoints: run.racePoints - next.cost, parts: run.parts.map((p) => (p === part ? { ...p, level } : p)) }, habits)
-    const value = (1 - next.risk) * at(part.level + 1) + (next.risk ? next.risk * at(wrench ? part.level : 0) : 0)
-    if (!top || value > top.value) top = { uid: part.uid, value }
-  }
-  return top
-}
 
 /** Parts in the order that pays best, one move at a time. */
 const arrange = (run: Run, habits: Habits): Run => {
@@ -106,12 +89,6 @@ export const smartShop = (run: Run, habits: Habits): Run => {
   let value = judge(r, habits)
   for (;;) {
     const next = best(steps(r, skip), habits, value)
-    const upgrade = bestUpgrade(r, habits)
-    if (upgrade && upgrade.value > next.value) {
-      r = upgradePart(r, upgrade.uid)!.run
-      value = judge(r, habits)
-      continue
-    }
     if (next.run) {
       r = next.run
       value = next.value

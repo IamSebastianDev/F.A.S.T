@@ -49,10 +49,10 @@
   margin-left: calc(-1 * var(--space-1));
 }
 
-.pad-hints b.pad-a,
-.pad-hints b.pad-b,
-.pad-hints b.pad-x,
-.pad-hints b.pad-y {
+.pad-hints b.pad-bottom,
+.pad-hints b.pad-right,
+.pad-hints b.pad-left,
+.pad-hints b.pad-top {
   width: 24px;
   padding: 0;
   border: none;
@@ -60,16 +60,16 @@
   box-shadow: inset 0 -3px 0 var(--shade-3);
 }
 
-.pad-hints b.pad-a { background: var(--pad-a);}
-.pad-hints b.pad-b { background: var(--pad-b);}
-.pad-hints b.pad-x { background: var(--pad-x);}
-.pad-hints b.pad-y { background: var(--pad-y);}
+.pad-hints b.pad-bottom { background: var(--pad-a);}
+.pad-hints b.pad-right { background: var(--pad-b);}
+.pad-hints b.pad-left { background: var(--pad-x);}
+.pad-hints b.pad-top { background: var(--pad-y);}
 
 /* PlayStation: dark face buttons with coloured symbols. */
-.pad-hints b.pad-btn.playstation.pad-a,
-.pad-hints b.pad-btn.playstation.pad-b,
-.pad-hints b.pad-btn.playstation.pad-x,
-.pad-hints b.pad-btn.playstation.pad-y {
+.pad-hints b.pad-btn.playstation.pad-bottom,
+.pad-hints b.pad-btn.playstation.pad-right,
+.pad-hints b.pad-btn.playstation.pad-left,
+.pad-hints b.pad-btn.playstation.pad-top {
   background: var(--road);
   border: var(--bw-2) solid var(--line-2);
 }
@@ -82,16 +82,16 @@
   stroke-linecap: square;
 }
 
-.pad-hints b.playstation.pad-a svg { stroke: var(--ps-cross); }
-.pad-hints b.playstation.pad-b svg { stroke: var(--ps-circle); }
-.pad-hints b.playstation.pad-x svg { stroke: var(--ps-square); }
-.pad-hints b.playstation.pad-y svg { stroke: var(--ps-triangle); }
+.pad-hints b.playstation.pad-bottom svg { stroke: var(--ps-cross); }
+.pad-hints b.playstation.pad-right svg { stroke: var(--ps-circle); }
+.pad-hints b.playstation.pad-left svg { stroke: var(--ps-square); }
+.pad-hints b.playstation.pad-top svg { stroke: var(--ps-triangle); }
 
 /* Nintendo: plain dark buttons with white letters. */
-.pad-hints b.pad-btn.nintendo.pad-a,
-.pad-hints b.pad-btn.nintendo.pad-b,
-.pad-hints b.pad-btn.nintendo.pad-x,
-.pad-hints b.pad-btn.nintendo.pad-y {
+.pad-hints b.pad-btn.nintendo.pad-bottom,
+.pad-hints b.pad-btn.nintendo.pad-right,
+.pad-hints b.pad-btn.nintendo.pad-left,
+.pad-hints b.pad-btn.nintendo.pad-top {
   background: var(--road);
   color: var(--text);
   border: var(--bw-2) solid var(--line-2);
