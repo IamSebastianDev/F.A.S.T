@@ -1,0 +1,55 @@
+/* A modifier: a small coloured ribbon across the top of a part or card. */
+.mod-ribbon {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: var(--z-2);
+  padding: var(--space-1) var(--space-4) var(--space-1);
+  font: var(--type-xs);
+  letter-spacing: var(--track-1);
+  color: var(--ink);
+  background: var(--m);
+  box-shadow: 0 2px 0 var(--shade-3);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* What it does, under the name. */
+.mod-note {
+  flex: none;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  font: var(--type-xs);
+  line-height: 1.05;
+  text-align: center;
+  color: var(--m);
+}
+
+/* The art gives up some height for it. */
+.shop .offer .tile.part:has(.mod-note) .tile-icon {
+  height: 92px;
+}
+
+.garage-screen .baytile:has(.mod-note) .baytile-top {
+  height: 60px;
+}
+
+.garage-screen .baytile:has(.mod-note) .baytile-top .sprite {
+  width: 32px;
+  height: 32px;
+}
+
+/* On a driving card the ribbon sits on the top edge, clear of the number in the corner. */
+.tile.card > .mod-ribbon {
+  top: -14px;
+}
+
+.tile.card:has(.mod-note) .card-art .sprite {
+  width: 40px;
+  height: 40px;
+}
+
+/* On track there is only room for the colour. */
+.session-screen .baytile > .mod-note {
+  display: none;
+}

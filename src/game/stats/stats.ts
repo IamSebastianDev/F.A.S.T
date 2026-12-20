@@ -19,11 +19,6 @@ export type Stats = {
   restocks: number
   partsBought: number
   partsSold: number
-  partsUpgraded: number
-  /** Upgrades that broke the part instead. */
-  partsBroken: number
-  /** Upgrades that would have, but for a lucky wrench. */
-  partsSaved: number
   cardsBought: number
   crewHired: number
   /** The fastest section: its pace, the card played and the track. */

@@ -6,6 +6,7 @@ import { CREWS } from '../defs/crews'
 import { DEFECTS } from '../defs/defects'
 import { CARD_MODS } from '../defs/card-mods'
 import { PART_MODS } from '../defs/part-mods'
+import { pickModifier } from '../defs/pick-modifier'
 import { rollModifier } from '../defs/roll-modifier'
 import { PART } from '../defs/part'
 import { PARTS } from '../defs/parts'
@@ -27,13 +28,17 @@ const rollRarity = (weekend: number, rng: Rng, without: Rarity[]): Rarity => {
   return 'common'
 }
 
-/** One offer from the parts that may still come up. A rarity with none of them left cannot come up. */
-const rollPart = (weekend: number, offerable: PartDef[], rng: Rng, without: Rarity[]): PartInstance => {
-  const empty = RARITIES.filter((r) => !offerable.some((p) => p.rarity === r))
+/** One of the items that may still come up, by rarity. A rarity with none of them left cannot come up. */
+const rollItem = <T extends { rarity: Rarity }>(weekend: number, offerable: T[], rng: Rng, without: Rarity[]): T => {
+  const empty = RARITIES.filter((r) => !offerable.some((x) => x.rarity === r))
   const rarity = rollRarity(weekend, rng, [...without, ...empty])
-  const def = pick(offerable.filter((p) => p.rarity === rarity), rng)
+  return pick(offerable.filter((x) => x.rarity === rarity), rng)
+}
+
+const rollPart = (weekend: number, offerable: PartDef[], rng: Rng, without: Rarity[]): PartInstance => {
+  const def = rollItem(weekend, offerable, rng, without)
   const defect = rng() < RULES.shop.defectChance ? pick(DEFECTS, rng).id : null
-  return { uid: newUid(), defId: def.id, defect, defectKnown: false, mod: rollModifier(PART_MODS, rng), level: 0 }
+  return { uid: newUid(), defId: def.id, defect, defectKnown: false, mod: rollModifier(PART_MODS, rng) }
 }
 
 /**
@@ -54,19 +59,21 @@ const rollParts = (weekend: number, installed: string[], unlocked: (id: string) 
 }
 
 /**
- * A shop for the car as it is: its crew and installed parts are not offered again. Legendaries only come with a new
+ * A shop for the car as it is: its crew and installed parts are not offered again. Crew are as rare as parts of the same
+ * rarity. Legendaries only come with a new
  * delivery, so restocking cannot dig for them.
  */
 export const rollShop = (weekend: number, car: { crew: string[]; parts: PartInstance[] }, unlocked: (id: string) => boolean, reroll: number, rng: Rng, restock = false): Shop => {
   const free = CREWS.filter((c) => !car.crew.includes(c.id))
   return {
     parts: rollParts(weekend, car.parts.map((p) => p.defId), unlocked, rng, restock),
-    crew: free.length ? pick(free, rng).id : null,
+    crew: free.length ? rollItem(weekend, free, rng, restock ? ['legendary'] : []).id : null,
     cards: Array.from({ length: RULES.shop.cards }, () => {
       const id = pick(CARDS, rng).id
       const mod = rollModifier(CARD_MODS, rng)
       return mod ? `${id}:${mod}` : id
     }),
+    tuning: pickModifier(PART_MODS, rng),
     reroll,
   }
 }

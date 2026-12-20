@@ -13,7 +13,7 @@ export const CrewTile = (props: CrewTileProps) => {
   const { sel, grab, reg, enter, leave } = bindTile(props)
 
   return html`
-    <div class="tile crew ${sel} ${state}" ${grab} ${reg} ${enter} ${leave}>
+    <div class="tile crew r-${crew.rarity} ${sel} ${state}" ${grab} ${reg} ${enter} ${leave}>
       <div class="tile-icon" style="--c:var(--portrait)">${sprite('crew', 44, crew.hue)}</div>
       <div class="tile-name">${crew.name}</div>
       ${pop}

@@ -1,67 +1,66 @@
 import { combined } from '@grainular/grains'
 import { $unsafeHtml, html } from '@grainular/nord'
+import { type Control } from '../input/control'
 import { type Hint } from '../input/hint'
-import { padHintsNow } from '../input/pad-hints-now'
-import { padConnected } from '../input/pad-connected'
-import { padType } from '../input/pad-type'
+import { hintsNow } from '../input/hints-now'
+import { inputDevice } from '../input/input-device'
+import { PAD_BINDINGS } from '../input/pad-bindings'
+import { type PadButton } from '../input/pad-button'
+import { type PadType } from '../input/pad-type'
 import { tabSwitchers } from '../input/tab-switchers'
 import { region } from '../ui/region'
 import './pad-hints.css'
 
-/** Buttons every screen has. */
+/** Controls every screen has. */
 const ALWAYS: Hint[] = [
-  { btn: 'B', text: 'Back' },
-  { btn: 'START', text: 'Pause' },
+  { controls: ['back'], text: 'Back' },
+  { controls: ['menu'], text: 'Pause' },
 ]
 
 /** Shown while a row of tabs is on screen. */
-const TABS: Hint = { btn: 'LB RB', text: 'Tabs' }
+const TABS: Hint = { controls: ['previous', 'next'], text: 'Tabs' }
 
-/**
- * The keyboard's version: arrows, Enter for the screen's A action and Esc for back and the menu. The other
- * buttons have no key, so they are left out.
- */
-const keyboard = (screen: Hint[]): Hint[] => [
-  { btn: 'ARROWS', text: 'Move' },
-  { btn: 'ENTER', text: screen.find((h) => h.btn === 'A')?.text ?? 'Select' },
-  { btn: 'ESC', text: 'Back / Menu' },
+/** The keyboard's version: arrows, Enter to confirm and Esc for back and the menu. The other controls have no key, so they are left out. */
+const keys = (screen: Hint[]): [string, string][] => [
+  ['ARROWS', 'Move'],
+  ['ENTER', screen.find((h) => h.controls.includes('confirm'))?.text ?? 'Select'],
+  ['ESC', 'Back / Menu'],
 ]
 
 /** PlayStation face buttons are symbols, drawn as small outlines. */
-const SYMBOL: Record<string, string> = {
-  A: '<path d="M3 3 L11 11 M11 3 L3 11"/>',
-  B: '<circle cx="7" cy="7" r="4.5"/>',
-  X: '<rect x="3" y="3" width="8" height="8"/>',
-  Y: '<path d="M7 2.5 L11.5 10.5 L2.5 10.5 Z"/>',
+const SYMBOL: Partial<Record<PadButton, string>> = {
+  bottom: '<path d="M3 3 L11 11 M11 3 L3 11"/>',
+  right: '<circle cx="7" cy="7" r="4.5"/>',
+  left: '<rect x="3" y="3" width="8" height="8"/>',
+  top: '<path d="M7 2.5 L11.5 10.5 L2.5 10.5 Z"/>',
 }
 
 /**
- * What each button is called on each kind of controller. Hints name buttons by position in the standard layout
- * (A is the bottom face button), so a Nintendo pad shows B where an Xbox pad shows A.
+ * What each button is called on each kind of controller. A Nintendo pad has A where an Xbox pad has B, so the same
+ * place gets a different letter; PlayStation face buttons are symbols instead.
  */
-const LABEL: Record<ReturnType<typeof padType>, Record<string, string>> = {
-  xbox: { A: 'A', B: 'B', X: 'X', Y: 'Y', LB: 'LB', RB: 'RB', START: 'MENU' },
-  playstation: { A: '', B: '', X: '', Y: '', LB: 'L1', RB: 'R1', START: 'OPTIONS' },
-  nintendo: { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', START: '+' },
+const LABEL: Record<PadType, Record<PadButton, string>> = {
+  xbox: { bottom: 'A', right: 'B', left: 'X', top: 'Y', leftBumper: 'LB', rightBumper: 'RB', start: 'MENU' },
+  playstation: { bottom: '', right: '', left: '', top: '', leftBumper: 'L1', rightBumper: 'R1', start: 'OPTIONS' },
+  nintendo: { bottom: 'B', right: 'A', left: 'Y', top: 'X', leftBumper: 'L', rightBumper: 'R', start: '+' },
 }
 
-/** A controller button as a glyph: face buttons round, the rest as dark pills, styled per controller. */
-const button = (name: string, type: ReturnType<typeof padType>) => {
-  const symbol = type === 'playstation' && SYMBOL[name]
-  return html`<b class="pad-btn pad-${name.toLowerCase()} ${type}">${
-    symbol ? $unsafeHtml(`<svg viewBox="0 0 14 14" aria-hidden="true">${symbol}</svg>`) : LABEL[type][name] ?? name
+/** A control's controller button as a glyph: face buttons round, the rest as dark pills, styled per controller. */
+const button = (control: Control, type: PadType) => {
+  const at = PAD_BINDINGS[control]
+  const symbol = type === 'playstation' && SYMBOL[at]
+  return html`<b class="pad-btn pad-${at} ${type}">${
+    symbol ? $unsafeHtml(`<svg viewBox="0 0 14 14" aria-hidden="true">${symbol}</svg>`) : LABEL[type][at]
   }</b>`
 }
 
-const hint = (h: Hint, pad: boolean, type: ReturnType<typeof padType>) =>
-  html`<span>${pad ? h.btn.split(' ').map((b) => button(b, type)) : html`<b class="key">${h.btn}</b>`}${h.text}</span>`
-
-/** The strip along the bottom that says what the buttons do on this screen, for a controller if one is connected. */
+/** The strip along the bottom that says what the buttons do on this screen, named for the device in use. */
 export const PadHints = () => html`
   <div class="pad-hints">
-    ${region(combined([padHintsNow, padConnected, padType, tabSwitchers]), ([screen, pad, type, tabs]) => {
-      const all = pad ? [...screen, ...(tabs.length ? [TABS] : []), ...ALWAYS] : keyboard(screen)
-      return html`${all.map((h) => hint(h, pad, type))}`
+    ${region(combined([hintsNow, inputDevice, tabSwitchers]), ([screen, device, tabs]) => {
+      if (device === 'keys') return html`${keys(screen).map(([key, text]) => html`<span><b class="key">${key}</b>${text}</span>`)}`
+      const all = [...screen, ...(tabs.length ? [TABS] : []), ...ALWAYS]
+      return html`${all.map(({ controls, text }) => html`<span>${controls.map((c) => button(c, device))}${text}</span>`)}`
     })}
   </div>
 `

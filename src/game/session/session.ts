@@ -1,6 +1,6 @@
+import { type Stacks } from '../car/stacks'
 import { type SectionType } from '../defs/section-type'
 import { type Weather } from '../defs/weather-type'
-import { type Deeds } from './deeds'
 import { type Entrant } from './entrant'
 import { type SessionKind } from './session-kind'
 
@@ -19,8 +19,10 @@ export type Session = {
   streak: number
   /** Whether a wrong card has been made to fit this lap. */
   improvised: boolean
-  /** What has earned the player race points this session. */
-  deeds: Deeds
+  /** Places the player has gained, section by section. */
+  overtakes: number
+  /** The crew's counts, growing as you drive. */
+  stacks: Stacks
   /** Typical pace for one section, for spacing cars on screen and on the grid. */
   refPace: number
 }

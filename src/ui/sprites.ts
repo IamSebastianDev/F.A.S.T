@@ -156,7 +156,7 @@ export const SPRITES: Record<string, string[]> = {
     '....aaaa....', '.....aa.....', '...aaaaaa...', '..awwwwwwa..', '.awwwrwwwwa.', '.awwwrwwwwa.',
     '.awwwrrrwwa.', '.awwwwwwwwa.', '.awwwwwwwwa.', '..awwwwwwa..', '...aaaaaa...', '............',
   ],
-  /** Two chevrons, as on an upgraded part. */
+  /** Two chevrons, like a rank. */
   rank: [
     '............', '.....aa.....', '...aaaaaa...', '.aaaa..aaaa.', '.aa......aa.', '............',
     '.....aa.....', '...aaaaaa...', '.aaaa..aaaa.', '.aa......aa.', '............', '............',

@@ -1,11 +1,14 @@
 {
   "parts": [
-    { "id": "pristine", "name": "Pristine", "text": "Fires twice: every effect counts double.", "color": "#73eff7", "cost": 2, "weight": 1 },
-    { "id": "tuned", "name": "Tuned", "text": "+50% to its stats and Boost.", "color": "#a7f070", "cost": 1.5, "weight": 2 },
-    { "id": "gilded", "name": "Gilded", "text": "Sells back for its full price.", "color": "#ffcd3c", "cost": 1.25, "weight": 2 }
+    {"id": "pristine", "name": "Pristine", "text": "Everything it does counts twice.", "short": "Counts twice", "color": "#73eff7", "cost": 2, "weight": 0.15, "price": 12},
+    {"id": "allround", "name": "All-Round", "text": "Its stats count on every section.", "short": "Stats always count", "color": "#41a6f6", "cost": 1.5, "weight": 2, "price": 6},
+    {"id": "stripped", "name": "Stripped", "text": "It gives no Boost, but ×4 its stats.", "short": "×4 stats, no Boost", "color": "#94b0c2", "cost": 1.25, "weight": 2, "price": 5},
+    {"id": "gilded", "name": "Gilded", "text": "Sells for its full price.", "short": "Full sell price", "color": "#ffcd3c", "cost": 1.25, "weight": 2, "price": 3},
+    {"id": "compact", "name": "Compact", "text": "It takes up no bay.", "short": "Takes no bay", "color": "#c58aff", "cost": 1.75, "weight": 0.5, "price": 9},
+    {"id": "reinforced", "name": "Reinforced", "text": "+20 Reliability, and it never adds wear.", "short": "+20 REL, no wear", "color": "#ef7d57", "cost": 1.25, "weight": 2, "price": 4, "traits": [{"effect": {"kind": "stat", "stat": "reliability", "amount": 20}}]}
   ],
   "cards": [
-    { "id": "mastered", "name": "Mastered", "text": "Its ×Boost counts twice when it fits.", "color": "#73eff7", "cost": 2, "weight": 1 },
-    { "id": "adaptable", "name": "Adaptable", "text": "No penalty on the wrong section.", "color": "#a7f070", "cost": 1.5, "weight": 2 }
+    {"id": "mastered", "name": "Mastered", "text": "Its ×Boost counts twice when it fits.", "short": "Boost twice if it fits", "color": "#73eff7", "cost": 2, "weight": 1},
+    {"id": "adaptable", "name": "Adaptable", "text": "No penalty on the wrong section.", "short": "No miss penalty", "color": "#a7f070", "cost": 1.5, "weight": 2}
   ]
 }

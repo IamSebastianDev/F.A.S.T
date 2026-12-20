@@ -120,3 +120,22 @@
 .session-screen .baytile-defect {
   display: none;
 }
+
+/* A fitted part wears its modifier in the corner, opposite the bay number; on track there is only room for its colour. */
+.baytile > .mod-ribbon {
+  left: auto;
+  right: 2px;
+  top: 2px;
+  translate: none;
+  padding: 0 var(--space-3) var(--space-1);
+}
+
+.session-screen .baytile > .mod-ribbon {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 4px;
+  padding: 0;
+  font-size: 0;
+  box-shadow: none;
+}

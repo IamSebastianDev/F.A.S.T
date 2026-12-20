@@ -3,10 +3,11 @@ import { type PartInstance } from '../game/car/part-instance'
 import { CATEGORY_COLOR } from '../game/category-color'
 import { DEFECT } from '../game/defs/defect'
 import { PART } from '../game/defs/part'
+import { PART_MOD } from '../game/defs/part-mod'
 import { sprite } from '../ui/sprite'
 import { bindTile } from './bind-tile'
-import { chevrons } from './chevrons.nord'
 import { type Known } from './known'
+import { ModTag } from './mod-tag.nord'
 import { type TileProps } from './tile-props'
 import './bay-tile.css'
 
@@ -35,8 +36,8 @@ export const BayTile = (props: BayTileProps) => {
         ${sprite(def.category, 32)}
         ${order ? html`<span class="order order-${order}">${ORDER_TEXT[order]}</span>` : ''}
       </div>
-      ${chevrons(part.level)}
       <div class="tile-name">${def.name}</div>
+      ${part.mod ? html`<ModTag mod=${PART_MOD[part.mod]} />` : ''}
       ${defect ? html`<div class="baytile-defect">! ${defect.name}</div>` : ''}
       ${pop}
     </div>

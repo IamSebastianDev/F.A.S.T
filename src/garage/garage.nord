@@ -9,9 +9,8 @@ import { knownIn } from '../game/season/known-in'
 import { carOf } from '../game/season/car-of'
 import { kindOf } from '../game/season/kind-of'
 import { type Run } from '../game/season/run'
-import { upgradePart } from '../game/season/upgrade-part'
 import { sfx } from '../fx/sfx'
-import { onPad } from '../input/on-pad'
+import { onAction } from '../input/on-action'
 import { BuildRow } from '../shell/build-row.nord'
 import { Hud } from '../shell/hud.nord'
 import { run as liveRun } from '../state/run'
@@ -22,30 +21,32 @@ import { drop } from '../ui/drag/drop'
 import { pick } from '../ui/pick'
 import { sameList } from '../ui/same-list'
 import { buyPartAt } from './buy-part-at'
-import { forgeFx } from './forge-fx.nord'
-import { forgeState } from './forge-state'
 import { hire } from './hire'
 import { justLanded } from './just-landed'
 import { moveTo } from './move-to'
 import { GARAGE_HINTS } from './garage-hints'
-import { garagePad } from './garage-pad'
+import { garageAction } from './garage-action'
 import { Radar } from './radar.nord'
 import { Shop } from './shop.nord'
 import { StrategyPile } from './strategy-pile.nord'
 import { tileActions } from './tile-actions.nord'
+import { tune } from './tune'
 import { worthNote } from './worth-note.nord'
 import './garage.css'
 
 /** Gus explains the shop once the offers have been dealt. */
 const SHOP_HINT_MS = 700
 
-/** A shop part dropped on a bay is bought into it; a fitted part dropped on a bay moves there. */
+const partAt = (bay: number) => liveRun()?.parts[bay]
+
+/** A shop part dropped on a bay is bought into it, a fitted part moves there, and a modifier goes on the part in it. */
 const bayDrop = (bay: number) =>
   drop(
-    (p) => p.kind === 'shop-part' || p.kind === 'part',
+    (p) => p.kind === 'shop-part' || p.kind === 'part' || (p.kind === 'tuning' && !!partAt(bay)),
     (p) => {
       if (p.kind === 'shop-part') buyPartAt(p.i, bay)
       if (p.kind === 'part') moveTo(p.uid, bay)
+      if (p.kind === 'tuning') tune(partAt(bay)!.uid)
     },
   )
 const crewDrop = drop((p) => p.kind === 'shop-crew', hire)
@@ -56,7 +57,7 @@ type GarageProps = { run: Run; onStart: () => void; onOverview: () => void }
 export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
   const kind = kindOf(run)
   const live = () => liveRun() ?? run
-  const carKey = pick(liveRun, (r) => (r ? [r.parts, r.crew, r.shop.parts, r.racePoints] : []), sameList)
+  const carKey = pick(liveRun, (r) => (r ? [r.parts, r.crew, r.shop.parts, r.money] : []), sameList)
   const known = derived(carKey, () => knownIn(live()))
   const stats = derived(carKey, () => displayStats(carOf(live()), knownIn(live())))
   const wear = derived(carKey, () => displayWear(carOf(live()), trackOf(live()).sections.length, knownIn(live())))
@@ -65,7 +66,7 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
     const timer = setTimeout(() => {
       if (live().sessionIdx > 0 || live().weekend > 1) say('payday')
       if (!live().parts.length) say('shop')
-      if (live().parts.some((p) => upgradePart(live(), p.uid))) say('upgrade')
+      if (live().parts.length && live().shop.tuning) say('tuning')
     }, SHOP_HINT_MS)
     return () => clearTimeout(timer)
   })
@@ -75,9 +76,9 @@ export const Garage = ({ run, onStart, onOverview }: GarageProps) => {
   })
 
   return html`
-    <div class="screen frame garage-screen" ${onPad(garagePad, GARAGE_HINTS)} ${hint} ${deselect}>
+    <div class="screen frame garage-screen" ${onAction(garageAction, GARAGE_HINTS)} ${hint} ${deselect}>
       <Hud run=${run} tools=${html`<Button size="sm" onClick=${onOverview}>OVERVIEW</Button>`} />
-      <BuildRow editable bayDrop=${bayDrop} crewDrop=${crewDrop} landed=${justLanded} partState=${forgeState} partPop=${forgeFx} />
+      <BuildRow editable bayDrop=${bayDrop} crewDrop=${crewDrop} landed=${justLanded} />
       <section class="center"><Shop /></section>
       <aside class="garage-side">
         <div class="panel perf">

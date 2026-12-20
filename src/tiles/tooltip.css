@@ -82,6 +82,11 @@
   color: var(--tint-red);
 }
 
+.t-lost {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+
 .t-unknown {
   color: var(--mute);
   border-left-style: dashed;

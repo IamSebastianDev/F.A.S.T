@@ -1,0 +1,9 @@
+import { html } from '@grainular/nord'
+import { type ModifierDef } from '../game/defs/modifier-def'
+import './mod-tag.css'
+
+/** A modifier on a part or card: its name on a ribbon across the corner, and what it does in a few words. */
+export const ModTag = ({ mod }: { mod: ModifierDef }) => html`
+  <span class="mod-ribbon" style="--m:${mod.color}">${mod.name}</span>
+  <div class="mod-note" style="--m:${mod.color}">${mod.short}</div>
+`

@@ -1,0 +1,22 @@
+import { html } from '@grainular/nord'
+import { tuningPrice } from '../game/car/tuning-price'
+import { PART_MOD } from '../game/defs/part-mod'
+import { type Run } from '../game/season/run'
+import { sfx } from '../fx/sfx'
+import { drag } from '../ui/drag/drag'
+import './tuning-offer.css'
+
+/** The modifier on offer this time: drag it onto a fitted part, or pick a part and buy it there. */
+export const tuningOffer = (r: Run) => {
+  if (!r.shop.tuning) return html`<div class="tuning none"><span class="tuning-label">TUNING</span><p>Sold. There will be another with the next delivery.</p></div>`
+  const { name, text, color } = PART_MOD[r.shop.tuning]
+  const price = tuningPrice(r.shop.tuning, r.perks)
+  return html`
+    <div class="tuning" style="--m:${color}" ${drag({ kind: 'tuning' }, sfx.info)}>
+      <span class="tuning-label">TUNING</span>
+      <b>${name}</b>
+      <p>${text}<small>Drag it onto a part, or click the part.</small></p>
+      <span class="tuning-price ${r.money >= price ? '' : 'broke'}">$${price}</span>
+    </div>
+  `
+}

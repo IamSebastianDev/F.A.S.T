@@ -19,4 +19,6 @@ export type When = {
   opening?: boolean
   /** In Q1 and Q2. */
   quali?: boolean
+  /** Every so many sections, by a crew member's count. */
+  every?: number
 }

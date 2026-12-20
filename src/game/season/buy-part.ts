@@ -8,7 +8,7 @@ import { type Run } from './run'
 
 export const buyPart = (run: Run, i: number, at?: number): Run | null => {
   const offer = run.shop.parts[i]
-  if (!offer || run.money < partPrice(offer) || run.parts.length >= partSlots(run.crew)) return null
+  if (!offer || run.money < partPrice(offer) || run.parts.length >= partSlots({ crew: run.crew, parts: [...run.parts, offer] })) return null
   K.see(offer.defId)
   let parts = [...run.parts]
   parts.splice(Math.min(at ?? parts.length, parts.length), 0, offer)

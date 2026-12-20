@@ -20,7 +20,7 @@ export const describeTrait = (t: Trait): string => {
       engine: ' per Engine part', part: ' per installed part', defect: ' per defect on your car',
       money5: ' per $5 held', before: ' per part in earlier bays', after: ' per part in later bays',
       streak: ' per fitting card played earlier this lap', kind: ' per part of its kind',
-      ahead: ' per car ahead', empty: ' per empty bay', level: ' per part level', point: ' per unspent race point',
+      ahead: ' per car ahead', empty: ' per empty bay', modded: ' per part with a modifier', stack: ' per stack',
     }[t.per]
   }
   if (t.cap) s += ` (max ${fmt(t.cap)})`

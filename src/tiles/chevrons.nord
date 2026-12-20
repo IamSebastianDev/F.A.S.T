@@ -1,9 +1,0 @@
-import { html } from '@grainular/nord'
-import { RULES } from '../game/rules'
-import './chevrons.css'
-
-/** A part's level as stacked chevrons, like a rank. Nothing at level 0. */
-export const chevrons = (level: number) =>
-  level
-    ? html`<span class="chevrons ${level >= RULES.levels.cost.length ? 'top' : ''}" aria-label="Level ${level}">${Array.from({ length: level }, () => html`<i></i>`)}</span>`
-    : ''

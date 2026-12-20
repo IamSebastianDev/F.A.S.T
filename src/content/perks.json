@@ -13,10 +13,10 @@
   {"id": "nerves", "name": "Nerves of Steel", "icon": "defend", "color": "#94b0c2", "text": "A Damaged car costs you no Boost. A Broken one still does.", "steady": true},
   {"id": "secondwind", "name": "Second Wind", "icon": "wind", "color": "#38b764", "text": "+15 condition after every lap.", "lapRepair": 15},
   {"id": "minimalist", "name": "Minimalist", "icon": "Chassis", "color": "#ef7d57", "text": "+1 Boost for every empty bay.", "traits": [{"effect": {"kind": "mult", "amount": 1}, "per": "empty"}]},
-  {"id": "showman", "name": "Showman", "icon": "overboost", "color": "#ff7a2f", "text": "Overtakes earn double race points.", "overtakePoints": 2},
-  {"id": "wrench", "name": "Lucky Wrench", "icon": "wrench", "color": "#ffcd75", "text": "The first upgrade that breaks each weekend keeps its level instead.", "wrench": true},
-  {"id": "hoarder", "name": "Point Hoarder", "icon": "star", "color": "#3fd0ff", "text": "+1 Base for every race point you have not spent.", "traits": [{"effect": {"kind": "base", "amount": 1}, "per": "point"}]},
-  {"id": "tinkerer", "name": "Tinkerer", "icon": "rank", "color": "#ffcd75", "text": "+2 Base for every level on your parts.", "traits": [{"effect": {"kind": "base", "amount": 2}, "per": "level"}]},
-  {"id": "haggler", "name": "Haggler", "icon": "coin", "color": "#ffcd3c", "text": "Your parts sell for their full price.", "fullPrice": true},
+  {"id": "showman", "name": "Showman", "icon": "overboost", "color": "#ff7a2f", "text": "+$1 for every overtake.", "overtakeCash": 1},
+  {"id": "wrench", "name": "Master Mechanic", "icon": "wrench", "color": "#ffcd75", "text": "Tuning a part costs half as much.", "tuningCost": 0.5},
+  {"id": "hoarder", "name": "Hoarder", "icon": "coin", "color": "#ffcd3c", "text": "+2 Base for every $5 you have.", "traits": [{"effect": {"kind": "base", "amount": 2}, "per": "money5"}]},
+  {"id": "tinkerer", "name": "Tinkerer", "icon": "rank", "color": "#ffcd75", "text": "+12 Base for every part with a modifier.", "traits": [{"effect": {"kind": "base", "amount": 12}, "per": "modded"}]},
+  {"id": "haggler", "name": "Haggler", "icon": "star", "color": "#3fd0ff", "text": "Your parts sell for their full price.", "fullPrice": true},
   {"id": "stormrider", "name": "Storm Rider", "icon": "storm", "color": "#a7f070", "text": "Hot and EM Storm laps wear the car no more than any other.", "calmWear": true}
 ]

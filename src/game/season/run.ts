@@ -1,4 +1,5 @@
 import { type PartInstance } from '../car/part-instance'
+import { type Stacks } from '../car/stacks'
 import { type CarLook } from '../defs/car-look'
 import { type Stats } from '../stats/stats'
 import { type Weekend } from './weekend'
@@ -11,14 +12,12 @@ export type Run = {
   sessionIdx: number
   stage: Stage
   money: number
-  /** Earned by driving well, spent on part levels. */
-  racePoints: number
   /** The driver's perks, one chosen after every race. */
   perks: string[]
-  /** The last weekend a lucky wrench saved an upgrade. */
-  wrenchUsed: number
   parts: PartInstance[]
   crew: string[]
+  /** What each crew member has counted since they were hired. */
+  stacks: Stacks
   /** Driving cards. A hand is drawn from these every lap. */
   deck: string[]
   alive: string[]

@@ -3,7 +3,7 @@ import { type Car } from './car'
 import { bayActive } from './bay-active'
 import { type LapCtx } from './lap-ctx'
 
-export const isActive = (when: When | undefined, ctx: LapCtx & { match: boolean }, car?: Car, bay = -1): boolean => {
+export const isActive = (when: When | undefined, ctx: LapCtx & { match: boolean; stack?: number }, car?: Car, bay = -1): boolean => {
   if (!when) return true
   if (car && !bayActive(when, car, bay)) return false
   if (when.weather && !when.weather.includes(ctx.weather)) return false
@@ -18,6 +18,7 @@ export const isActive = (when: When | undefined, ctx: LapCtx & { match: boolean 
   if (when.match != null && when.match !== ctx.match) return false
   if (when.opening && (ctx.lap !== 1 || ctx.sec !== 0)) return false
   if (when.quali && !ctx.quali) return false
+  if (when.every && ((ctx.stack ?? 0) + 1) % when.every) return false
   if (when.state === 'damaged' && ctx.condition >= 50) return false
   if (when.state === 'healthy' && ctx.condition < 50) return false
   return true

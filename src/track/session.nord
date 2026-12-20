@@ -7,8 +7,8 @@ import { type Run } from '../game/season/run'
 import { type SessionResult } from '../game/season/session-result'
 import { sfx } from '../fx/sfx'
 import { type Hint } from '../input/hint'
-import { onPad } from '../input/on-pad'
-import { type PadHandler } from '../input/pad-handler-type'
+import { onAction } from '../input/on-action'
+import { type OnAction } from '../input/on-action-type'
 import { setSetting } from '../set-setting'
 import { settings } from '../settings'
 import { BuildRow } from '../shell/build-row.nord'
@@ -35,8 +35,8 @@ const MAX_SPEED = 4
 /** The start lights (red, then green) take this long; Gus shows how to play a card once they are out. */
 const LIGHTS_MS = 2000
 const HINTS: Hint[] = [
-  { btn: 'A', text: 'Play card' },
-  { btn: 'Y', text: 'Speed' },
+  { controls: ['confirm'], text: 'Play card' },
+  { controls: ['special'], text: 'Speed' },
 ]
 
 const cycleSpeed = () => setSetting('speed', settings().speed >= MAX_SPEED ? 1 : settings().speed * 2)
@@ -81,12 +81,12 @@ export const Session = ({ run, onFinish }: SessionProps) => {
     }
   })
 
-  const pad: PadHandler = (btn) => {
-    if (btn === 'a' && phase() === 'done') {
+  const act: OnAction = (action) => {
+    if (action === 'confirm' && phase() === 'done') {
       finish()
       return true
     }
-    if (btn !== 'y') return false
+    if (action !== 'special') return false
     sfx.select()
     cycleSpeed()
     return true
@@ -105,7 +105,7 @@ export const Session = ({ run, onFinish }: SessionProps) => {
     })
 
   return html`
-    <div class="screen frame session-screen" ${life} ${skip} ${onPad(pad, HINTS)}>
+    <div class="screen frame session-screen" ${life} ${skip} ${onAction(act, HINTS)}>
       <Hud
         run=${run} at=${race.at} middle=${html`<ConditionBar race=${race} />`}
         tools=${html`<Button size="sm" sound=${sfx.select} onClick=${cycleSpeed}>${pick(settings, (s) => s.speed)}× SPEED</Button>`}

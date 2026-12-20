@@ -1,3 +1,4 @@
+import { actingCrew } from '../car/acting-crew'
 import { type Car } from '../car/car'
 import { cardSuits } from '../car/card-suits'
 import { perkWith } from '../car/perk-with'
@@ -8,6 +9,8 @@ import { withModifier } from '../car/with-modifier'
 import { isActive } from '../car/is-active'
 import { type LapCtx } from '../car/lap-ctx'
 import { scaled } from '../car/scaled'
+import { statCounts } from '../car/stat-counts'
+import { triggers } from '../car/triggers'
 import { isWeatherproof } from '../car/is-weatherproof'
 import { weatherFactor } from '../car/weather-factor'
 import { RULES } from '../rules'
@@ -62,26 +65,27 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
     const amp = ampNext
     ampNext = 1
     const target: StepTarget = { kind: 'part', uid: p.uid }
-    for (const [t, i] of partTraits(p)) {
+    const times = triggers(car, bay, ctx.lap === ctx.laps)
+    const fire = ([t, i]: ReturnType<typeof partTraits>[number]) => {
       const e = t.effect
-      const ref: TraitRef = { uid: p.uid, trait: i }
-      if (e.kind === 'money') continue
-      if (!isActive(t.when, live, car, bay)) continue
+      const ref: TraitRef | undefined = i === 'mod' ? undefined : { uid: p.uid, trait: i }
+      if (e.kind === 'money') return
+      if (!isActive(t.when, live, car, bay)) return
       if (e.kind === 'weatherproof') {
         if ((WEATHER[ctx.weather].w[stat] ?? 1) < 1) push(target, 'WEATHERPROOF', 'info', ref)
-        continue
+        return
       }
       if (e.kind === 'amp') {
-        if (bay < car.parts.length - 1) { ampNext = e.amount; push(target, `NEXT BAY ×${fmt(e.amount)}`, 'info', ref) }
-        continue
+        if (bay < car.parts.length - 1) { ampNext *= e.amount; push(target, `NEXT BAY ×${fmt(e.amount)}`, 'info', ref) }
+        return
       }
       const v = withModifier(p, t, scaled(t, car, bay, ctx.streak))
-      if (v === 0) continue
+      if (v === 0) return
       if (e.kind === 'stat') {
         if (e.stat === 'reliability') {
           reliability += v
           push(target, `${v > 0 ? '+' : ''}${v} ${STAT_SHORT.reliability}`, v < 0 ? 'bad' : 'info', ref)
-        } else if (e.stat === stat) {
+        } else if (statCounts(p, e.stat, stat)) {
           // Only the stat this section asks for counts here.
           chips += v * wf
           push(target, `${v > 0 ? '+' : ''}${v} ${STAT_NAME[e.stat]}`, v < 0 ? 'bad' : 'chips', ref)
@@ -99,21 +103,29 @@ export const scoreSection = (car: Car, ctx: LapCtx): Score => {
         push(target, `+${fmt(w)} wear`, 'bad', ref)
       }
     }
+    for (let n = 0; n < times; n++) {
+      if (n) push(target, 'AGAIN!', 'info')
+      partTraits(p).forEach(fire)
+    }
   }
 
   // 3. Crew: the same kinds of trait as parts, with no bay.
-  for (const id of car.crew) {
-    for (const t of CREW[id].traits ?? []) {
+  for (const { id, as } of actingCrew(car.crew)) {
+    const stack = car.stacks[as] ?? 0
+    for (const t of CREW[as].traits ?? []) {
       const e = t.effect
-      if (!isActive(t.when, live)) continue
-      const v = scaled(t, car, -1, ctx.streak)
+      if (!isActive(t.when, { ...live, stack })) continue
+      const v = scaled(t, car, -1, ctx.streak, ctx.pos, stack)
       if (e.kind === 'mult' && v !== 0) {
         const m = v > 0 ? v * surge : v
         mult += m
         push({ kind: 'crew', id }, `${m > 0 ? '+' : ''}${fmt(m)} Boost`, m < 0 ? 'bad' : 'mult')
-      } else if (e.kind === 'xmult') {
+      } else if (e.kind === 'xmult' && v !== 1) {
         mult *= v
         push({ kind: 'crew', id }, `×${fmt(v)} Boost`, 'xmult')
+      } else if (e.kind === 'base' && v !== 0) {
+        chips += v * wf
+        push({ kind: 'crew', id }, `+${fmt(v)} Base`, 'chips')
       } else if (e.kind === 'stat' && e.stat === stat && v !== 0) {
         chips += v * wf
         push({ kind: 'crew', id }, `${v > 0 ? '+' : ''}${v} ${STAT_NAME[e.stat]}`, v < 0 ? 'bad' : 'chips')

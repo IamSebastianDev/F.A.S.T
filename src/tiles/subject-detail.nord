@@ -1,6 +1,6 @@
 import { html, type Fragment } from '@grainular/nord'
-import { levelStat } from '../game/car/level-stat'
 import { type PartInstance } from '../game/car/part-instance'
+import { withModifier } from '../game/car/with-modifier'
 import { MISS_FACTOR } from '../game/miss-factor'
 import { RARITY_COLOR } from '../game/rarity-color'
 import { CARD } from '../game/defs/card'
@@ -19,6 +19,7 @@ import { type Trait } from '../game/defs/trait'
 import { WEATHER } from '../game/defs/weather'
 import { describeTrait } from '../game/describe-trait'
 import { traitHint } from '../game/trait-hint'
+import { run } from '../state/run'
 import { type Subject } from '../state/subject'
 import { cardLine } from './card-line.nord'
 import { type Known } from './known'
@@ -57,13 +58,14 @@ const weather = ({ weather }: Of<'weather'>) => {
   `
 }
 
-const crew = ({ id }: Of<'crew'>) => {
+const crew = ({ id, owned }: Of<'crew'>) => {
   const c = CREW[id]
   const boost = c.traits?.find((t) => t.effect.kind === 'mult' || t.effect.kind === 'xmult')
   return html`
     <div class="in-title">${c.name}</div>
-    <div class="in-sub">Crew · ${c.role}</div>
+    <div class="in-sub"><span style="color:${RARITY_COLOR[c.rarity]}">${c.rarity}</span> · Crew · ${c.role}</div>
     <div class="in-line ${boost ? traitClass(boost) : ''}">${c.text}</div>
+    ${owned && c.stack ? html`<div class="in-line">Counted so far: ${run()?.stacks[id] ?? 0}</div>` : ''}
     <div class="in-note">Salary $${c.salary} after every race</div>
   `
 }
@@ -82,8 +84,12 @@ const card = ({ id }: Of<'card'>) => {
   `
 }
 
-/** A trait as this part has it: a stat is shown with the part's level in it. */
-const atLevel = (part: PartInstance, t: Trait): Trait => (t.effect.kind === 'stat' ? { ...t, effect: { ...t.effect, amount: levelStat(part, t.effect.amount) } } : t)
+/** A trait as this part has it, with its modifier worked into the numbers. */
+const asTuned = (part: PartInstance, t: Trait): Trait =>
+  t.effect.kind === 'stat' || t.effect.kind === 'mult' ? { ...t, effect: { ...t.effect, amount: withModifier(part, t, t.effect.amount) } } : t
+
+/** A stripped part no longer gives Boost. */
+const lost = (part: PartInstance, { effect }: Trait) => part.mod === 'stripped' && ['mult', 'xmult', 'amp'].includes(effect.kind)
 
 /** A modifier's name and what it does, in its colour. */
 const modLine = (m: ModifierDef) => html`<div class="in-mod" style="--m:${m.color}"><b>${m.name}</b> ${m.text}</div>`
@@ -93,12 +99,12 @@ const part = ({ part }: Of<'part'>, known: Known) => {
   const defect = part.defect && known({ uid: part.uid, trait: 'defect' }) ? DEFECT[part.defect] : null
   const lines = def.traits.map((trait, i) =>
     known({ uid: part.uid, trait: i })
-      ? html`<div class="in-line ${traitClass(trait)}">${describeTrait(atLevel(part, trait))}</div>`
+      ? html`<div class="in-line ${lost(part, trait) ? 't-lost' : traitClass(trait)}">${describeTrait(asTuned(part, trait))}</div>`
       : html`<div class="in-line t-unknown">??? <small>· affects ${traitHint(trait)}</small></div>`,
   )
   return html`
     <div class="in-title">${def.name}</div>
-    <div class="in-sub"><span style="color:${RARITY_COLOR[def.rarity]}">${def.rarity}</span> · ${def.category}${part.level ? ` · Level ${part.level}` : ''}</div>
+    <div class="in-sub"><span style="color:${RARITY_COLOR[def.rarity]}">${def.rarity}</span> · ${def.category}</div>
     ${lines}
     ${defect ? html`<div class="in-defect"><b>Defect · ${defect.name}</b>${describeTrait(defect.trait)}<small>${defect.counter}</small></div>` : ''}
     ${part.mod ? modLine(PART_MOD[part.mod]) : ''}

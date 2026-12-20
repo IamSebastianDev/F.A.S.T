@@ -1,1 +1,1 @@
-export type Entrant = { id: string; total: number; last: number; /** Pace over the lap being driven, or the one just finished. */ lap: number; played: string | null; matched: boolean; blocked: boolean }
+export type Entrant = { id: string; total: number; last: number; played: string | null; matched: boolean; blocked: boolean }

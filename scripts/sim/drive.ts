@@ -24,7 +24,7 @@ export const drive = (run: Run, ahead: boolean): SessionResult => {
   const pickRng = stream('picks')
   const paceRng = stream('pace')
   const car = carOf(run)
-  let s = createSession(kindOf(run), weatherOf(run), trackOf(run).sections, run.alive, run.lastOrder, run.refPace)
+  let s = createSession(kindOf(run), weatherOf(run), trackOf(run).sections, run.alive, run.lastOrder, run.refPace, run.stacks)
   let pile = shuffle(run.deck, deckRng)
   let hand: string[] = []
   let misses = 0
@@ -38,7 +38,7 @@ export const drive = (run: Run, ahead: boolean): SessionResult => {
     const weather = s.weather[s.lap - 1]
     if (!ahead) return bestCard(hand, s.sections[s.sec], pos === 1, weather, run.perks)
     const at = { weather, lap: s.lap, laps: s.laps, sections: s.sections, pos, field: s.entrants.length, condition: s.condition }
-    const cells = s.sections.slice(s.sec).map((_, k) => cellOf(car, { ...at, sec: s.sec + k, streak: s.streak + k }))
+    const cells = s.sections.slice(s.sec).map((_, k) => cellOf({ ...car, stacks: s.stacks }, { ...at, sec: s.sec + k, streak: s.streak + k }))
     const perLap = (cells.reduce((sum, c) => sum + c.pace * 1.5, 0) / cells.length) * s.sections.length
     return planLap(cells, hand, s.condition, pos === 1, perLap * (s.laps - s.lap)).card
   }
@@ -70,6 +70,7 @@ export const drive = (run: Run, ahead: boolean): SessionResult => {
     flawlessLaps,
     plays,
     ledAll,
-    deeds: s.deeds,
+    overtakes: s.overtakes,
+    stacks: s.stacks,
   }
 }

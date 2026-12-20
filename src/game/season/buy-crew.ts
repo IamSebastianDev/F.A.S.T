@@ -9,5 +9,5 @@ export const buyCrew = (run: Run): Run | null => {
   if (!id || run.money < CREW[id].cost || run.crew.length >= CREW_SLOTS) return null
   const crew = [...run.crew, id]
   const stats = countStats(run.stats, { crewHired: 1, spent: CREW[id].cost })
-  return { ...run, stats, money: run.money - CREW[id].cost, crew, parts: CREW[id].reveal ? revealAll(run.parts) : run.parts, shop: { ...run.shop, crew: null } }
+  return { ...run, stats, money: run.money - CREW[id].cost, crew, stacks: { ...run.stacks, [id]: 0 }, parts: CREW[id].reveal ? revealAll(run.parts) : run.parts, shop: { ...run.shop, crew: null } }
 }

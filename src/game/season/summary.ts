@@ -1,4 +1,3 @@
-import { type Deeds } from '../session/deeds'
 import { type SessionKind } from '../session/session-kind'
 
 export type Summary = {
@@ -11,9 +10,6 @@ export type Summary = {
   pos: number
   lines: { label: string; amount: number }[]
   total: number
-  /** What earned race points. */
-  deeds: Deeds
-  points: number
   eliminated: string | null
   quit: string[]
   unlocked: string[]
